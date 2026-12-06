@@ -97,18 +97,6 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
       <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
         {/* Left: Calm Editorial Headline + Single Clean Filter Bar */}
         <div className="lg:col-span-7">
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_CALM}
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-hairline bg-white/90 px-4 py-1.5 shadow-atelier dark:border-white/10 dark:bg-[#12211C]/90"
-          >
-            <span className="h-2 w-2 rounded-full bg-clinic-teal dark:bg-emerald-400" />
-            <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-              {t('heroLiveBadge')}
-            </span>
-          </motion.div>
-
           <h1 className="editorial-display text-clinic-ink dark:text-[#EEF4F1]">
             <MaskedTextReveal
               lines={[

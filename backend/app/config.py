@@ -39,4 +39,4 @@ def get_auth_secret() -> str:
 
 def get_cors_origins() -> list[str]:
     raw = get_env("RCC_CORS_ORIGINS", "http://127.0.0.1:5173,http://localhost:5173")
-    return [origin.strip() for origin in raw.split(",") if origin.strip()]
+    return [origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip()]

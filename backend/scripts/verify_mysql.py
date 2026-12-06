@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -14,14 +13,24 @@ def main() -> int:
     print(f"Active DB Engine : {db_mod.ACTIVE_DB_ENGINE}")
     print(f"Status           : {db_mod.MYSQL_STATUS_MESSAGE}")
     if db_mod.ACTIVE_DB_ENGINE != "mysql":
-        print("\nTo connect MySQL 8.0:")
-        print("  1. Open backend/.env")
-        print("  2. Set MYSQL_PASSWORD=<your local MySQL root password>")
-        print("  3. Run this script again or restart uvicorn")
+        print("\nTo connect your local MySQL 8.0 server:")
+        print("  Option 1 (Guided): Run `.\\scripts\\connect_mysql.ps1` in backend/")
+        print("  Option 2 (Manual): Set MYSQL_PASSWORD in backend/.env and re-run `python scripts/verify_mysql.py`")
         return 1
+
+    tables = [
+        "users",
+        "doctors",
+        "specialties",
+        "clinic_settings",
+        "appointments",
+        "notifications",
+    ]
     with db_mod.get_connection() as db:
-        row = db.fetchone("SELECT COUNT(*) AS cnt FROM appointments")
-        print(f"MySQL Appointments Rows: {row['cnt'] if row else 0}")
+        for table in tables:
+            row = db.fetchone(f"SELECT COUNT(*) AS cnt FROM {table}")
+            print(f"MySQL {table:<16}: {row['cnt'] if row else 0} rows")
+    print("\nMySQL 8.0 verification succeeded cleanly.")
     return 0
 
 

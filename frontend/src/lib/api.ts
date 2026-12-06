@@ -111,6 +111,8 @@ export function getCancelTokenForCode(code: string): string | undefined {
   return getStoredGuestBookings().find((b) => b.code === normalized)?.cancelToken;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(options.headers);
@@ -123,7 +125,8 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
 
   let response: Response;
   try {
-    response = await fetch(path, { ...options, headers });
+    const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+    response = await fetch(url, { ...options, headers });
   } catch {
     throw new ApiError(
       0,

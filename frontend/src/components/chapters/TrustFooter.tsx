@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, MapPin, PhoneCall, ShieldCheck } from 'lucide-react';
+import { Clock, MapPin, PhoneCall, Scale, ShieldCheck } from 'lucide-react';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta } from '../../types/clinic';
 import { MagneticButton, MaskedTextReveal } from '../motion/Primitives';
@@ -8,6 +8,7 @@ interface TrustFooterProps {
   meta: ClinicMeta | null;
   onScrollToBooking: () => void;
   onSelectSpecialty: (specialty: string) => void;
+  onOpenPolicy: () => void;
 }
 
 const FOOTER_SPECIALTIES = [
@@ -23,6 +24,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
   meta,
   onScrollToBooking,
   onSelectSpecialty,
+  onOpenPolicy,
 }) => {
   const { t, tSpecialty } = useAppSettings();
 
@@ -46,9 +48,19 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
             </p>
           </div>
 
-          <MagneticButton onClick={onScrollToBooking} className="shrink-0 self-start lg:self-end">
-            {t('footerBookBtn')}
-          </MagneticButton>
+          <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
+            <button
+              type="button"
+              onClick={onOpenPolicy}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-5 text-xs font-semibold text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal hover:text-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:border-emerald-400 dark:hover:text-emerald-300"
+            >
+              <Scale className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+              {t('policyTitle')}
+            </button>
+            <MagneticButton onClick={onScrollToBooking} className="shrink-0">
+              {t('footerBookBtn')}
+            </MagneticButton>
+          </div>
         </div>
 
         {/* Clean Essential Clinic Information */}

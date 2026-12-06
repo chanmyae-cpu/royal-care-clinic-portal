@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AdminWorkspace } from './components/admin/AdminWorkspace';
 import { AuthModal } from './components/AuthModal';
 import { CareJourneyStory } from './components/chapters/CareJourneyStory';
+import { ClinicPolicyModal } from './components/ClinicPolicyModal';
 import { DoctorDirectory } from './components/chapters/DoctorDirectory';
 import { HeroSpatial3D } from './components/chapters/HeroSpatial3D';
 import { TrustFooter } from './components/chapters/TrustFooter';
@@ -62,6 +63,7 @@ export const App: React.FC = () => {
   const [authOpen, setAuthOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialMode, setTutorialMode] = useState<'patient' | 'staff'>('patient');
+  const [policyOpen, setPolicyOpen] = useState(false);
 
   useEffect(() => {
     const token = getStoredToken();
@@ -292,6 +294,7 @@ export const App: React.FC = () => {
             );
             setTutorialOpen(true);
           }}
+          onOpenPolicy={() => setPolicyOpen(true)}
           onNavigateSection={scrollToSection}
         />
 
@@ -427,6 +430,7 @@ export const App: React.FC = () => {
                   setSelectedSpecialty(spec);
                   scrollToSection('chapter-directory');
                 }}
+                onOpenPolicy={() => setPolicyOpen(true)}
               />
             </motion.main>
           )}
@@ -468,6 +472,11 @@ export const App: React.FC = () => {
           open={tutorialOpen}
           mode={tutorialMode}
           onClose={handleCloseTutorial}
+        />
+
+        <ClinicPolicyModal
+          open={policyOpen}
+          onClose={() => setPolicyOpen(false)}
         />
       </div>
     </MotionConfig>

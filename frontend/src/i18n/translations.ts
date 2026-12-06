@@ -24,6 +24,7 @@ export const TRANSLATIONS = {
     navDoctors: 'Doctors',
     navCalendar: 'Calendar',
     navNotifications: 'Notifications',
+    navPolicy: 'Policy',
     navHowItWorks: 'How It Works',
     navClinicInfo: 'Contact',
     navGuide: 'Manual',
@@ -45,7 +46,6 @@ export const TRANSLATIONS = {
     introHours: 'Daily 8:00 AM – 8:00 PM MMT · Mandalay',
 
     // Hero
-    heroLiveBadge: 'Mandalay Specialist Clinic',
     heroLine1: 'Book your specialist',
     heroLine2Prefix: 'in calm',
     heroLine2Suffix: 'privacy.',
@@ -134,6 +134,12 @@ export const TRANSLATIONS = {
     footerPrivacyLine: 'Patient identity confidentiality protected across every clinic role',
     footerBookBtn: 'Book Appointment',
 
+    // Clinic Policy
+    policyBadge: 'Clinic Charter',
+    policyTitle: 'Royal Care Clinic Policy',
+    policySubtitle: 'Clear, easy-to-follow clinic guidelines for patients, visitors, doctors, and reception staff.',
+    policyClose: 'Close Policy',
+
     // Role Manuals
     tutPatientTag: 'Patient Guide',
     tutStaffTag: 'Doctor, Staff & Admin Manual',
@@ -183,6 +189,7 @@ export const TRANSLATIONS = {
     navDoctors: 'ဆရာဝန်များ',
     navCalendar: 'ပြက္ခဒိန်',
     navNotifications: 'အသိပေးချက်',
+    navPolicy: 'စည်းမျဉ်း',
     navHowItWorks: 'အသုံးပြုပုံ',
     navClinicInfo: 'ဆက်သွယ်ရန်',
     navGuide: 'လမ်းညွှန်',
@@ -204,7 +211,6 @@ export const TRANSLATIONS = {
     introHours: 'နေ့စဉ် နံနက် ၈:၀၀ – ည ၈:၀၀ (MMT) · မန္တလေး',
 
     // Hero
-    heroLiveBadge: 'မန္တလေး အထူးကု ဆေးခန်း',
     heroLine1: 'အထူးကု ဆရာဝန်နှင့်',
     heroLine2Prefix: 'လုံခြုံစိတ်ချစွာ',
     heroLine2Suffix: 'ရက်ချိန်းယူပါ',
@@ -292,6 +298,12 @@ export const TRANSLATIONS = {
     footerHotlineLabel: 'ဧည့်ကြို ဖုန်း',
     footerPrivacyLine: 'ကဏ္ဍအားလုံးတွင် လူနာ ကိုယ်ရေးလုံခြုံမှုကို ကာကွယ်ထားပါသည်',
     footerBookBtn: 'ရက်ချိန်း ယူမည်',
+
+    // Clinic Policy
+    policyBadge: 'ဆေးခန်း လမ်းညွှန်စည်းကမ်း',
+    policyTitle: 'Royal Care ဆေးခန်း စည်းမျဉ်းစည်းကမ်းများ',
+    policySubtitle: 'လူနာများ၊ ဧည့်သည်များ၊ ဆရာဝန်များနှင့် ဝန်ထမ်းများ အလွယ်တကူ နားလည်လိုက်နာနိုင်သော ဆေးခန်းမူဝါဒများ။',
+    policyClose: 'ပိတ်မည်',
 
     // Role Manuals
     tutPatientTag: 'လူနာ အသုံးပြုနည်း လမ်းညွှန်',

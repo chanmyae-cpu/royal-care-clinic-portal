@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Scale,
   Sun,
   UserRound,
   X,
@@ -31,6 +32,7 @@ interface NavbarProps {
   onBookNow: () => void;
   onReplayIntro: () => void;
   onOpenTutorial: () => void;
+  onOpenPolicy: () => void;
   onNavigateSection: (sectionId: string) => void;
 }
 
@@ -44,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuth,
   onSignOut,
   onOpenTutorial,
+  onOpenPolicy,
 }) => {
   const { theme, toggleTheme, lang, toggleLang, t } = useAppSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -129,6 +132,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right (Desktop): Manual, Theme, Language, Bookings, Auth */}
         <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <button
+            type="button"
+            onClick={onOpenPolicy}
+            title={t('navPolicy')}
+            aria-label={t('navPolicy')}
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-white/10 dark:bg-[#182B24] dark:text-white dark:hover:text-emerald-300"
+          >
+            <Scale className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+            <span className="hidden xl:inline">{t('navPolicy')}</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenTutorial}
@@ -279,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => handleMobileAction(toggleTheme)}
@@ -307,6 +321,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <BookOpen className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                   <span>{t('navGuide')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMobileAction(onOpenPolicy)}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl border border-hairline bg-clinic-canvas px-2 text-xs font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white"
+                >
+                  <Scale className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                  <span>{t('navPolicy')}</span>
                 </button>
               </div>
 

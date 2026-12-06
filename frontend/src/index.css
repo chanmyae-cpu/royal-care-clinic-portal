@@ -2,23 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --rcc-bg: #f7f8f6;
+  --rcc-ink: #111c18;
+  --rcc-scroll-track: #eceee8;
+  --rcc-scroll-thumb: linear-gradient(180deg, #0f766e 0%, #14968b 100%);
+  --rcc-scroll-thumb-solid: #0f766e;
+  --rcc-scroll-thumb-hover: #0b5d57;
+  --rcc-scroll-ring: #eceee8;
+}
+
+html.dark {
+  --rcc-bg: #0b1411;
+  --rcc-ink: #eef4f1;
+  --rcc-scroll-track: #08100d;
+  --rcc-scroll-thumb: linear-gradient(180deg, #34d399 0%, #0d9488 100%);
+  --rcc-scroll-thumb-solid: #34d399;
+  --rcc-scroll-thumb-hover: #6ee7b7;
+  --rcc-scroll-ring: #08100d;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     color-scheme: light;
-    background-color: #f7f8f6;
-    color: #111c18;
+    background-color: var(--rcc-bg);
+    color: var(--rcc-ink);
     font-family: 'Inter', 'Noto Sans Myanmar', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rcc-scroll-thumb-solid) var(--rcc-scroll-track);
   }
 
   html.dark {
     color-scheme: dark;
-    background-color: #0b1411;
-    color: #eef4f1;
   }
 
   body {
     overflow-x: clip;
+    background-color: var(--rcc-bg);
+    color: var(--rcc-ink);
+  }
+
+  input,
+  select,
+  textarea {
+    color-scheme: light;
+    color: #111c18;
+  }
+
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    color-scheme: dark;
+    color: #eef4f1;
+  }
+
+  html.dark option {
+    background-color: #12211c;
+    color: #eef4f1;
   }
 
   /* Generous breathing room & phrase spacing for Myanmar (Burmese) script */
@@ -66,26 +107,6 @@
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-
-  .slot-hatch {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      rgba(17, 28, 24, 0.04),
-      rgba(17, 28, 24, 0.04) 4px,
-      transparent 4px,
-      transparent 9px
-    );
-  }
-
-  html.dark .slot-hatch {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.05),
-      rgba(255, 255, 255, 0.05) 4px,
-      transparent 4px,
-      transparent 9px
-    );
-  }
 }
 
 /* Desktop fine-pointer custom syringe cursor mode */
@@ -94,7 +115,7 @@
   cursor: none !important;
 }
 
-/* Single ultra-subtle texture overlay (zero duplicate background layers) */
+/* Single ultra-subtle texture overlay */
 .atelier-noise-overlay {
   position: fixed;
   inset: 0;
@@ -104,9 +125,39 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
+/* Custom Theme-Reactive Viewport Scrollbar (Light Teal <-> Dark Emerald) */
+html::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--rcc-scroll-track);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--rcc-scroll-thumb);
+  border-radius: 9999px;
+  border: 2px solid var(--rcc-scroll-ring);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--rcc-scroll-thumb-hover);
+}
+
+html::-webkit-scrollbar-corner {
+  background: var(--rcc-scroll-track);
+}
+
+/* Sleek Custom Internal Drawer / Table Scrollbars */
+.atelier-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rcc-scroll-thumb-solid) transparent;
+}
+
 .atelier-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 .atelier-scroll::-webkit-scrollbar-track {
@@ -114,12 +165,12 @@
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb {
-  background: rgba(17, 28, 24, 0.18);
+  background: var(--rcc-scroll-thumb);
   border-radius: 9999px;
 }
 
-html.dark .atelier-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+.atelier-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--rcc-scroll-thumb-hover);
 }
 
 /* Deter printing/cloning sensitive staff or patient views */

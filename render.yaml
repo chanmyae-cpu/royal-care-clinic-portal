@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: royal-care-clinic-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: RCC_ENV
+        value: production
+      - key: RCC_ALLOW_DEMO_LOGIN
+        value: "false"
+      - key: RCC_AUTH_SECRET
+        generateValue: true
+      - key: DB_ENGINE
+        value: sqlite
+      - key: RCC_CORS_ORIGINS
+        value: https://royal-care-clinic-portal.vercel.app,https://royal-care-clinic-portal.netlify.app
