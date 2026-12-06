@@ -189,6 +189,15 @@ export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink">
+        {/* Soft daylight radial depth wash for glassmorphic surfaces */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={{
+            background:
+              'radial-gradient(circle at 15% 12%, rgba(15, 118, 110, 0.065) 0%, transparent 42%), radial-gradient(circle at 86% 24%, rgba(217, 93, 57, 0.04) 0%, transparent 38%)',
+          }}
+        />
         <div aria-hidden="true" className="atelier-noise-overlay" />
 
         <IntroScene
@@ -278,6 +287,7 @@ export const App: React.FC = () => {
           appointments={appointments}
           loading={appointmentsLoading}
           todayIso={meta?.current_date_mmt}
+          availableDates={meta?.available_dates ?? []}
           onClose={() => setAppointmentsOpen(false)}
           onAppointmentUpdated={() => {
             void fetchMyAppointments();

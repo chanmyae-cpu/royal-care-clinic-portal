@@ -183,6 +183,13 @@ class CancelAppointmentRequest(BaseModel):
         return _sanitize_clean_text(v, "Cancel reason")
 
 
+class RescheduleAppointmentRequest(BaseModel):
+    slot_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    slot_time: str = Field(pattern=r"^\d{2}:\d{2}$")
+    confirm_email: Optional[str] = Field(default=None, max_length=120)
+    cancel_token: Optional[str] = Field(default=None, max_length=128)
+
+
 class CompleteAppointmentRequest(BaseModel):
     clinical_note: str = Field(default="", max_length=600)
 

@@ -30,11 +30,11 @@ export default {
       },
       boxShadow: {
         atelier:
-          '0 1px 2px rgba(17, 28, 24, 0.04), 0 8px 24px -6px rgba(17, 28, 24, 0.06)',
+          '0 4px 20px -2px rgba(17, 28, 24, 0.05), 0 1px 3px rgba(17, 28, 24, 0.04)',
         'atelier-lg':
-          '0 2px 6px rgba(17, 28, 24, 0.04), 0 22px 48px -12px rgba(17, 28, 24, 0.11)',
+          '0 20px 44px -12px rgba(17, 28, 24, 0.1), 0 4px 14px -2px rgba(17, 28, 24, 0.04)',
         glass:
-          '0 4px 20px -4px rgba(17, 28, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
+          '0 8px 30px -6px rgba(17, 28, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
       },
       letterSpacing: {
         editorial: '-0.025em',

@@ -233,10 +233,32 @@ export const clinicApi = {
     });
   },
 
-  getStaffSchedule(date: string, doctorId?: string): Promise<StaffScheduleResponse> {
+  rescheduleAppointment(
+    bookingCode: string,
+    slotDate: string,
+    slotTime: string
+  ): Promise<AppointmentOut> {
+    const cancelToken = getCancelTokenForCode(bookingCode);
+    return requestJson<AppointmentOut>(
+      `/api/appointments/${encodeURIComponent(bookingCode)}/reschedule`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          slot_date: slotDate,
+          slot_time: slotTime,
+          cancel_token: cancelToken ?? null,
+        }),
+      }
+    );
+  },
+
+  getStaffSchedule(date: string, doctorId?: string, q?: string): Promise<StaffScheduleResponse> {
     const search = new URLSearchParams({ date });
     if (doctorId && doctorId !== 'ALL') {
       search.set('doctor_id', doctorId);
+    }
+    if (q && q.trim()) {
+      search.set('q', q.trim());
     }
     return requestJson<StaffScheduleResponse>(`/api/staff/schedule?${search.toString()}`);
   },

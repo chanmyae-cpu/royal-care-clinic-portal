@@ -9,10 +9,13 @@ import {
   Eye,
   EyeOff,
   Info,
+  LayoutList,
   LockOpen,
   MapPin,
   RefreshCw,
+  Search,
   ShieldCheck,
+  Table2,
   UserPlus,
   Video,
   XCircle,
@@ -25,6 +28,7 @@ import type {
   StaffScheduleRow,
   UserProfile,
 } from '../../types/clinic';
+import { DoctorAvatar } from '../DoctorAvatar';
 import {
   AnimatedCounter,
   MagneticButton,
@@ -42,8 +46,30 @@ interface StaffWorkspaceProps {
 }
 
 type QueueFilter = 'ALL' | 'ACTION' | 'COMPLETED' | 'OPEN' | 'BLOCKED';
+type ViewDensity = 'cards' | 'table';
 
 const BLOCK_PRESETS = ['Ward rounds', 'Department meeting', 'Procedure hold'];
+
+function StepProgressPill({ state }: { state: StaffScheduleRow['state'] }) {
+  const step = state === 'BOOKED' ? 1 : state === 'CHECKED_IN' ? 2 : state === 'COMPLETED' ? 3 : 0;
+  if (step === 0) return null;
+  const labels = ['Booked', 'Checked In', 'Completed'];
+  return (
+    <div className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-2.5 py-1 text-[11px] font-medium">
+      {labels.map((label, idx) => {
+        const active = idx + 1 <= step;
+        return (
+          <React.Fragment key={label}>
+            <span className={active ? 'font-semibold text-clinic-teal' : 'text-clinic-slate/60'}>
+              {label}
+            </span>
+            {idx < 2 && <span className="text-clinic-ink/20">→</span>}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
 
 export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
   user,
@@ -57,6 +83,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     user.role === 'DOCTOR' && user.doctor_id ? user.doctor_id : 'ALL'
   );
   const [queueFilter, setQueueFilter] = useState<QueueFilter>('ALL');
+  const [viewMode, setViewMode] = useState<ViewDensity>('cards');
+  const [searchQuery, setSearchQuery] = useState('');
   const [schedule, setSchedule] = useState<StaffScheduleResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [alertError, setAlertError] = useState<string | null>(null);
@@ -95,7 +123,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     try {
       const data = await clinicApi.getStaffSchedule(
         selectedDate,
-        user.role === 'DOCTOR' ? user.doctor_id || undefined : selectedDoctorId
+        user.role === 'DOCTOR' ? user.doctor_id || undefined : selectedDoctorId,
+        searchQuery
       );
       setSchedule(data);
     } catch (err) {
@@ -103,7 +132,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [selectedDate, selectedDoctorId, user.role, user.doctor_id]);
+  }, [selectedDate, selectedDoctorId, searchQuery, user.role, user.doctor_id]);
 
   useEffect(() => {
     void fetchSchedule();
@@ -268,7 +297,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-4 pb-24 pt-28 sm:px-6 lg:px-10 lg:pt-32">
-      {/* Clear Workspace Header */}
+      {/* Header */}
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -287,8 +316,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               : 'Daily Clinic Schedule & Check-In'}
           </h1>
           <p className="mt-1.5 text-sm text-clinic-slate">
-            Signed in as <strong className="text-clinic-ink">{user.full_name}</strong>. Patient
-            phones remain hidden until you tap <strong>Show Phone</strong>.
+            Signed in as <strong className="text-clinic-ink">{user.full_name}</strong>. Search by
+            patient name or <span className="font-mono">RCC-XXXX</span> code anytime.
           </p>
         </div>
 
@@ -313,19 +342,20 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* Plain-English Workflow Guide Strip */}
-      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-hairline bg-white px-5 py-3.5 text-xs text-clinic-slate shadow-sm">
+      {/* Staff Workflow Strip */}
+      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-hairline bg-white/85 px-5 py-3.5 text-xs text-clinic-slate shadow-sm backdrop-blur-md">
         <Info className="h-4 w-4 shrink-0 text-clinic-teal" />
         <span>
-          <strong className="font-semibold text-clinic-ink">Staff workflow:</strong> When a patient
-          arrives, click <strong>Check In Patient</strong>. After the consultation, click{' '}
-          <strong>Complete &amp; Note</strong> to save their summary.
+          <strong className="font-semibold text-clinic-ink">Staff workflow:</strong> Tap{' '}
+          <strong>Needs Action</strong> to view incoming patients → click{' '}
+          <strong>Check In Patient</strong> on arrival → click <strong>Complete &amp; Note</strong>{' '}
+          when finished.
         </span>
       </div>
 
-      {/* Top KPI Cards */}
+      {/* KPI Cards */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        <SpotlightBorderCard className="p-6">
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
           <span className="text-xs font-semibold text-clinic-slate">Total Booked</span>
           <div className="mt-2">
             <AnimatedCounter
@@ -336,7 +366,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           <p className="mt-1 text-xs text-clinic-slate">Visits scheduled for date</p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="p-6">
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
           <span className="text-xs font-semibold text-clinic-slate">Waiting Now</span>
           <div className="mt-2">
             <AnimatedCounter
@@ -347,7 +377,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           <p className="mt-1 text-xs text-clinic-slate">Booked or checked in</p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="p-6">
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
           <span className="text-xs font-semibold text-clinic-slate">Completed</span>
           <div className="mt-2">
             <AnimatedCounter
@@ -358,7 +388,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           <p className="mt-1 text-xs text-clinic-slate">Finished consultations</p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="p-6">
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
           <span className="text-xs font-semibold text-clinic-slate">Open Slots</span>
           <div className="mt-2">
             <AnimatedCounter
@@ -370,10 +400,23 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         </SpotlightBorderCard>
       </div>
 
-      {/* Filter Bar */}
-      <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white p-5 shadow-atelier">
+      {/* Filter & Search Bar */}
+      <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white/90 p-5 shadow-atelier backdrop-blur-xl">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-1 flex-wrap items-center gap-3">
+            {/* Search by Patient Name or RCC Code */}
+            <div className="relative min-w-[230px] flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-clinic-slate" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search patient or RCC code..."
+                aria-label="Search patient name or booking code"
+                className="min-h-[44px] w-full rounded-full border border-hairline bg-clinic-canvas pl-10 pr-4 text-xs font-medium text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white"
+              />
+            </div>
+
             {user.role === 'STAFF' && (
               <label className="flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4">
                 <span className="text-xs font-semibold leading-none text-clinic-slate">
@@ -444,41 +487,66 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* Simple Staff Queue Filter Tabs */}
-        <div className="atelier-scroll relative isolate flex items-center gap-2 overflow-x-auto border-t border-hairline pt-4">
-          {(
-            [
-              { key: 'ALL', label: `All Slots (${tabCounts.ALL})` },
-              { key: 'ACTION', label: `Needs Action (${tabCounts.ACTION})` },
-              { key: 'COMPLETED', label: `Completed (${tabCounts.COMPLETED})` },
-              { key: 'OPEN', label: `Open (${tabCounts.OPEN})` },
-              { key: 'BLOCKED', label: `Blocked (${tabCounts.BLOCKED})` },
-            ] as const
-          ).map((tab) => {
-            const active = queueFilter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setQueueFilter(tab.key)}
-                className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
-                  active ? 'text-white' : 'text-clinic-slate hover:text-clinic-ink'
-                }`}
-              >
-                {!active && (
-                  <span className="absolute inset-0 z-0 rounded-full border border-hairline bg-clinic-canvas/70" />
-                )}
-                {active && (
-                  <motion.span
-                    layoutId="staff-queue-tab"
-                    transition={SPRING_CALM}
-                    className="absolute inset-0 z-0 rounded-full bg-clinic-teal"
-                  />
-                )}
-                <span className="relative z-10 tabular-nums">{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* Queue Filter Tabs + View Density Switch */}
+        <div className="flex flex-col justify-between gap-3 border-t border-hairline pt-4 sm:flex-row sm:items-center">
+          <div className="atelier-scroll relative isolate flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+            {(
+              [
+                { key: 'ALL', label: `All Slots (${tabCounts.ALL})` },
+                { key: 'ACTION', label: `Needs Action (${tabCounts.ACTION})` },
+                { key: 'COMPLETED', label: `Completed (${tabCounts.COMPLETED})` },
+                { key: 'OPEN', label: `Open (${tabCounts.OPEN})` },
+                { key: 'BLOCKED', label: `Blocked (${tabCounts.BLOCKED})` },
+              ] as const
+            ).map((tab) => {
+              const active = queueFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setQueueFilter(tab.key)}
+                  className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
+                    active ? 'text-white' : 'text-clinic-slate hover:text-clinic-ink'
+                  }`}
+                >
+                  {!active && (
+                    <span className="absolute inset-0 z-0 rounded-full border border-hairline bg-clinic-canvas/70" />
+                  )}
+                  {active && (
+                    <motion.span
+                      layoutId="staff-queue-tab"
+                      transition={SPRING_CALM}
+                      className="absolute inset-0 z-0 rounded-full bg-clinic-teal"
+                    />
+                  )}
+                  <span className="relative z-10 tabular-nums">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-hairline bg-clinic-canvas p-1 sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                viewMode === 'cards' ? 'bg-white text-clinic-ink shadow-sm' : 'text-clinic-slate'
+              }`}
+            >
+              <LayoutList className="h-3.5 w-3.5" />
+              Cards
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
+                viewMode === 'table' ? 'bg-white text-clinic-ink shadow-sm' : 'text-clinic-slate'
+              }`}
+            >
+              <Table2 className="h-3.5 w-3.5" />
+              Table
+            </button>
+          </div>
         </div>
       </div>
 
@@ -510,8 +578,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Schedule Timeline */}
-      <div className="mt-6 overflow-hidden rounded-3xl border border-hairline bg-white shadow-atelier">
+      {/* Schedule Content */}
+      <div className="mt-6 overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md">
         <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
           <span className="text-xs font-semibold text-clinic-slate">
             Showing {filteredRows.length} slot{filteredRows.length === 1 ? '' : 's'}
@@ -521,15 +589,157 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           </span>
         </div>
 
-        <div className="divide-y divide-hairline">
-          <AnimatePresence initial={false}>
-            {filteredRows.length === 0 ? (
-              <div className="p-10 text-center text-sm text-clinic-slate">
-                No slots in this filter view. Switch to <strong>All Slots</strong> to view the full
-                schedule.
-              </div>
-            ) : (
-              filteredRows.map((row) => {
+        {filteredRows.length === 0 ? (
+          <div className="p-10 text-center text-sm text-clinic-slate">
+            No slots match this view. Clear search or switch to <strong>All Slots</strong>.
+          </div>
+        ) : viewMode === 'table' ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left text-sm">
+              <thead className="border-b border-hairline bg-clinic-canvas/60 text-xs font-semibold text-clinic-slate">
+                <tr>
+                  <th className="px-5 py-3.5">Time</th>
+                  <th className="px-5 py-3.5">Specialist</th>
+                  <th className="px-5 py-3.5">Patient / Status</th>
+                  <th className="px-5 py-3.5">Contact</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                {filteredRows.map((row) => {
+                  const appt = row.appointment;
+                  const revealedPhone = appt ? revealedPhones[appt.id] : undefined;
+                  return (
+                    <tr
+                      key={row.slot_key}
+                      className={
+                        row.state === 'BLOCKED'
+                          ? 'slot-hatch bg-clinic-canvas/40'
+                          : row.state === 'COMPLETED'
+                            ? 'bg-clinic-sage/15'
+                            : 'hover:bg-clinic-canvas/40'
+                      }
+                    >
+                      <td className="px-5 py-4 font-mono text-sm font-bold tabular-nums text-clinic-ink">
+                        {row.slot_time}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="font-semibold text-clinic-ink">{row.doctor_name}</div>
+                        <div className="text-xs text-clinic-slate">
+                          {row.doctor_specialty} · {row.room_number}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4">
+                        {appt ? (
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-clinic-ink">
+                                {appt.patient_name}
+                              </span>
+                              <span className="font-mono text-xs font-semibold text-clinic-teal">
+                                {appt.booking_code}
+                              </span>
+                              <span className="rounded-full bg-clinic-canvas px-2 py-0.5 text-[11px] font-semibold text-clinic-ink">
+                                {appt.status.replace('_', ' ')}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 max-w-xs truncate text-xs text-clinic-slate">
+                              {appt.reason}
+                            </p>
+                          </div>
+                        ) : row.state === 'BLOCKED' ? (
+                          <span className="text-xs font-medium text-clinic-slate">
+                            Held: {row.block_reason}
+                          </span>
+                        ) : (
+                          <span className="inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-clinic-slate">
+                            Open Slot
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        {appt ? (
+                          <button
+                            type="button"
+                            onClick={() => void handleToggleRevealPhone(appt.id)}
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 font-mono text-xs tabular-nums text-clinic-ink hover:border-clinic-teal/40"
+                          >
+                            {revealedPhone ? (
+                              <>
+                                <EyeOff className="h-3.5 w-3.5 text-clinic-teal" />
+                                {revealedPhone}
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="h-3.5 w-3.5 text-clinic-slate" />
+                                {appt.patient_phone}
+                              </>
+                            )}
+                          </button>
+                        ) : (
+                          <span className="text-xs text-clinic-slate">—</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex flex-wrap justify-end gap-1.5">
+                          {row.state === 'AVAILABLE' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setWalkInPrefill({
+                                  doctorId: row.doctor_id,
+                                  slotTime: row.slot_time,
+                                });
+                                setWalkInOpen(true);
+                              }}
+                              className="min-h-[36px] rounded-full bg-clinic-teal px-3.5 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
+                            >
+                              + Walk-In
+                            </button>
+                          )}
+                          {row.state === 'BLOCKED' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleUnblockSlot(row)}
+                              className="min-h-[36px] rounded-full border border-clinic-teal/40 px-3.5 text-xs font-semibold text-clinic-teal hover:bg-clinic-sage"
+                            >
+                              Reopen
+                            </button>
+                          )}
+                          {appt && appt.status === 'BOOKED' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleCheckIn(appt.id)}
+                              className="min-h-[36px] rounded-full bg-clinic-ink px-3.5 text-xs font-semibold text-white"
+                            >
+                              Check In
+                            </button>
+                          )}
+                          {appt && (appt.status === 'BOOKED' || appt.status === 'CHECKED_IN') && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setViewMode('cards');
+                                setCompletingApptId(appt.id);
+                                setClinicalNoteDraft(appt.clinical_note || '');
+                              }}
+                              className="min-h-[36px] rounded-full bg-clinic-teal px-3.5 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
+                            >
+                              Complete
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="divide-y divide-hairline">
+            <AnimatePresence initial={false}>
+              {filteredRows.map((row) => {
                 const appt = row.appointment;
                 const revealedPhone = appt ? revealedPhones[appt.id] : undefined;
                 const isCompleting = appt && completingApptId === appt.id;
@@ -563,7 +773,12 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                         </div>
 
                         <div className="flex-1 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <DoctorAvatar
+                              name={row.doctor_name}
+                              specialty={row.doctor_specialty}
+                              size="sm"
+                            />
                             <span className="font-display text-lg font-bold text-clinic-ink">
                               {row.doctor_name}
                             </span>
@@ -594,6 +809,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                     ? 'No-Show'
                                     : row.state.charAt(0) + row.state.slice(1).toLowerCase()}
                             </span>
+
+                            <StepProgressPill state={row.state} />
                           </div>
 
                           {appt && (
@@ -672,7 +889,6 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                         </div>
                       </div>
 
-                      {/* Clear Plain-English Staff Actions */}
                       <div className="flex flex-wrap items-center gap-2">
                         {row.state === 'AVAILABLE' && (
                           <>
@@ -768,7 +984,6 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                       </div>
                     </div>
 
-                    {/* Inline Hold / Block Form */}
                     <AnimatePresence>
                       {isBlocking && (
                         <motion.div
@@ -824,7 +1039,6 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                       )}
                     </AnimatePresence>
 
-                    {/* Inline Follow-Up Note Input */}
                     <AnimatePresence>
                       {isCompleting && appt && (
                         <motion.div
@@ -873,10 +1087,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                     </AnimatePresence>
                   </motion.div>
                 );
-              })
-            )}
-          </AnimatePresence>
-        </div>
+              })}
+            </AnimatePresence>
+          </div>
+        )}
       </div>
 
       <WalkInModal

@@ -42,6 +42,7 @@ from .schemas import (
     DoctorsDirectoryResponse,
     LoginRequest,
     RegisterRequest,
+    RescheduleAppointmentRequest,
     RevealPhoneResponse,
     SecurityStatusResponse,
     SlotOut,
@@ -856,10 +857,117 @@ async def cancel_appointment(
             return _row_to_appointment(updated, mask_patient_phone=(role in {"DOCTOR", "STAFF"}))
 
 
+@app.post("/api/appointments/{booking_code}/reschedule", response_model=AppointmentOut)
+async def reschedule_appointment(
+    booking_code: str,
+    payload: RescheduleAppointmentRequest,
+    user: Optional[dict[str, object]] = Depends(get_optional_user),
+) -> AppointmentOut:
+    """Atomically move an existing BOOKED appointment to a new open slot for the same specialist."""
+    code = booking_code.strip().upper()
+    valid_dates = next_seven_mmt_dates()
+    if payload.slot_date not in valid_dates:
+        raise HTTPException(status_code=400, detail="New date is outside the 7-day MMT booking window.")
+
+    async with WRITE_LOCK:
+        with get_connection(immediate=True) as db:
+            row = db.fetchone("SELECT * FROM appointments WHERE booking_code = ?", (code,))
+            if not row:
+                raise HTTPException(status_code=404, detail="Appointment not found")
+            if row["status"] != "BOOKED":
+                raise HTTPException(status_code=409, detail=f"Cannot reschedule an appointment in '{row['status']}' state.")
+
+            doc = DOCTORS_BY_ID.get(str(row["doctor_id"]))
+            if not doc or payload.slot_time not in doc["daily_slots"]:
+                raise HTTPException(status_code=400, detail="Selected time is not part of this specialist's schedule.")
+
+            new_slot_dt = slot_start_mmt(payload.slot_date, payload.slot_time)
+            if new_slot_dt <= now_mmt():
+                raise HTTPException(status_code=400, detail="Cannot reschedule into a past time slot.")
+
+            role = str(user["role"]) if user else "PATIENT"
+            if role in {"DOCTOR", "STAFF"}:
+                if user:
+                    _enforce_doctor_scope(user, str(row["doctor_id"]), db)
+            else:
+                if user:
+                    is_owner = (
+                        row["patient_user_id"] is not None
+                        and int(row["patient_user_id"]) == int(str(user["sub"]))
+                    ) or str(row["patient_email"]).lower() == str(user["email"]).lower()
+                    if not is_owner:
+                        raise HTTPException(status_code=403, detail="You may only reschedule your own appointments")
+                else:
+                    token_ok = bool(
+                        payload.cancel_token
+                        and verify_guest_cancel_token(code, str(row["patient_email"]), payload.cancel_token)
+                    )
+                    email_ok = bool(
+                        payload.confirm_email
+                        and payload.confirm_email.strip().lower() == str(row["patient_email"]).lower()
+                    )
+                    if not (token_ok or email_ok):
+                        raise HTTPException(status_code=403, detail="Verification required to reschedule this reservation.")
+
+                old_slot_dt = slot_start_mmt(str(row["slot_date"]), str(row["slot_time"]))
+                if (old_slot_dt - now_mmt()) < timedelta(hours=2):
+                    raise HTTPException(
+                        status_code=400,
+                        detail={
+                            "code": "CANCELLATION_WINDOW_CLOSED",
+                            "message": (
+                                f"Online changes close 2 hours before {row['slot_time']} MMT. "
+                                "Please call Royal Care reception directly."
+                            ),
+                            "reception_phone": CLINIC_INFO["reception_hotline"],
+                        },
+                    )
+
+            blocked = db.fetchone(
+                "SELECT reason FROM blocked_slots WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?",
+                (row["doctor_id"], payload.slot_date, payload.slot_time),
+            )
+            if blocked:
+                raise HTTPException(status_code=409, detail=f"Target slot is held ({blocked['reason']}).")
+
+            collision = db.fetchone(
+                """
+                SELECT booking_code FROM appointments
+                WHERE doctor_id = ? AND slot_date = ? AND slot_time = ? AND active_slot_lock = 1
+                """,
+                (row["doctor_id"], payload.slot_date, payload.slot_time),
+            )
+            if collision:
+                raise HTTPException(status_code=409, detail="Target slot was just reserved. Please choose another time.")
+
+            ts = now_mmt().isoformat(timespec="seconds")
+            db.execute(
+                "UPDATE appointments SET slot_date = ?, slot_time = ?, updated_at = ? WHERE id = ?",
+                (payload.slot_date, payload.slot_time, ts, row["id"]),
+            )
+            updated = db.fetchone("SELECT * FROM appointments WHERE id = ?", (row["id"],))
+            assert updated is not None
+            append_audit_log(
+                db,
+                actor_email=str(user["email"]) if user else str(row["patient_email"]),
+                actor_name=str(user["name"]) if user else str(row["patient_name"]),
+                actor_role=role,
+                action="BOOKING_RESCHEDULED",
+                target_ref=code,
+                details=f"Moved from {row['slot_date']} {row['slot_time']} to {payload.slot_date} {payload.slot_time} MMT",
+            )
+            return _row_to_appointment(
+                updated,
+                mask_patient_phone=(role in {"DOCTOR", "STAFF"}),
+                include_cancel_token=(role == "PATIENT"),
+            )
+
+
 @app.get("/api/staff/schedule", response_model=StaffScheduleResponse)
 def get_staff_schedule(
     date: Optional[str] = Query(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
     doctor_id: Optional[str] = Query(default=None, max_length=32),
+    q: Optional[str] = Query(default=None, max_length=80),
     user: dict[str, object] = Depends(require_staff_or_doctor),
 ) -> StaffScheduleResponse:
     dates = next_seven_mmt_dates()
@@ -959,6 +1067,23 @@ def get_staff_schedule(
                     )
 
         rows.sort(key=lambda r: (r.slot_time, r.doctor_name))
+
+        if q and q.strip():
+            needle = q.strip().lower()
+            rows = [
+                r
+                for r in rows
+                if needle in r.doctor_name.lower()
+                or needle in r.doctor_specialty.lower()
+                or (
+                    r.appointment is not None
+                    and (
+                        needle in r.appointment.patient_name.lower()
+                        or needle in r.appointment.booking_code.lower()
+                        or needle in r.appointment.reason.lower()
+                    )
+                )
+            ]
 
     return StaffScheduleResponse(
         date=target_date,

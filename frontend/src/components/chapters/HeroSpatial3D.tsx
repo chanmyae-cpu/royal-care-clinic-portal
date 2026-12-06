@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { Calendar, Clock, ShieldCheck, Sparkles, Stethoscope, Video } from 'lucide-react';
 import { formatMmk, formatMmtDateChip, getLiveMandalayClock } from '../../lib/api';
 import type { ClinicMeta, DoctorOut, SelectedSlotTarget } from '../../types/clinic';
+import { DoctorAvatar } from '../DoctorAvatar';
 import {
   AnimatedCounter,
   MagneticButton,
@@ -222,15 +223,22 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
           </motion.div>
         </div>
 
-        {/* Right 5 Cols: Clean Spatial Card */}
+        {/* Right 5 Cols: Weightless Glassmorphic Spatial Card */}
         <motion.div style={{ y: cardParallaxY }} className="lg:col-span-5">
-          <SpatialTiltCard maxTilt={8} className="mx-auto max-w-md lg:max-w-none">
-            <div className="relative overflow-hidden rounded-[2rem] border border-hairline bg-white p-7 shadow-atelier-lg">
-              {/* Subtle geometric backdrop */}
+          <SpatialTiltCard maxTilt={9} className="mx-auto max-w-md lg:max-w-none">
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/75 p-7 shadow-atelier-lg backdrop-blur-xl">
+              {/* Soft botanical radial glass wash */}
               <div
                 style={{ transform: 'translateZ(0px)' }}
                 className="pointer-events-none absolute inset-0 overflow-hidden"
               >
+                <div
+                  className="absolute -right-12 -top-12 h-56 w-56 rounded-full"
+                  style={{
+                    background:
+                      'radial-gradient(circle, rgba(15, 118, 110, 0.14) 0%, transparent 70%)',
+                  }}
+                />
                 <svg
                   viewBox="0 0 420 460"
                   fill="none"
@@ -249,10 +257,10 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                 </svg>
               </div>
 
-              {/* Telemetry Plate */}
+              {/* Mid layer: Telemetry Plate */}
               <div
                 style={{ transform: 'translateZ(26px)' }}
-                className="relative z-10 rounded-2xl border border-hairline bg-clinic-canvas p-5"
+                className="relative z-10 rounded-2xl border border-hairline bg-white/85 p-5 shadow-sm backdrop-blur-md"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -269,7 +277,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                       </span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-hairline bg-white px-3.5 py-2 text-right">
+                  <div className="rounded-xl border border-hairline bg-clinic-canvas/85 px-3.5 py-2 text-right">
                     <span className="block text-[11px] font-medium text-clinic-slate">
                       Mandalay Time
                     </span>
@@ -280,9 +288,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                 </div>
               </div>
 
-              {/* Next Available Doctor Card */}
+              {/* Front layer: Next Available Doctor Card */}
               <div
-                style={{ transform: 'translateZ(50px)' }}
+                style={{ transform: 'translateZ(54px)' }}
                 className="relative z-20 mt-5 rounded-3xl border border-hairline bg-white p-6 shadow-atelier"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -299,19 +307,23 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
 
                 {nextDoctor ? (
                   <>
-                    <div className="mt-4">
-                      <h2 className="font-display text-2xl font-bold tracking-tight text-clinic-ink">
-                        {nextDoctor.doctor.name}
-                      </h2>
-                      <p className="mt-1 text-sm font-semibold text-clinic-teal">
-                        {nextDoctor.doctor.specialty} · {nextDoctor.doctor.room_number}
-                      </p>
-                      <p className="mt-1 text-xs text-clinic-slate">
-                        {nextDoctor.doctor.credentials}
-                      </p>
+                    <div className="mt-4 flex items-center gap-3.5">
+                      <DoctorAvatar
+                        name={nextDoctor.doctor.name}
+                        specialty={nextDoctor.doctor.specialty}
+                        size="md"
+                      />
+                      <div className="min-w-0">
+                        <h2 className="truncate font-display text-xl font-bold tracking-tight text-clinic-ink sm:text-2xl">
+                          {nextDoctor.doctor.name}
+                        </h2>
+                        <p className="mt-0.5 text-xs font-semibold text-clinic-teal sm:text-sm">
+                          {nextDoctor.doctor.specialty} · {nextDoctor.doctor.room_number}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3">
+                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-clinic-canvas/75 px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         <Clock className="h-4 w-4 text-clinic-teal" />
                         <div>
