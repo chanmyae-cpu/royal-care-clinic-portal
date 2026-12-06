@@ -178,7 +178,7 @@ async def security_shield_middleware(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["X-XSS-Protection"] = "0"
     response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
@@ -473,6 +473,7 @@ def get_doctors(
         total_open_slots_today=today_open_total,
         available_dates=dates,
         db_engine=db_mod.ACTIVE_DB_ENGINE,
+        demo_login_enabled=allow_demo_login(),
     )
     return DoctorsDirectoryResponse(meta=meta, doctors=doctors_out)
 

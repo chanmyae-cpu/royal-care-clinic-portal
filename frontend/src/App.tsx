@@ -466,6 +466,7 @@ export const App: React.FC = () => {
           open={authOpen}
           onClose={() => setAuthOpen(false)}
           onAuthenticated={handleAuthenticated}
+          demoLoginEnabled={Boolean(meta?.demo_login_enabled)}
         />
 
         <TutorialOverlay

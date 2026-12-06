@@ -18,6 +18,7 @@ interface AuthModalProps {
   open: boolean;
   onClose: () => void;
   onAuthenticated: (auth: AuthResponse) => void;
+  demoLoginEnabled?: boolean;
 }
 
 const ROLE_GUIDE: Record<RoleType, { title: string; scope: string }> = {
@@ -43,7 +44,12 @@ const ROLE_GUIDE: Record<RoleType, { title: string; scope: string }> = {
   },
 };
 
-export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthenticated }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({
+  open,
+  onClose,
+  onAuthenticated,
+  demoLoginEnabled = false,
+}) => {
   const [mode, setMode] = useState<'signin' | 'register'>('signin');
   const [roleTab, setRoleTab] = useState<RoleType>('PATIENT');
   const [email, setEmail] = useState('');
@@ -320,85 +326,87 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
               </MagneticButton>
             </form>
 
-            {/* Quick Clinic Role Access */}
-            <div className="mt-6 border-t border-hairline pt-5 dark:border-white/10">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
-                  <KeyRound className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                  Quick Role Sign-In
-                </span>
-                <span className="text-xs text-clinic-slate dark:text-white/60">
-                  Mandalay Portal
-                </span>
+            {/* Quick Clinic Role Access (Local Development Only) */}
+            {demoLoginEnabled && (
+              <div className="mt-6 border-t border-hairline pt-5 dark:border-white/10">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
+                    <KeyRound className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                    Quick Role Sign-In
+                  </span>
+                  <span className="text-xs text-clinic-slate dark:text-white/60">
+                    Mandalay Portal
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <button
+                    type="button"
+                    disabled={demoLoadingRole !== null}
+                    onClick={() => handleQuickDemo('PATIENT')}
+                    className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  >
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
+                      <UserCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                      Patient
+                    </span>
+                    <span className="mt-0.5 font-mono text-[11px] text-clinic-slate dark:text-white/65">
+                      {demoLoadingRole === 'PATIENT' ? 'Signing in...' : 'PT-1001'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={demoLoadingRole !== null}
+                    onClick={() => handleQuickDemo('DOCTOR')}
+                    className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  >
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
+                      <Stethoscope className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                      Doctor
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
+                      {demoLoadingRole === 'DOCTOR' ? 'Signing in...' : 'Queue'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={demoLoadingRole !== null}
+                    onClick={() => handleQuickDemo('STAFF')}
+                    className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  >
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
+                      <Users className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                      Reception
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
+                      {demoLoadingRole === 'STAFF' ? 'Signing in...' : 'Front Desk'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={demoLoadingRole !== null}
+                    onClick={() => handleQuickDemo('ADMIN')}
+                    className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  >
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
+                      <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                      Admin
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
+                      {demoLoadingRole === 'ADMIN' ? 'Signing in...' : 'Clinic Owner'}
+                    </span>
+                  </button>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2 text-xs text-clinic-slate dark:text-white/65">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
+                  <span>Protected clinic sign-in with role access control &amp; session safety</span>
+                </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <button
-                  type="button"
-                  disabled={demoLoadingRole !== null}
-                  onClick={() => handleQuickDemo('PATIENT')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
-                    <UserCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                    Patient
-                  </span>
-                  <span className="mt-0.5 font-mono text-[11px] text-clinic-slate dark:text-white/65">
-                    {demoLoadingRole === 'PATIENT' ? 'Signing in...' : 'PT-1001'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={demoLoadingRole !== null}
-                  onClick={() => handleQuickDemo('DOCTOR')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
-                    <Stethoscope className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                    Doctor
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
-                    {demoLoadingRole === 'DOCTOR' ? 'Signing in...' : 'Queue'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={demoLoadingRole !== null}
-                  onClick={() => handleQuickDemo('STAFF')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
-                    <Users className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                    Reception
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
-                    {demoLoadingRole === 'STAFF' ? 'Signing in...' : 'Front Desk'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={demoLoadingRole !== null}
-                  onClick={() => handleQuickDemo('ADMIN')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
-                >
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
-                    <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                    Admin
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
-                    {demoLoadingRole === 'ADMIN' ? 'Signing in...' : 'Clinic Owner'}
-                  </span>
-                </button>
-              </div>
-
-              <div className="mt-3 flex items-center gap-2 text-xs text-clinic-slate dark:text-white/65">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-                <span>Protected clinic sign-in with role access control &amp; session safety</span>
-              </div>
-            </div>
+            )}
           </motion.div>
         </motion.div>
       )}

@@ -37,6 +37,7 @@ class ClinicMeta(BaseModel):
     total_open_slots_today: int
     available_dates: list[str]
     db_engine: str
+    demo_login_enabled: bool = False
 
 
 class SlotOut(BaseModel):

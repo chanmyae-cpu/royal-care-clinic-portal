@@ -5,11 +5,11 @@ This repository includes [`render.yaml`](./render.yaml) ready for Render:
 1. Log in at https://render.com with your GitHub account.
 2. Click **New + -> Blueprint** (or **New Web Service**) and select `royal-care-clinic-portal`.
 3. Render automatically installs `/backend/requirements.txt` and runs `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-4. Copy your generated backend URL, e.g. `https://royal-care-clinic-api.onrender.com`.
+4. Copy your generated backend URL, e.g. `https://royal-care-clinic-portal.onrender.com`.
    - Test health check: `<your-render-url>/api/health`.
 5. In Render **Environment Variables**, set `RCC_CORS_ORIGINS` to your deployed frontend URL (no trailing slash).
 
-*(Note on Database in Cloud)*: Render free web services reset local ephemeral disk on restarts. For persistent production storage in the cloud, attach a managed MySQL 8.0 / MariaDB instance (`DB_ENGINE=mysql`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`).
+*(Note on Database in Cloud)*: Render free web services reset local ephemeral disk on restarts. For persistent production storage in the cloud, attach a managed MySQL 8.0 / MariaDB / TiDB Cloud instance (`DB_ENGINE=mysql`, `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`).
 
 ---
 
@@ -17,16 +17,15 @@ This repository includes [`render.yaml`](./render.yaml) ready for Render:
 
 ### Option A: GitHub Pages (`https://chanmyae-cpu.github.io/royal-care-clinic-portal/`)
 This repository automatically deploys `frontend/` via [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml):
-1. Deploy your backend on Render first (Section 1) and copy your Render URL.
-2. In GitHub **Settings -> Secrets and variables -> Actions -> Variables**, create repository variable `VITE_API_BASE_URL` = your Render backend URL (no trailing slash).
-3. In **Actions -> Deploy Royal Care Clinic Frontend to GitHub Pages**, click **Run workflow**.
-4. Ensure Render's `RCC_CORS_ORIGINS` includes `https://chanmyae-cpu.github.io`.
+1. Deploy your backend on Render first (Section 1) — active backend URL: https://royal-care-clinic-portal.onrender.com.
+2. In GitHub **Settings -> Secrets and variables -> Actions -> Variables**, `VITE_API_BASE_URL` is configured to `https://royal-care-clinic-portal.onrender.com`.
+3. Every push to `main` (or **Run workflow**) rebuilds and publishes https://chanmyae-cpu.github.io/royal-care-clinic-portal/.
 
 ### Option B: Vercel (includes `frontend/vercel.json`)
 1. Import `royal-care-clinic-portal` at https://vercel.com/new.
 2. Set **Root Directory** to `frontend`.
 3. Build command: `npm run build` · Output directory: `dist`.
-4. In `frontend/vercel.json`, ensure the `/api/:path*` rewrite matches your Render backend URL (or set `VITE_API_BASE_URL` in Vercel Environment Variables).
+4. In `frontend/vercel.json`, ensure the `/api/:path*` rewrite matches `https://royal-care-clinic-portal.onrender.com/api/:path*` (or set `VITE_API_BASE_URL` in Vercel Environment Variables).
 5. You immediately receive an HTTPS link such as `https://royal-care-clinic-portal.vercel.app`.
 
 ### Option C: Netlify (includes `frontend/netlify.toml`)

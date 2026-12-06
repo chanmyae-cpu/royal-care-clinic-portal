@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: royal-care-clinic-api
+    name: royal-care-clinic-portal
     runtime: python
     rootDir: backend
     plan: free

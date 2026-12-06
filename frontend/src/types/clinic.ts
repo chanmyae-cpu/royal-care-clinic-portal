@@ -25,6 +25,7 @@ export interface ClinicMeta {
   total_open_slots_today: number;
   available_dates: string[];
   db_engine?: string;
+  demo_login_enabled?: boolean;
 }
 
 export interface SlotOut {
