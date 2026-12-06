@@ -1,7 +1,7 @@
 fastapi>=0.115.0
 uvicorn>=0.30.0
 pydantic>=2.7.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.4
 pymysql>=1.1.0
 cryptography>=42.0.0
 tzdata>=2024.1
