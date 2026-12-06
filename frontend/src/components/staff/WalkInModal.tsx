@@ -118,16 +118,18 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <div
+        <motion.div
+          key="walkin-modal-wrapper"
           role="dialog"
           aria-modal="true"
           aria-labelledby="walkin-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={onClose}
             className="fixed inset-0 bg-clinic-obsidian/45 backdrop-blur-md"
           />
@@ -141,18 +143,18 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-clinic-teal">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-teal">
                   <UserPlus className="h-3.5 w-3.5" />
-                  Walk-In Desk Intake
+                  Walk-In Registration
                 </span>
                 <h2
                   id="walkin-modal-title"
-                  className="mt-1 font-serif text-3xl tracking-editorial text-clinic-ink"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink"
                 >
-                  Assign Open Slot
+                  Book Walk-In Patient
                 </h2>
                 <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate">
-                  {formatMmtDateChip(selectedDate, todayIso).fullLabel} · Asia/Yangon
+                  {formatMmtDateChip(selectedDate, todayIso).fullLabel} · Mandalay Time
                 </p>
               </div>
               <button
@@ -179,7 +181,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     htmlFor="walkin-doctor"
                     className="mb-1.5 block text-xs font-semibold text-clinic-ink"
                   >
-                    Specialist
+                    Doctor
                   </label>
                   <select
                     id="walkin-doctor"
@@ -282,7 +284,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     htmlFor="walkin-mode"
                     className="mb-1.5 block text-xs font-semibold text-clinic-ink"
                   >
-                    Mode
+                    Visit Mode
                   </label>
                   <select
                     id="walkin-mode"
@@ -301,7 +303,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   htmlFor="walkin-reason"
                   className="mb-1.5 block text-xs font-semibold text-clinic-ink"
                 >
-                  Triage / Visit Reason
+                  Reason for Visit
                 </label>
                 <input
                   id="walkin-reason"
@@ -319,11 +321,11 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 disabled={submitting || candidateSlots.length === 0}
                 className="w-full"
               >
-                {submitting ? 'Locking walk-in slot...' : 'Confirm Walk-In Slot'}
+                {submitting ? 'Booking walk-in...' : 'Confirm Walk-In Slot'}
               </MagneticButton>
             </form>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

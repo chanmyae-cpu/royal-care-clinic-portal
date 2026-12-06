@@ -26,89 +26,79 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback ignored if clipboard is blocked
+      // Ignore clipboard permission errors
     }
   };
 
   return (
     <div className="space-y-6">
       <div className="text-center sm:text-left">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-clinic-sage-ink">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink">
           <ShieldCheck className="h-3.5 w-3.5" />
-          Atomic Lock Confirmed
+          Appointment Locked
         </span>
-        <h3 className="mt-3 font-serif text-3xl tracking-editorial text-clinic-ink">
+        <h3 className="mt-3 font-display text-2xl font-bold tracking-tight text-clinic-ink">
           Your Digital Clinic Pass
         </h3>
         <p className="mt-1 text-sm text-clinic-slate">
-          Present this pass code at Royal Care reception or join your scheduled consultation room.
+          Show this pass code at Royal Care reception or join your scheduled video room.
         </p>
       </div>
 
-      {/* Collectible 3D Spatial Boarding-Pass Card */}
-      <SpatialTiltCard maxTilt={9} sheenColor="rgba(230, 244, 241, 0.5)">
+      <SpatialTiltCard maxTilt={8} sheenColor="rgba(230, 244, 241, 0.5)">
         <div
           id="printable-digital-pass"
           className="relative overflow-hidden rounded-[2rem] border border-obsidian-hairline bg-clinic-obsidian text-clinic-canvas shadow-atelier-lg"
         >
-          {/* Top Section */}
           <div className="p-7 pb-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-clinic-sage/85">
+                <span className="text-xs font-medium text-clinic-sage">
                   Royal Care Clinic · Mandalay
                 </span>
-                <p className="mt-2 font-mono text-3xl font-semibold tracking-wider text-white">
+                <p className="mt-1.5 font-mono text-3xl font-semibold tracking-wider text-white">
                   {appointment.booking_code}
                 </p>
               </div>
-              <span className="rounded-full border border-obsidian-hairline bg-white/10 px-3 py-1 font-mono text-[11px] font-medium text-emerald-300">
-                CONFIRMED
+              <span className="rounded-full border border-obsidian-hairline bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                Confirmed
               </span>
             </div>
 
             <div className="mt-6">
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Attending Specialist
-              </span>
-              <p className="mt-1 font-serif text-3xl text-white">{appointment.doctor_name}</p>
+              <span className="block text-xs text-white/60">Specialist</span>
+              <p className="mt-1 font-display text-2xl font-bold text-white">
+                {appointment.doctor_name}
+              </p>
               <p className="mt-0.5 text-xs text-clinic-sage">
                 {appointment.doctor_specialty} · {appointment.doctor_credentials}
               </p>
             </div>
           </div>
 
-          {/* Perforated Ticket Divider */}
           <div className="relative flex items-center justify-between px-4">
             <span className="-ml-7 h-6 w-6 rounded-full bg-white" />
             <div className="w-full border-t border-dashed border-white/20" />
             <span className="-mr-7 h-6 w-6 rounded-full bg-white" />
           </div>
 
-          {/* Bottom Telemetry Grid */}
           <div className="grid grid-cols-2 gap-5 p-7 pt-6">
             <div>
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Date &amp; Time (MMT)
-              </span>
+              <span className="block text-xs text-white/60">Date &amp; Time (MMT)</span>
               <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-white">
                 {dateChip.isToday ? 'Today' : dateChip.fullLabel} · {appointment.slot_time}
               </p>
             </div>
 
             <div>
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Consultation Fee
-              </span>
+              <span className="block text-xs text-white/60">Consultation Fee</span>
               <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-clinic-sage">
                 {formatMmk(appointment.fee_mmk)}
               </p>
             </div>
 
             <div>
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Location / Mode
-              </span>
+              <span className="block text-xs text-white/60">Location / Mode</span>
               <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-white">
                 {appointment.visit_mode === 'VIDEO' ? (
                   <>
@@ -125,9 +115,7 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
             </div>
 
             <div>
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-white/55">
-                Patient
-              </span>
+              <span className="block text-xs text-white/60">Patient</span>
               <p className="mt-1 truncate text-xs font-medium text-white">
                 {appointment.patient_name}
               </p>
@@ -136,7 +124,6 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
         </div>
       </SpatialTiltCard>
 
-      {/* Action Buttons */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
@@ -151,7 +138,7 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
           ) : (
             <>
               <Copy className="h-4 w-4 text-clinic-slate" />
-              <span>Copy Code</span>
+              <span>Copy Pass Code</span>
             </>
           )}
         </button>
@@ -172,7 +159,7 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
           onClick={onViewAppointments}
           className="min-h-[44px] text-sm font-semibold text-clinic-teal underline-offset-4 hover:underline"
         >
-          Open My Appointments
+          Open My Bookings
         </button>
         <MagneticButton onClick={onClose} showArrow={false}>
           Done

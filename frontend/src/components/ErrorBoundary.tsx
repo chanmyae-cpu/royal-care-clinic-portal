@@ -29,11 +29,11 @@ export class ErrorBoundary extends React.Component<
           <div className="w-full max-w-lg rounded-3xl border border-hairline bg-white p-8 shadow-atelier-lg">
             <div className="mb-5 flex items-center gap-3 text-clinic-terracotta">
               <ShieldAlert className="h-6 w-6" />
-              <span className="font-mono text-xs uppercase tracking-widest">
+              <span className="text-xs font-semibold uppercase tracking-wider">
                 Clinic Interface Recovery
               </span>
             </div>
-            <h1 className="font-serif text-4xl tracking-editorial text-clinic-ink">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-clinic-ink">
               Something stepped out of alignment.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-clinic-slate">

@@ -5,16 +5,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #f6f7f4;
+    background-color: #f7f8f6;
     color: #111c18;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
   body {
     overflow-x: clip;
   }
 
-  /* Respect user motion preferences natively */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -28,35 +27,34 @@
   }
 
   .editorial-display {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: clamp(3.1rem, 6vw, 5.4rem);
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-size: clamp(2.4rem, 4.5vw, 3.85rem);
+    font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 0.95;
+    line-height: 1.08;
   }
 
-  /* Subtle diagonal architectural hatch for BLOCKED slots */
+  /* Subtle diagonal hatch for unavailable/blocked slots */
   .slot-hatch {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(17, 28, 24, 0.04),
-      rgba(17, 28, 24, 0.04) 4px,
+      rgba(17, 28, 24, 0.035),
+      rgba(17, 28, 24, 0.035) 4px,
       transparent 4px,
       transparent 9px
     );
   }
 }
 
-/* Fixed ultra-fine tactile film grain overlay */
 .atelier-noise-overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 45;
   pointer-events: none;
-  opacity: 0.022;
+  opacity: 0.015;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* Custom subtle scrollbars for drawers */
 .atelier-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -67,11 +65,10 @@
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb {
-  background: rgba(17, 28, 24, 0.14);
+  background: rgba(17, 28, 24, 0.16);
   border-radius: 9999px;
 }
 
-/* Clean print layout for 3D Digital Pass */
 @media print {
   body * {
     visibility: hidden;

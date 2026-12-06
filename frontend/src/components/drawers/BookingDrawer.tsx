@@ -95,13 +95,9 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
       onRefreshDirectory();
     } catch (err) {
       if (err instanceof ApiError) {
+        setErrorBanner(err.message);
         if (err.status === 409) {
-          setErrorBanner(err.message);
           onRefreshDirectory();
-        } else if (err.status === 429) {
-          setErrorBanner(err.message);
-        } else {
-          setErrorBanner(err.message);
         }
       } else {
         setErrorBanner('Unable to confirm reservation. Please try again.');
@@ -114,22 +110,22 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
   return (
     <AnimatePresence>
       {target && (
-        <div
+        <motion.div
+          key="booking-drawer-backdrop-wrapper"
           role="dialog"
           aria-modal="true"
           aria-labelledby="booking-drawer-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: 0.22 }}
           className="fixed inset-0 z-50 flex justify-end"
         >
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={onClose}
             className="fixed inset-0 bg-clinic-obsidian/40 backdrop-blur-md"
           />
 
-          {/* Slide-Over Panel */}
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
@@ -139,14 +135,14 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
           >
             <div className="flex items-center justify-between border-b border-hairline pb-5">
               <div>
-                <span className="font-mono text-[11px] uppercase tracking-widest text-clinic-teal">
-                  {confirmedAppointment ? 'Reservation Complete' : 'Atomic Slot Reservation'}
+                <span className="text-xs font-semibold text-clinic-teal">
+                  {confirmedAppointment ? 'Reservation Confirmed' : 'Appointment Details'}
                 </span>
                 <h2
                   id="booking-drawer-title"
-                  className="mt-1 font-serif text-3xl tracking-editorial text-clinic-ink"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink"
                 >
-                  {confirmedAppointment ? 'Confirmed in Mandalay' : 'Confirm Consultation'}
+                  {confirmedAppointment ? 'Booking Complete' : 'Confirm Consultation'}
                 </h2>
               </div>
 
@@ -188,20 +184,19 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                     exit={{ opacity: 0 }}
                     className="space-y-6"
                   >
-                    {/* Locked Specialist & Time Summary */}
-                    <div className="rounded-3xl border border-hairline bg-clinic-canvas/85 p-5">
+                    <div className="rounded-3xl border border-hairline bg-clinic-canvas p-5">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-clinic-sage-ink">
+                          <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink">
                             {target.doctor.specialty}
                           </span>
-                          <h3 className="mt-2 font-serif text-2xl text-clinic-ink">
+                          <h3 className="mt-2 font-display text-xl font-bold text-clinic-ink">
                             {target.doctor.name}
                           </h3>
                           <p className="text-xs text-clinic-slate">{target.doctor.room_number}</p>
                         </div>
                         <div className="text-right">
-                          <span className="block font-mono text-[10px] uppercase text-clinic-slate">
+                          <span className="block text-[11px] font-medium text-clinic-slate">
                             Fee
                           </span>
                           <span className="font-mono text-base font-semibold tabular-nums text-clinic-ink">
@@ -217,12 +212,11 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5 text-clinic-teal" />
-                          {target.slotTime} MMT (Asia/Yangon)
+                          {target.slotTime} MMT
                         </span>
                       </div>
                     </div>
 
-                    {/* Visit Mode Toggle */}
                     <div>
                       <span className="mb-2 block text-xs font-semibold text-clinic-ink">
                         Consultation Mode
@@ -281,7 +275,6 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                       </div>
                     )}
 
-                    {/* Patient Details Form */}
                     <form onSubmit={handleSubmit} className="space-y-4">
                       <div>
                         <label
@@ -352,26 +345,22 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                           rows={3}
                           value={reason}
                           onChange={(e) => setReason(e.target.value)}
-                          placeholder="Describe main symptoms, follow-up needs, or questions for the specialist..."
+                          placeholder="Describe main symptoms, follow-up needs, or questions..."
                           className="w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 p-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white"
                         />
                       </div>
 
                       <div className="pt-2">
-                        <MagneticButton
-                          type="submit"
-                          disabled={submitting}
-                          className="w-full"
-                        >
+                        <MagneticButton type="submit" disabled={submitting} className="w-full">
                           {submitting
-                            ? 'Verifying atomic slot lock...'
-                            : `Confirm & Lock ${target.slotTime} MMT`}
+                            ? 'Locking your time slot...'
+                            : `Confirm & Book ${target.slotTime} MMT`}
                         </MagneticButton>
                       </div>
 
-                      <p className="flex items-center justify-center gap-1.5 font-mono text-[11px] text-clinic-slate">
+                      <p className="flex items-center justify-center gap-1.5 text-xs text-clinic-slate">
                         <Lock className="h-3.5 w-3.5 text-clinic-teal" />
-                        Zero double-booking guaranteed · Free cancellation up to 2h prior
+                        Atomic slot protection · Free cancel up to 2 hours before
                       </p>
                     </form>
                   </motion.div>
@@ -379,7 +368,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
               </AnimatePresence>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

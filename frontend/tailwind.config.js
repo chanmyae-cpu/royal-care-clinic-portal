@@ -5,11 +5,11 @@ export default {
     extend: {
       colors: {
         clinic: {
-          canvas: '#F6F7F4',
+          canvas: '#F7F8F6',
           surface: '#FFFFFF',
           obsidian: '#0F1B17',
           ink: '#111C18',
-          slate: '#576861',
+          slate: '#52635C',
           teal: '#0F766E',
           'teal-hover': '#0B5D57',
           sage: '#E6F4F1',
@@ -19,14 +19,14 @@ export default {
         },
       },
       fontFamily: {
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderColor: {
         hairline: 'rgba(17, 28, 24, 0.08)',
         'hairline-strong': 'rgba(17, 28, 24, 0.14)',
-        'obsidian-hairline': 'rgba(255, 255, 255, 0.09)',
+        'obsidian-hairline': 'rgba(255, 255, 255, 0.1)',
       },
       boxShadow: {
         atelier:
@@ -37,7 +37,7 @@ export default {
           '0 4px 20px -4px rgba(17, 28, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7)',
       },
       letterSpacing: {
-        editorial: '-0.03em',
+        editorial: '-0.025em',
       },
     },
   },

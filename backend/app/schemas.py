@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
@@ -8,6 +9,15 @@ RoleType = Literal["PATIENT", "DOCTOR", "STAFF"]
 VisitMode = Literal["IN_CLINIC", "VIDEO"]
 SlotStatus = Literal["AVAILABLE", "FILLING_FAST", "BOOKED", "BLOCKED"]
 AppointmentStatus = Literal["BOOKED", "CHECKED_IN", "COMPLETED", "NO_SHOW", "CANCELLED"]
+
+_UNSAFE_HTML_RE = re.compile(r"[<>]")
+
+
+def _sanitize_clean_text(value: str, field_name: str) -> str:
+    cleaned = value.replace("\x00", "").strip()
+    if _UNSAFE_HTML_RE.search(cleaned):
+        raise ValueError(f"{field_name} cannot contain '<' or '>' characters")
+    return cleaned
 
 
 class ClinicMeta(BaseModel):
@@ -22,6 +32,7 @@ class ClinicMeta(BaseModel):
     total_specialists: int
     total_open_slots_today: int
     available_dates: list[str]
+    db_engine: str
 
 
 class SlotOut(BaseModel):
@@ -67,7 +78,20 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=100)
     email: str = Field(min_length=5, max_length=120)
     phone: str = Field(min_length=6, max_length=24)
-    password: str = Field(min_length=6, max_length=120)
+    password: str = Field(min_length=8, max_length=120)
+
+    @field_validator("full_name")
+    @classmethod
+    def check_name(cls, v: str) -> str:
+        return _sanitize_clean_text(v, "Full name")
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, v: str) -> str:
+        cleaned = _sanitize_clean_text(v, "Email").lower()
+        if "@" not in cleaned or "." not in cleaned.split("@")[-1]:
+            raise ValueError("Please enter a valid email address")
+        return cleaned
 
 
 class UserProfile(BaseModel):
@@ -95,10 +119,23 @@ class CreateAppointmentRequest(BaseModel):
     patient_email: str = Field(min_length=5, max_length=120)
     reason: str = Field(min_length=2, max_length=400)
 
+    @field_validator("patient_name", "reason")
+    @classmethod
+    def check_text(cls, v: str) -> str:
+        return _sanitize_clean_text(v, "Field")
+
+    @field_validator("patient_email")
+    @classmethod
+    def check_email(cls, v: str) -> str:
+        cleaned = _sanitize_clean_text(v, "Email").lower()
+        if "@" not in cleaned or "." not in cleaned.split("@")[-1]:
+            raise ValueError("Please enter a valid email address")
+        return cleaned
+
     @field_validator("patient_phone")
     @classmethod
     def validate_phone(cls, value: str) -> str:
-        cleaned = value.strip()
+        cleaned = _sanitize_clean_text(value, "Phone")
         digits = [ch for ch in cleaned if ch.isdigit()]
         if len(digits) < 7:
             raise ValueError("Please enter a valid Myanmar phone number (e.g., 09 788 410 200)")
@@ -132,14 +169,27 @@ class AppointmentOut(BaseModel):
     created_at: str
     updated_at: str
     can_self_cancel: bool = True
+    cancel_token: Optional[str] = None
 
 
 class CancelAppointmentRequest(BaseModel):
     cancel_reason: str = Field(default="Schedule changed", max_length=240)
+    confirm_email: Optional[str] = Field(default=None, max_length=120)
+    cancel_token: Optional[str] = Field(default=None, max_length=128)
+
+    @field_validator("cancel_reason")
+    @classmethod
+    def check_reason(cls, v: str) -> str:
+        return _sanitize_clean_text(v, "Cancel reason")
 
 
 class CompleteAppointmentRequest(BaseModel):
     clinical_note: str = Field(default="", max_length=600)
+
+    @field_validator("clinical_note")
+    @classmethod
+    def check_note(cls, v: str) -> str:
+        return _sanitize_clean_text(v, "Clinical note")
 
 
 class BlockSlotRequest(BaseModel):
@@ -147,6 +197,11 @@ class BlockSlotRequest(BaseModel):
     slot_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     slot_time: str = Field(pattern=r"^\d{2}:\d{2}$")
     reason: str = Field(min_length=2, max_length=200)
+
+    @field_validator("reason")
+    @classmethod
+    def check_block_reason(cls, v: str) -> str:
+        return _sanitize_clean_text(v, "Block reason")
 
 
 class UnblockSlotRequest(BaseModel):
@@ -197,3 +252,11 @@ class AuditLogEntry(BaseModel):
     action: str
     target_ref: str
     details: str
+
+
+class SecurityStatusResponse(BaseModel):
+    db_engine: str
+    db_status_message: str
+    environment: str
+    demo_login_enabled: bool
+    protections: list[str]

@@ -7,15 +7,17 @@ import { HeroSpatial3D } from './components/chapters/HeroSpatial3D';
 import { TrustFooter } from './components/chapters/TrustFooter';
 import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
+import { IntroScene } from './components/IntroScene';
 import { Navbar } from './components/Navbar';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
 import {
-  addStoredGuestCode,
+  addStoredGuestBooking,
   clinicApi,
   getLiveMandalayClock,
-  getStoredGuestCodes,
+  getStoredGuestBookings,
   getStoredToken,
   setStoredToken,
+  type StoredGuestBooking,
 } from './lib/api';
 import type {
   AppointmentOut,
@@ -27,10 +29,10 @@ import type {
 } from './types/clinic';
 
 export const App: React.FC = () => {
+  const [introOpen, setIntroOpen] = useState(true);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [activeView, setActiveView] = useState<'patient' | 'staff'>('patient');
 
-  // Directory filters & data
   const [meta, setMeta] = useState<ClinicMeta | null>(null);
   const [allDoctors, setAllDoctors] = useState<DoctorOut[]>([]);
   const [doctors, setDoctors] = useState<DoctorOut[]>([]);
@@ -42,17 +44,16 @@ export const App: React.FC = () => {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [lastSyncedLabel, setLastSyncedLabel] = useState(() => getLiveMandalayClock());
 
-  // Patient appointments
   const [appointments, setAppointments] = useState<AppointmentOut[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
-  const [guestCodes, setGuestCodes] = useState<string[]>(() => getStoredGuestCodes());
+  const [guestBookings, setGuestBookings] = useState<StoredGuestBooking[]>(() =>
+    getStoredGuestBookings()
+  );
 
-  // Modals & drawers
   const [bookingTarget, setBookingTarget] = useState<SelectedSlotTarget | null>(null);
   const [appointmentsOpen, setAppointmentsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
-  // Hydrate authenticated session if stored
   useEffect(() => {
     const token = getStoredToken();
     if (!token) return;
@@ -82,7 +83,6 @@ export const App: React.FC = () => {
         if (selectedSpecialty === 'All' && !searchQuery.trim() && !availableOnly) {
           setAllDoctors(res.doctors);
         } else {
-          // Ensure StaffWorkspace & Hero always know the full specialist catalog
           void clinicApi.getDoctors({ date: selectedDate || undefined }).then((full) => {
             setAllDoctors(full.doctors);
           });
@@ -109,7 +109,6 @@ export const App: React.FC = () => {
     void fetchDirectory(false);
   }, [fetchDirectory]);
 
-  // Background 10-second live sync
   useEffect(() => {
     const interval = window.setInterval(() => {
       void fetchDirectory(true);
@@ -118,35 +117,38 @@ export const App: React.FC = () => {
   }, [fetchDirectory]);
 
   const fetchMyAppointments = useCallback(async () => {
-    if (!user && guestCodes.length === 0) {
+    if (!user && guestBookings.length === 0) {
       setAppointments([]);
       return;
     }
     setAppointmentsLoading(true);
     try {
-      const list = await clinicApi.listMyAppointments(guestCodes);
+      const list = await clinicApi.listMyAppointments(guestBookings);
       setAppointments(list);
     } catch {
       // Keep existing appointments on transient failure
     } finally {
       setAppointmentsLoading(false);
     }
-  }, [user, guestCodes]);
+  }, [user, guestBookings]);
 
   useEffect(() => {
     void fetchMyAppointments();
   }, [fetchMyAppointments]);
 
-  const scrollToSection = useCallback((sectionId: string) => {
-    if (activeView !== 'patient') {
-      setActiveView('patient');
-      window.setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-      return;
-    }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  }, [activeView]);
+  const scrollToSection = useCallback(
+    (sectionId: string) => {
+      if (activeView !== 'patient') {
+        setActiveView('patient');
+        window.setTimeout(() => {
+          document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+        return;
+      }
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [activeView]
+  );
 
   const handleQuickSearch = (specialty: string, date: string) => {
     setSelectedSpecialty(specialty);
@@ -165,14 +167,17 @@ export const App: React.FC = () => {
   };
 
   const handleSignOut = () => {
+    if (getStoredToken()) {
+      void clinicApi.logout().catch(() => undefined);
+    }
     setStoredToken(null);
     setUser(null);
     setActiveView('patient');
   };
 
   const handleBookingCreated = (created: AppointmentOut) => {
-    addStoredGuestCode(created.booking_code);
-    setGuestCodes(getStoredGuestCodes());
+    addStoredGuestBooking(created.booking_code, created.cancel_token);
+    setGuestBookings(getStoredGuestBookings());
     void fetchMyAppointments();
     void fetchDirectory(true);
   };
@@ -184,8 +189,14 @@ export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink">
-        {/* Ultra-fine fixed SVG noise grain overlay */}
         <div aria-hidden="true" className="atelier-noise-overlay" />
+
+        <IntroScene
+          open={introOpen}
+          apiReady={!directoryLoading && meta !== null}
+          dbEngine={meta?.db_engine}
+          onEnter={() => setIntroOpen(false)}
+        />
 
         <Navbar
           user={user}
@@ -196,6 +207,7 @@ export const App: React.FC = () => {
           onOpenAuth={() => setAuthOpen(true)}
           onSignOut={handleSignOut}
           onBookNow={() => scrollToSection('chapter-directory')}
+          onReplayIntro={() => setIntroOpen(true)}
           onNavigateSection={scrollToSection}
         />
 

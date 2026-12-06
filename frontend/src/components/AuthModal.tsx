@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, KeyRound, ShieldCheck, Stethoscope, UserCheck, Users, X } from 'lucide-react';
+import {
+  AlertCircle,
+  KeyRound,
+  ShieldCheck,
+  Stethoscope,
+  UserCheck,
+  Users,
+  X,
+} from 'lucide-react';
 import { ApiError, clinicApi } from '../lib/api';
 import type { AuthResponse, RoleType } from '../types/clinic';
 import { MagneticButton, SPRING_CALM } from './motion/Primitives';
@@ -75,16 +83,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <div
+        <motion.div
+          key="auth-modal-wrapper"
           role="dialog"
           aria-modal="true"
           aria-labelledby="auth-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: 0.2 }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={onClose}
             className="fixed inset-0 bg-clinic-obsidian/45 backdrop-blur-md"
           />
@@ -98,14 +108,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="font-mono text-[11px] uppercase tracking-widest text-clinic-teal">
-                  Royal Care Identity
+                <span className="text-xs font-semibold text-clinic-teal">
+                  Royal Care Account
                 </span>
                 <h2
                   id="auth-modal-title"
-                  className="mt-1 font-serif text-3xl tracking-editorial text-clinic-ink"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink"
                 >
-                  {mode === 'signin' ? 'Access your care portal' : 'Create patient profile'}
+                  {mode === 'signin' ? 'Sign in to your portal' : 'Create patient account'}
                 </h2>
               </div>
               <button
@@ -118,7 +128,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </div>
 
-            {/* Mode switcher */}
             <div className="relative isolate mt-5 inline-flex rounded-full border border-hairline bg-clinic-canvas p-1">
               {(['signin', 'register'] as const).map((tab) => (
                 <button
@@ -216,12 +225,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   htmlFor="auth-password"
                   className="mb-1.5 block text-xs font-semibold text-clinic-ink"
                 >
-                  Password
+                  Password {mode === 'register' && '(min. 8 characters)'}
                 </label>
                 <input
                   id="auth-password"
                   type="password"
                   required
+                  minLength={mode === 'register' ? 8 : 4}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
@@ -238,20 +248,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   ? 'Verifying credentials...'
                   : mode === 'signin'
                     ? 'Sign In'
-                    : 'Create Account & Continue'}
+                    : 'Create Account'}
               </MagneticButton>
             </form>
 
-            {/* Quick Prototype Sign-In */}
+            {/* Quick Local Prototype Sign-In */}
             <div className="mt-6 border-t border-hairline pt-5">
               <div className="mb-3 flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-clinic-slate">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-ink">
                   <KeyRound className="h-3.5 w-3.5 text-clinic-teal" />
-                  Quick Prototype Sign-In
+                  Quick Local Prototype Sign-In
                 </span>
-                <span className="font-mono text-[10px] text-clinic-slate">
-                  1-Click Role Switch
-                </span>
+                <span className="text-xs text-clinic-slate">Localhost dev only</span>
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
@@ -265,7 +273,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <UserCheck className="h-3.5 w-3.5 text-clinic-teal" />
                     Patient
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-clinic-slate">
+                  <span className="mt-0.5 text-xs text-clinic-slate">
                     {demoLoadingRole === 'PATIENT' ? 'Signing in...' : 'Daw May Thu'}
                   </span>
                 </button>
@@ -280,7 +288,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <Stethoscope className="h-3.5 w-3.5 text-clinic-teal" />
                     Doctor
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-clinic-slate">
+                  <span className="mt-0.5 text-xs text-clinic-slate">
                     {demoLoadingRole === 'DOCTOR' ? 'Signing in...' : 'Dr. Kyaw Zin'}
                   </span>
                 </button>
@@ -295,19 +303,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <Users className="h-3.5 w-3.5 text-clinic-teal" />
                     Reception
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-clinic-slate">
+                  <span className="mt-0.5 text-xs text-clinic-slate">
                     {demoLoadingRole === 'STAFF' ? 'Signing in...' : 'Front Desk'}
                   </span>
                 </button>
               </div>
 
-              <div className="mt-3 flex items-center gap-2 font-mono text-[10px] text-clinic-slate">
-                <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal" />
-                <span>Signed HMAC bearer tokens · RBAC enforced on every endpoint</span>
+              <div className="mt-3 flex items-center gap-2 text-xs text-clinic-slate">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-clinic-teal" />
+                <span>Protected by 5-attempt lockout, rate limiting &amp; token revocation</span>
               </div>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

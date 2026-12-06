@@ -6,12 +6,18 @@ import type {
   DoctorsDirectoryResponse,
   RevealPhoneResponse,
   RoleType,
+  SecurityStatusResponse,
   StaffScheduleResponse,
   UserProfile,
 } from '../types/clinic';
 
 const TOKEN_STORAGE_KEY = 'rcc_auth_token_v1';
-const GUEST_CODES_KEY = 'rcc_guest_booking_codes_v1';
+const GUEST_BOOKINGS_KEY = 'rcc_guest_bookings_v2';
+
+export interface StoredGuestBooking {
+  code: string;
+  cancelToken: string;
+}
 
 export interface StructuredApiDetail {
   code?: string;
@@ -55,33 +61,45 @@ export function setStoredToken(token: string | null): void {
       window.localStorage.removeItem(TOKEN_STORAGE_KEY);
     }
   } catch {
-    // Ignore storage errors in restricted environments
+    // Ignore storage errors
   }
 }
 
-export function getStoredGuestCodes(): string[] {
+export function getStoredGuestBookings(): StoredGuestBooking[] {
   try {
-    const raw = window.localStorage.getItem(GUEST_CODES_KEY);
+    const raw = window.localStorage.getItem(GUEST_BOOKINGS_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((item): item is string => typeof item === 'string');
-    }
-    return [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is StoredGuestBooking =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as StoredGuestBooking).code === 'string' &&
+        typeof (item as StoredGuestBooking).cancelToken === 'string'
+    );
   } catch {
     return [];
   }
 }
 
-export function addStoredGuestCode(code: string): void {
-  const existing = getStoredGuestCodes();
+export function addStoredGuestBooking(code: string, cancelToken?: string | null): void {
+  if (!cancelToken) return;
   const normalized = code.trim().toUpperCase();
-  if (!normalized || existing.includes(normalized)) return;
+  const existing = getStoredGuestBookings().filter((b) => b.code !== normalized);
   try {
-    window.localStorage.setItem(GUEST_CODES_KEY, JSON.stringify([normalized, ...existing].slice(0, 25)));
+    window.localStorage.setItem(
+      GUEST_BOOKINGS_KEY,
+      JSON.stringify([{ code: normalized, cancelToken }, ...existing].slice(0, 20))
+    );
   } catch {
     // Ignore storage errors
   }
+}
+
+export function getCancelTokenForCode(code: string): string | undefined {
+  const normalized = code.trim().toUpperCase();
+  return getStoredGuestBookings().find((b) => b.code === normalized)?.cancelToken;
 }
 
 async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -164,6 +182,12 @@ export const clinicApi = {
     });
   },
 
+  logout(): Promise<{ status: string }> {
+    return requestJson<{ status: string }>('/api/auth/logout', {
+      method: 'POST',
+    });
+  },
+
   register(payload: {
     full_name: string;
     email: string;
@@ -187,15 +211,25 @@ export const clinicApi = {
     });
   },
 
-  listMyAppointments(guestCodes: string[]): Promise<AppointmentOut[]> {
-    const qs = guestCodes.length > 0 ? `?codes=${encodeURIComponent(guestCodes.join(','))}` : '';
-    return requestJson<AppointmentOut[]>(`/api/appointments/my${qs}`);
+  listMyAppointments(guestBookings: StoredGuestBooking[]): Promise<AppointmentOut[]> {
+    if (guestBookings.length === 0) {
+      return requestJson<AppointmentOut[]>('/api/appointments/my');
+    }
+    const codes = guestBookings.map((b) => b.code).join(',');
+    const tokens = guestBookings.map((b) => b.cancelToken).join(',');
+    return requestJson<AppointmentOut[]>(
+      `/api/appointments/my?codes=${encodeURIComponent(codes)}&tokens=${encodeURIComponent(tokens)}`
+    );
   },
 
   cancelAppointment(bookingCode: string, cancelReason: string): Promise<AppointmentOut> {
+    const cancelToken = getCancelTokenForCode(bookingCode);
     return requestJson<AppointmentOut>(`/api/appointments/${encodeURIComponent(bookingCode)}/cancel`, {
       method: 'POST',
-      body: JSON.stringify({ cancel_reason: cancelReason }),
+      body: JSON.stringify({
+        cancel_reason: cancelReason,
+        cancel_token: cancelToken ?? null,
+      }),
     });
   },
 
@@ -264,6 +298,10 @@ export const clinicApi = {
 
   listAuditLogs(limit = 60): Promise<AuditLogEntry[]> {
     return requestJson<AuditLogEntry[]>(`/api/staff/audit-logs?limit=${limit}`);
+  },
+
+  getSecurityStatus(): Promise<SecurityStatusResponse> {
+    return requestJson<SecurityStatusResponse>('/api/staff/security-status');
   },
 };
 

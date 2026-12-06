@@ -111,16 +111,18 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
   return (
     <AnimatePresence>
       {open && (
-        <div
+        <motion.div
+          key="my-appointments-wrapper"
           role="dialog"
           aria-modal="true"
           aria-labelledby="my-appointments-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
+          transition={{ duration: 0.22 }}
           className="fixed inset-0 z-50 flex justify-end"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={onClose}
             className="fixed inset-0 bg-clinic-obsidian/40 backdrop-blur-md"
           />
@@ -134,12 +136,10 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
           >
             <div className="flex items-center justify-between border-b border-hairline pb-5">
               <div>
-                <span className="font-mono text-[11px] uppercase tracking-widest text-clinic-teal">
-                  Patient Care Ledger
-                </span>
+                <span className="text-xs font-semibold text-clinic-teal">Patient Bookings</span>
                 <h2
                   id="my-appointments-title"
-                  className="mt-1 font-serif text-3xl tracking-editorial text-clinic-ink"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink"
                 >
                   My Appointments
                 </h2>
@@ -173,7 +173,6 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
               </div>
             ) : (
               <>
-                {/* Tab Switcher */}
                 <div className="relative isolate mt-5 grid grid-cols-3 gap-1 rounded-full border border-hairline bg-white p-1">
                   {(
                     [
@@ -212,12 +211,12 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                 {!isSignedIn && appointments.length === 0 && (
                   <div className="mt-6 rounded-3xl border border-hairline bg-white p-6 text-center shadow-atelier">
                     <CalendarCheck2 className="mx-auto h-7 w-7 text-clinic-teal" />
-                    <h3 className="mt-3 font-serif text-2xl text-clinic-ink">
-                      Sign in to sync your clinic history
+                    <h3 className="mt-3 font-display text-xl font-bold text-clinic-ink">
+                      Sign in to sync your bookings
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-clinic-slate">
-                      Guest reservations made in this browser appear automatically, or sign in with
-                      one tap to view seeded Mandalay appointments.
+                      Bookings created in this browser appear automatically, or sign in to view
+                      your full Mandalay visit history.
                     </p>
                     <button
                       type="button"
@@ -227,7 +226,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                       }}
                       className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-clinic-teal px-6 text-xs font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
                     >
-                      Sign In / Prototype Account
+                      Sign In
                     </button>
                   </div>
                 )}
@@ -237,11 +236,11 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                     <div className="h-36 animate-pulse rounded-3xl border border-hairline bg-white p-6" />
                   ) : visibleList.length === 0 ? (
                     <div className="rounded-3xl border border-hairline bg-white p-8 text-center">
-                      <p className="font-serif text-2xl text-clinic-ink">
+                      <p className="font-display text-xl font-bold text-clinic-ink">
                         No {activeTab} appointments
                       </p>
                       <p className="mt-1 text-xs text-clinic-slate">
-                        Reservations under this tab will appear here immediately.
+                        Appointments under this section will appear here automatically.
                       </p>
                     </div>
                   ) : (
@@ -269,7 +268,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                     {appt.booking_code}
                                   </span>
                                   <span
-                                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                       appt.status === 'COMPLETED'
                                         ? 'bg-clinic-sage text-clinic-sage-ink'
                                         : appt.status === 'CANCELLED' || appt.status === 'NO_SHOW'
@@ -280,7 +279,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                     {appt.status.replace('_', ' ')}
                                   </span>
                                 </div>
-                                <h3 className="mt-2 font-serif text-2xl text-clinic-ink">
+                                <h3 className="mt-2 font-display text-xl font-bold text-clinic-ink">
                                   {appt.doctor_name}
                                 </h3>
                                 <p className="text-xs text-clinic-slate">
@@ -293,7 +292,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                               </span>
                             </div>
 
-                            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-hairline bg-clinic-canvas/65 px-4 py-3 font-mono text-xs tabular-nums text-clinic-ink">
+                            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 font-mono text-xs tabular-nums text-clinic-ink">
                               <span>
                                 {chip.isToday ? 'Today' : chip.fullLabel} · {appt.slot_time} MMT
                               </span>
@@ -319,16 +318,14 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                             </p>
 
                             {appt.clinical_note && (
-                              <div className="mt-3 rounded-2xl bg-clinic-sage/60 p-3.5 text-xs leading-relaxed text-clinic-sage-ink">
-                                <span className="block font-mono text-[10px] uppercase tracking-wider">
-                                  Clinician Note
-                                </span>
+                              <div className="mt-3 rounded-2xl bg-clinic-sage/65 p-3.5 text-xs leading-relaxed text-clinic-sage-ink">
+                                <span className="block font-semibold">Doctor Note</span>
                                 <p className="mt-1">{appt.clinical_note}</p>
                               </div>
                             )}
 
                             {appt.cancel_reason && appt.status === 'CANCELLED' && (
-                              <p className="mt-2 font-mono text-[11px] text-clinic-terracotta">
+                              <p className="mt-2 text-xs text-clinic-terracotta">
                                 Cancel reason: {appt.cancel_reason}
                               </p>
                             )}
@@ -351,7 +348,6 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                               </div>
                             )}
 
-                            {/* Actions for BOOKED / CHECKED_IN */}
                             {(appt.status === 'BOOKED' || appt.status === 'CHECKED_IN') && (
                               <div className="mt-4 border-t border-hairline pt-4">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -361,7 +357,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                     className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline px-4 text-xs font-semibold text-clinic-ink transition-colors hover:bg-clinic-sage/50"
                                   >
                                     <Ticket className="h-3.5 w-3.5 text-clinic-teal" />
-                                    3D Digital Pass
+                                    View Digital Pass
                                   </button>
 
                                   {appt.status === 'BOOKED' && !isCancelling && (
@@ -379,7 +375,6 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                   )}
                                 </div>
 
-                                {/* Step 2: Reason Chips + Confirm */}
                                 <AnimatePresence>
                                   {isCancelling && (
                                     <motion.div
@@ -388,9 +383,9 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                       exit={{ opacity: 0, height: 0 }}
                                       className="overflow-hidden"
                                     >
-                                      <div className="mt-4 rounded-2xl border border-hairline bg-clinic-canvas/80 p-4">
-                                        <span className="block font-mono text-[10px] uppercase tracking-wider text-clinic-slate">
-                                          Select Cancellation Reason
+                                      <div className="mt-4 rounded-2xl border border-hairline bg-clinic-canvas p-4">
+                                        <span className="block text-xs font-semibold text-clinic-ink">
+                                          Reason for cancelling
                                         </span>
                                         <div className="mt-2 flex flex-wrap gap-1.5">
                                           {CANCEL_PRESETS.map((preset) => (
@@ -398,7 +393,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                               key={preset}
                                               type="button"
                                               onClick={() => setCancelReason(preset)}
-                                              className={`min-h-[34px] rounded-full px-3 text-[11px] font-medium transition-colors ${
+                                              className={`min-h-[34px] rounded-full px-3 text-xs font-medium transition-colors ${
                                                 cancelReason === preset
                                                   ? 'bg-clinic-ink text-white'
                                                   : 'border border-hairline bg-white text-clinic-slate hover:text-clinic-ink'
@@ -432,7 +427,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                             className="min-h-[40px] rounded-full bg-clinic-terracotta px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                                           >
                                             {submittingCancel
-                                              ? 'Releasing...'
+                                              ? 'Cancelling...'
                                               : 'Confirm Cancellation'}
                                           </button>
                                         </div>
@@ -451,7 +446,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
               </>
             )}
           </motion.div>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

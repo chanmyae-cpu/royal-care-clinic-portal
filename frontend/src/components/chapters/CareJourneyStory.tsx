@@ -20,27 +20,27 @@ interface StoryBeat {
 const STORY_BEATS: StoryBeat[] = [
   {
     index: '01',
-    tag: '01 / DISCOVER',
-    title: 'Find the right Mandalay specialist by symptom, language, or hour.',
+    tag: 'Step 1 · Discover',
+    title: 'Find the right Mandalay specialist by department or symptom.',
     description:
-      'Skip vague reception calls. Inspect verified credentials, suite locations, consultation fees in MMK, and live slot availability across a rolling 7-day Mandalay schedule.',
-    detail: 'Zero stale calendars · 10-second background sync',
+      'See verified doctor credentials, suite locations, consultation fees in MMK, and open clinic times across the next 7 days.',
+    detail: 'Always synced live every 10 seconds',
   },
   {
     index: '02',
-    tag: '02 / LOCK',
-    title: 'Atomic slot locking guarantees your appointment is yours alone.',
+    tag: 'Step 2 · Lock',
+    title: 'Atomic slot locking keeps your appointment strictly yours.',
     description:
-      'When you tap Reserve, our clinic engine places a single-writer database lock on that exact specialist and minute—preventing double-bookings before issuing your RCC digital pass.',
-    detail: 'Instant RCC-XXXX pass · In-Clinic & Video modes',
+      'When you confirm a visit, our server locks that exact slot in the database before issuing your RCC digital pass—preventing double-bookings.',
+    detail: 'Instant RCC digital pass · In-Clinic & Video',
   },
   {
     index: '03',
-    tag: '03 / CONTROL',
-    title: 'Plans shift. Release or manage your reservation in two taps.',
+    tag: 'Step 3 · Manage',
+    title: 'Reschedule or cancel online with one confirmation.',
     description:
-      'Cancel online anytime up to 2 hours before your consultation—immediately returning your slot to other Mandalay patients, or contact our front desk for urgent same-hour swaps.',
-    detail: '2-hour clinical buffer · Instant slot release',
+      'Cancel online anytime up to 2 hours prior to release your slot immediately, or call our reception desk for last-minute changes.',
+    detail: '2-hour clinical safeguard · Instant slot release',
   },
 ];
 
@@ -49,11 +49,9 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
     return (
       <div className="flex h-full flex-col justify-between p-7">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-xs uppercase tracking-widest text-clinic-teal">
-            01 / DISCOVER · LIVE FILTER
-          </span>
-          <span className="rounded-full bg-clinic-sage px-3 py-1 font-mono text-[10px] font-semibold text-clinic-sage-ink">
-            8 SPECIALISTS
+          <span className="text-xs font-semibold text-clinic-teal">Step 1 · Search &amp; Filter</span>
+          <span className="rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink">
+            8 Specialists
           </span>
         </div>
 
@@ -83,7 +81,9 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
           <div className="rounded-2xl border border-hairline bg-white p-5 shadow-atelier">
             <div className="flex items-start justify-between">
               <div>
-                <p className="font-serif text-2xl text-clinic-ink">Dr. Kyaw Zin Htet</p>
+                <p className="font-display text-xl font-bold text-clinic-ink">
+                  Dr. Kyaw Zin Htet
+                </p>
                 <p className="text-xs text-clinic-slate">Suite 201 · Wing A · Burmese, English</p>
               </div>
               <span className="font-mono text-xs font-semibold tabular-nums text-clinic-ink">
@@ -104,8 +104,8 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
           </div>
         </div>
 
-        <p className="font-mono text-[11px] text-clinic-slate">
-          Asia/Yangon (MMT) · Public directory exposes zero patient PII
+        <p className="text-xs text-clinic-slate">
+          Public schedule never exposes any patient personal information.
         </p>
       </div>
     );
@@ -115,12 +115,10 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
     return (
       <div className="flex h-full flex-col justify-between p-7">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-xs uppercase tracking-widest text-clinic-teal">
-            02 / LOCK · ATOMIC RESERVATION
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-clinic-sage px-3 py-1 font-mono text-[10px] font-semibold text-clinic-sage-ink">
-            <Lock className="h-3 w-3" />
-            SLOT LOCKED
+          <span className="text-xs font-semibold text-clinic-teal">Step 2 · Atomic Slot Lock</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink">
+            <Lock className="h-3.5 w-3.5" />
+            Slot Locked
           </span>
         </div>
 
@@ -128,35 +126,35 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
           <div className="rounded-2xl border border-clinic-teal/30 bg-clinic-obsidian p-6 text-clinic-canvas shadow-atelier-lg">
             <div className="flex items-center justify-between border-b border-obsidian-hairline pb-4">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-clinic-sage">
-                  Verified Pass
-                </span>
+                <span className="text-xs font-medium text-clinic-sage">Verified Clinic Pass</span>
                 <p className="mt-1 font-mono text-2xl font-semibold tracking-wider text-white">
                   RCC-8421
                 </p>
               </div>
               <CheckCircle2 className="h-7 w-7 text-emerald-400" />
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-4 font-mono text-xs">
+            <div className="mt-4 grid grid-cols-2 gap-4 text-xs">
               <div>
-                <span className="block text-[10px] uppercase text-white/50">Specialist</span>
-                <span className="mt-0.5 block text-white">Dr. Kyaw Zin Htet</span>
+                <span className="block text-white/60">Doctor</span>
+                <span className="mt-0.5 block font-semibold text-white">Dr. Kyaw Zin Htet</span>
               </div>
               <div>
-                <span className="block text-[10px] uppercase text-white/50">Time (MMT)</span>
-                <span className="mt-0.5 block tabular-nums text-clinic-sage">15:00 · In-Clinic</span>
+                <span className="block text-white/60">Time (MMT)</span>
+                <span className="mt-0.5 block font-mono tabular-nums text-clinic-sage">
+                  15:00 · In-Clinic
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 font-mono text-xs">
-            <span className="text-clinic-slate">Concurrent duplicate attempt:</span>
-            <span className="font-semibold text-clinic-terracotta">HTTP 409 Protected</span>
+          <div className="flex items-center justify-between rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 text-xs">
+            <span className="text-clinic-slate">Concurrent duplicate booking:</span>
+            <span className="font-semibold text-clinic-terracotta">Blocked automatically (409)</span>
           </div>
         </div>
 
-        <p className="font-mono text-[11px] text-clinic-slate">
-          Single-writer transaction ensures zero overlapping patients
+        <p className="text-xs text-clinic-slate">
+          Single-writer transaction guarantees zero overlapping visits.
         </p>
       </div>
     );
@@ -165,12 +163,10 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
   return (
     <div className="flex h-full flex-col justify-between p-7">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-xs uppercase tracking-widest text-clinic-teal">
-          03 / CONTROL · INSTANT RELEASE
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-3 py-1 font-mono text-[10px] font-semibold text-clinic-ink">
-          <ShieldCheck className="h-3 w-3 text-clinic-teal" />
-          2H CUTOFF GUARD
+        <span className="text-xs font-semibold text-clinic-teal">Step 3 · Easy Control</span>
+        <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-3 py-1 text-xs font-semibold text-clinic-ink">
+          <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal" />
+          2h Cutoff Guard
         </span>
       </div>
 
@@ -179,21 +175,23 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
           <div className="flex items-center justify-between">
             <div>
               <span className="font-mono text-xs font-semibold text-clinic-slate">RCC-9031</span>
-              <p className="mt-1 font-serif text-2xl text-clinic-ink">Tomorrow · 10:00 MMT</p>
+              <p className="mt-1 font-display text-xl font-bold text-clinic-ink">
+                Tomorrow · 10:00 MMT
+              </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-terracotta/10 px-3 py-1 font-mono text-[11px] font-semibold text-clinic-terracotta">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-terracotta/10 px-3 py-1 text-xs font-semibold text-clinic-terracotta">
               <CalendarX2 className="h-3.5 w-3.5" />
               Cancelled Online
             </span>
           </div>
-          <div className="mt-4 flex items-center justify-between rounded-xl bg-clinic-sage/75 px-4 py-3 text-xs font-medium text-clinic-sage-ink">
+          <div className="mt-4 flex items-center justify-between rounded-xl bg-clinic-sage/75 px-4 py-3 text-xs font-semibold text-clinic-sage-ink">
             <span>10:00 MMT returned to live directory</span>
-            <span className="font-mono font-semibold">AVAILABLE</span>
+            <span>Available</span>
           </div>
         </div>
 
         <div className="rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 text-xs text-clinic-slate">
-          Within 2 hours of consultation, self-cancel gracefully routes you to Reception Desk{' '}
+          Within 2 hours of visit time, online cancel safely guides you to Reception Desk{' '}
           <span className="font-mono font-semibold tabular-nums text-clinic-ink">
             +95 9 788 410 200
           </span>
@@ -201,8 +199,8 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
         </div>
       </div>
 
-      <p className="font-mono text-[11px] text-clinic-slate">
-        Every status change is recorded in the clinic audit ledger
+      <p className="text-xs text-clinic-slate">
+        Every update is stored cleanly in the clinic audit ledger.
       </p>
     </div>
   );
@@ -232,30 +230,21 @@ export const CareJourneyStory: React.FC = () => {
     <section
       ref={containerRef}
       id="chapter-journey"
-      className="relative scroll-mt-24 border-t border-hairline bg-white/55 py-20 lg:min-h-[220vh] lg:py-28"
+      className="relative scroll-mt-24 border-t border-hairline bg-white/65 py-20 lg:min-h-[210vh] lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="mb-14 max-w-2xl">
-          <span className="font-mono text-xs uppercase tracking-widest text-clinic-teal">
-            Chapter 03 · Care Journey Architecture
-          </span>
-          <h2 className="mt-2 font-serif text-4xl tracking-editorial text-clinic-ink sm:text-5xl">
+          <span className="text-xs font-semibold text-clinic-teal">How Royal Care Works</span>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-clinic-ink sm:text-4xl">
             <MaskedTextReveal
-              lines={[
-                <>
-                  Designed for <em className="italic text-clinic-teal">clarity</em>,
-                </>,
-                'from search to suite door.',
-              ]}
+              lines={['Simple from search to consultation room.']}
             />
           </h2>
         </div>
 
-        {/* Desktop sticky split + Mobile clean stacked cards */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
-          {/* Left Sticky Stage (Desktop) */}
           <div className="hidden lg:sticky lg:top-28 lg:col-span-6 lg:block">
-            <div className="h-[440px] overflow-hidden rounded-[2rem] border border-hairline bg-white shadow-atelier-lg">
+            <div className="h-[430px] overflow-hidden rounded-[2rem] border border-hairline bg-white shadow-atelier-lg">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeBeat}
@@ -271,18 +260,16 @@ export const CareJourneyStory: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Narrative Beats */}
-          <div className="space-y-8 lg:col-span-6 lg:space-y-44 lg:py-10">
+          <div className="space-y-8 lg:col-span-6 lg:space-y-40 lg:py-8">
             {STORY_BEATS.map((beat, idx) => {
               const isActive = activeBeat === idx;
               return (
                 <div key={beat.index}>
-                  {/* Desktop editorial beat */}
                   <motion.div
                     onClick={() => setActiveBeat(idx)}
-                    animate={{ opacity: isActive ? 1 : 0.3 }}
+                    animate={{ opacity: isActive ? 1 : 0.35 }}
                     transition={{ duration: 0.35 }}
-                    className="hidden cursor-pointer pl-6 lg:block relative"
+                    className="relative hidden cursor-pointer pl-6 lg:block"
                   >
                     {isActive && (
                       <motion.span
@@ -291,28 +278,23 @@ export const CareJourneyStory: React.FC = () => {
                         className="absolute bottom-1 left-0 top-1 w-1 rounded-full bg-clinic-teal"
                       />
                     )}
-                    <span className="font-mono text-xs uppercase tracking-widest text-clinic-teal">
-                      {beat.tag}
-                    </span>
-                    <h3 className="mt-3 font-serif text-4xl leading-tight tracking-tight text-clinic-ink">
+                    <span className="text-xs font-semibold text-clinic-teal">{beat.tag}</span>
+                    <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-clinic-ink sm:text-3xl">
                       {beat.title}
                     </h3>
-                    <p className="mt-4 text-base leading-relaxed text-clinic-slate">
+                    <p className="mt-3 text-base leading-relaxed text-clinic-slate">
                       {beat.description}
                     </p>
-                    <p className="mt-5 font-mono text-xs text-clinic-ink">{beat.detail}</p>
+                    <p className="mt-4 text-xs font-semibold text-clinic-ink">{beat.detail}</p>
                   </motion.div>
 
-                  {/* Mobile / Tablet cleanly stacked card with inline vignette */}
                   <div className="overflow-hidden rounded-3xl border border-hairline bg-white shadow-atelier lg:hidden">
                     <div className="p-6">
-                      <span className="font-mono text-xs uppercase tracking-widest text-clinic-teal">
-                        {beat.tag}
-                      </span>
-                      <h3 className="mt-2 font-serif text-3xl leading-tight text-clinic-ink">
+                      <span className="text-xs font-semibold text-clinic-teal">{beat.tag}</span>
+                      <h3 className="mt-2 font-display text-2xl font-bold leading-snug text-clinic-ink">
                         {beat.title}
                       </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-clinic-slate">
+                      <p className="mt-2 text-sm leading-relaxed text-clinic-slate">
                         {beat.description}
                       </p>
                     </div>

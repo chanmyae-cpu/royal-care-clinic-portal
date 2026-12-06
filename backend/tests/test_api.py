@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +14,7 @@ from fastapi.testclient import TestClient
 def client(tmp_path: Path):
     db_file = tmp_path / "test_royal_care.db"
     os.environ["RCC_DB_PATH"] = str(db_file)
+    os.environ["RCC_FORCE_SQLITE"] = "1"
     from app.db import init_db
     from app.main import app
 

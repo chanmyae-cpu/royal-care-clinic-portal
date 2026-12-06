@@ -20,6 +20,7 @@ export interface ClinicMeta {
   total_specialists: number;
   total_open_slots_today: number;
   available_dates: string[];
+  db_engine?: string;
 }
 
 export interface SlotOut {
@@ -90,6 +91,7 @@ export interface AppointmentOut {
   created_at: string;
   updated_at: string;
   can_self_cancel: boolean;
+  cancel_token?: string | null;
 }
 
 export interface CreateAppointmentPayload {
@@ -153,6 +155,14 @@ export interface AuditLogEntry {
   action: string;
   target_ref: string;
   details: string;
+}
+
+export interface SecurityStatusResponse {
+  db_engine: string;
+  db_status_message: string;
+  environment: string;
+  demo_login_enabled: boolean;
+  protections: string[];
 }
 
 export interface SelectedSlotTarget {
