@@ -297,13 +297,17 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                       )}
                       {day.is_holiday ? (
                         <span className="block truncate text-[10px] font-medium text-clinic-terracotta">
-                          Off
+                          {lang === 'my' ? 'ပိတ်' : 'Off'}
                         </span>
                       ) : (
                         !isPast &&
-                        day.open_slots_count > 0 && (
-                          <span className="hidden truncate font-mono text-[10px] text-clinic-slate dark:text-[#9BB2A9] sm:block">
-                            {day.open_slots_count} {t('calOpenSlots')}
+                        day.open_slots_count > 0 &&
+                        activeApptCount === 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-clinic-teal/80 dark:text-emerald-400/80">
+                            <span className="h-1.5 w-1.5 rounded-full bg-clinic-teal dark:bg-emerald-400" />
+                            <span className="hidden sm:inline">
+                              {lang === 'my' ? 'ဖွင့်' : 'Open'}
+                            </span>
                           </span>
                         )
                       )}
@@ -432,7 +436,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                     onClick={() => onBookOnDate(selectedDay.date)}
                     className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-clinic-teal px-5 text-sm font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
                   >
-                    {t('calBookOnDate')} ({selectedDay.open_slots_count} {t('calOpenSlots')})
+                    {t('calBookOnDate')}
                   </button>
                 )}
             </div>
