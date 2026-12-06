@@ -258,9 +258,34 @@ export const App: React.FC = () => {
     (a) => a.status === 'BOOKED' || a.status === 'CHECKED_IN'
   ).length;
 
+  useEffect(() => {
+    const lockScroll =
+      introOpen || policyOpen || authOpen || tutorialOpen || appointmentsOpen || bookingTarget !== null;
+    const html = document.documentElement;
+    const body = document.body;
+    if (lockScroll) {
+      html.style.overflow = 'hidden';
+      body.style.overflow = 'hidden';
+      body.style.overscrollBehavior = 'none';
+    } else {
+      html.style.overflow = '';
+      body.style.overflow = '';
+      body.style.overscrollBehavior = '';
+    }
+    return () => {
+      html.style.overflow = '';
+      body.style.overflow = '';
+      body.style.overscrollBehavior = '';
+    };
+  }, [introOpen, policyOpen, authOpen, tutorialOpen, appointmentsOpen, bookingTarget]);
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink transition-colors duration-300 dark:bg-[#0B1411] dark:text-[#EEF4F1]">
+      <div
+        className={`relative bg-clinic-canvas text-clinic-ink transition-colors duration-300 dark:bg-[#0B1411] dark:text-[#EEF4F1] ${
+          introOpen ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
+        }`}
+      >
         {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
         <PointerEffects />
 
@@ -274,7 +299,15 @@ export const App: React.FC = () => {
           onOpenAuth={() => setAuthOpen(true)}
         />
 
-        <Navbar
+        <div
+          aria-hidden={introOpen}
+          className={
+            introOpen
+              ? 'pointer-events-none select-none invisible h-0 overflow-hidden'
+              : 'transition-opacity duration-300'
+          }
+        >
+          <Navbar
           user={user}
           activeView={activeView}
           onSwitchView={handleSwitchView}
@@ -435,6 +468,7 @@ export const App: React.FC = () => {
             </motion.main>
           )}
         </AnimatePresence>
+        </div>
 
         <BookingDrawer
           target={bookingTarget}

@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-hairline bg-white/90 px-4 py-2 shadow-glass backdrop-blur-xl transition-colors dark:border-white/15 dark:bg-[#11201B]/90 sm:px-5"
+        className="pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border border-hairline bg-white/90 px-3 py-1.5 shadow-glass backdrop-blur-xl transition-colors dark:border-white/15 dark:bg-[#11201B]/90 sm:gap-2 sm:px-5 sm:py-2"
       >
         {/* Left: Clean Clinic Wordmark */}
         <button
@@ -81,9 +81,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             onSwitchView('patient');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex min-h-[38px] shrink-0 items-center whitespace-nowrap text-left focus-visible:outline-none"
+          className="flex min-h-[38px] min-w-0 flex-1 items-center text-left focus-visible:outline-none sm:flex-initial sm:shrink-0"
         >
-          <span className="font-display text-lg font-extrabold tracking-tight text-clinic-ink dark:text-white">
+          <span className="truncate font-display text-sm font-extrabold tracking-tight text-clinic-ink dark:text-white sm:text-lg">
             {t('clinicName')}{' '}
             <span className="hidden font-semibold text-clinic-teal dark:text-emerald-400 sm:inline">
               {t('clinicSuffix')}
@@ -213,31 +213,31 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Right (Mobile < lg): Quick Icons & Menu */}
-        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:hidden">
           <button
             type="button"
             onClick={() => handleMobileAction(() => onSwitchView('calendar'))}
             aria-label={t('navCalendar')}
-            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${
               activeView === 'calendar'
                 ? 'border-clinic-teal bg-clinic-teal text-white'
                 : 'border-hairline bg-clinic-canvas text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white'
             }`}
           >
-            <Calendar className="h-4 w-4" />
+            <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
 
           <button
             type="button"
             onClick={() => handleMobileAction(() => onSwitchView('notifications'))}
             aria-label={t('navNotifications')}
-            className={`relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            className={`relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${
               activeView === 'notifications'
                 ? 'border-clinic-teal bg-clinic-teal text-white'
                 : 'border-hairline bg-clinic-canvas text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white'
             }`}
           >
-            <Bell className="h-4 w-4" />
+            <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             {unreadNotifications > 0 && (
               <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-clinic-terracotta" />
             )}
@@ -247,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => handleMobileAction(onOpenAppointments)}
             aria-label={t('navMyBookings')}
-            className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-hairline bg-white px-2.5 text-xs font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-hairline bg-white px-2 text-xs font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white sm:h-9 sm:px-2.5"
           >
             <CalendarCheck2 className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
             <span className="font-mono text-[11px] font-bold">{appointmentCount}</span>
@@ -258,7 +258,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-clinic-ink text-white dark:bg-clinic-teal"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-clinic-ink text-white dark:bg-clinic-teal sm:h-9 sm:w-9"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

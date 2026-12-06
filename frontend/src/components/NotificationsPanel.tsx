@@ -127,7 +127,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
           <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
             {t('notifEyebrow')}
           </span>
-          <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
             {t('notifHeading')}
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-clinic-slate dark:text-[#9BB2A9]">
@@ -153,7 +153,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
 
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Per-Date Notification ON / OFF Toggles */}
-        <div className="rounded-3xl border border-hairline bg-white p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C] lg:col-span-6">
+        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-6">
           <h3 className="font-display text-xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
             {t('notifToggleHeading')}
           </h3>
@@ -238,7 +238,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
         </div>
 
         {/* Right: Recent In-App Alerts */}
-        <div className="rounded-3xl border border-hairline bg-white p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C] lg:col-span-6">
+        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-6">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-display text-xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
               {t('notifAlertsHeading')}

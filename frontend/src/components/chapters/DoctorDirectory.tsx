@@ -106,7 +106,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           aria-label={`Book ${doctor.name} at ${fmt.full} MMT${
             isFillingFast ? ' (Almost full)' : ''
           }`}
-          className="group relative inline-flex min-h-[44px] items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-clinic-teal/25 bg-white/95 px-2 font-mono text-xs font-semibold tabular-nums text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal hover:bg-clinic-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal dark:border-emerald-400/25 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:border-clinic-teal dark:hover:bg-clinic-teal"
+          className="group relative inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-clinic-teal/25 bg-white/95 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal hover:bg-clinic-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal dark:border-emerald-400/25 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:border-clinic-teal dark:hover:bg-clinic-teal sm:min-h-[44px] sm:px-2 sm:text-xs"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] font-medium opacity-75">{fmt.period}</span>
@@ -127,7 +127,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           type="button"
           disabled
           aria-label={`${fmt.full} MMT — Booked`}
-          className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-transparent bg-clinic-stone/70 px-2 font-mono text-xs tabular-nums text-clinic-slate/50 line-through dark:bg-white/5 dark:text-[#6E857D]"
+          className="inline-flex min-h-[42px] min-w-0 cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-transparent bg-clinic-stone/70 px-1.5 font-mono text-[11px] tabular-nums text-clinic-slate/50 line-through dark:bg-white/5 dark:text-[#6E857D] sm:min-h-[44px] sm:px-2 sm:text-xs"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] opacity-75">{fmt.period}</span>
@@ -143,7 +143,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           disabled
           title={slot.block_reason || 'Unavailable'}
           aria-label={`${fmt.full} MMT — Unavailable (${slot.block_reason || 'Blocked'})`}
-          className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-dashed border-hairline px-2 font-mono text-xs tabular-nums text-clinic-slate/45 dark:border-white/10 dark:text-[#6E857D]"
+          className="inline-flex min-h-[42px] min-w-0 cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-dashed border-hairline px-1.5 font-mono text-[11px] tabular-nums text-clinic-slate/45 dark:border-white/10 dark:text-[#6E857D] sm:min-h-[44px] sm:px-2 sm:text-xs"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] opacity-75">{fmt.period}</span>
@@ -162,7 +162,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
               {t('dirEyebrow')}
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
               <MaskedTextReveal lines={[t('dirHeading')]} />
             </h2>
           </div>
@@ -177,7 +177,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
       </div>
 
       {/* Sticky Glass Filter Bar */}
-      <div className="sticky top-[84px] z-30 border-y border-hairline bg-white/75 py-4 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1411]/85">
+      <div className="sticky top-[74px] z-30 border-y border-hairline bg-white/75 py-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1411]/85 sm:top-[84px] sm:py-4">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -374,19 +374,19 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                       delay: Math.min(cardIndex * 0.06, 0.24),
                     }}
                   >
-                    <SpotlightBorderCard className="h-full bg-white/90 p-7 backdrop-blur-md dark:bg-[#12211C]/90">
+                    <SpotlightBorderCard className="h-full bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-7">
                       <div className="flex h-full flex-col justify-between">
                         <div>
                           {/* Header with Doctor Avatar Crest + Fee */}
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex items-start gap-4">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                            <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
                               <DoctorAvatar
                                 doctorId={doctor.id}
                                 name={doctor.name}
                                 specialty={doctor.specialty}
                                 size="lg"
                               />
-                              <div>
+                              <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
                                     {tSpecialty(doctor.specialty)}
@@ -395,20 +395,20 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                                     {doctor.experience_years} {t('dirYrsExp')}
                                   </span>
                                 </div>
-                                <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1]">
+                                <h3 className="mt-1.5 break-words font-display text-xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-2xl">
                                   {doctor.name}
                                 </h3>
-                                <p className="mt-0.5 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                                <p className="mt-0.5 break-words text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
                                   {doctor.credentials}
                                 </p>
                               </div>
                             </div>
 
-                            <div className="shrink-0 text-right">
-                              <span className="block text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                            <div className="flex shrink-0 items-baseline gap-2 sm:block sm:text-right">
+                              <span className="text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9] sm:block">
                                 {t('dirFee')}
                               </span>
-                              <span className="font-mono text-base font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
+                              <span className="font-mono text-sm font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1] sm:text-base">
                                 {formatMmk(doctor.fee_mmk)}
                               </span>
                             </div>
@@ -467,7 +467,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                                   <DaypartIcon daypart={group.daypart} className="h-3.5 w-3.5" />
                                   {tDaypart(group.daypart)}
                                 </span>
-                                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                                <div className="grid grid-cols-2 gap-1.5 min-[360px]:grid-cols-3 sm:grid-cols-5 sm:gap-2">
                                   {group.items.map((slot) => renderSlotButton(doctor, slot))}
                                 </div>
                               </div>

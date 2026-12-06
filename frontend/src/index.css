@@ -62,24 +62,32 @@ html.dark {
     color: #eef4f1;
   }
 
-  /* Generous breathing room & phrase spacing for Myanmar (Burmese) script */
-  html[data-lang='my'],
+  /* Generous breathing room & mobile-safe script wrapping for Myanmar (Burmese) */
   html[data-lang='my'] body,
   html[data-lang='my'] h1,
   html[data-lang='my'] h2,
   html[data-lang='my'] h3,
   html[data-lang='my'] p,
+  html[data-lang='my'] li,
+  html[data-lang='my'] label {
+    letter-spacing: 0.01em;
+    word-spacing: 0.05em;
+    line-height: 1.66;
+    overflow-wrap: break-word;
+  }
+
   html[data-lang='my'] button,
   html[data-lang='my'] span {
-    letter-spacing: 0.015em !important;
-    word-spacing: 0.14em;
-    line-height: 1.58 !important;
+    letter-spacing: 0.005em;
+    line-height: 1.45;
   }
 
   html[data-lang='my'] .editorial-display {
-    letter-spacing: 0.01em !important;
-    word-spacing: 0.16em;
-    line-height: 1.38 !important;
+    font-size: clamp(1.6rem, 4.2vw, 3.05rem);
+    letter-spacing: 0.008em;
+    word-spacing: 0.06em;
+    line-height: 1.44;
+    overflow-wrap: break-word;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -96,10 +104,11 @@ html.dark {
 
   .editorial-display {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Inter', system-ui, sans-serif;
-    font-size: clamp(2.15rem, 4.2vw, 3.6rem);
+    font-size: clamp(1.75rem, 4.8vw, 3.5rem);
     font-weight: 700;
     letter-spacing: -0.025em;
-    line-height: 1.12;
+    line-height: 1.15;
+    overflow-wrap: break-word;
   }
 
   .privacy-shield-surface {

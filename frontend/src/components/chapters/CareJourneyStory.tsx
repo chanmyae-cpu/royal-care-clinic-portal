@@ -42,7 +42,7 @@ export const CareJourneyStory: React.FC = () => {
           <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
             {t('journeyEyebrow')}
           </span>
-          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
+          <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
             <MaskedTextReveal lines={[t('journeyHeading')]} />
           </h2>
         </div>
@@ -58,7 +58,7 @@ export const CareJourneyStory: React.FC = () => {
                 viewport={{ once: true, margin: '-40px' }}
                 whileHover={shouldReduceMotion ? undefined : { y: -4 }}
                 transition={{ ...SPRING_CALM, delay: idx * 0.08 }}
-                className="flex flex-col justify-between rounded-3xl border border-hairline bg-white p-7 shadow-atelier transition-shadow hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C]"
+                className="flex flex-col justify-between rounded-3xl border border-hairline bg-white p-5 shadow-atelier transition-shadow hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between">

@@ -32,6 +32,7 @@ interface VisualCalendarPanelProps {
 
 const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const WEEKDAYS_MY = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+const WEEKDAYS_MY_SHORT = ['နွေ', 'လာ', 'ဂါ', 'ဟူး', 'တေး', 'ကြာ', 'နေ'];
 
 function currentMonthIso(): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -142,6 +143,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
   };
 
   const weekdayLabels = lang === 'my' ? WEEKDAYS_MY : WEEKDAYS_EN;
+  const weekdayShortLabels = lang === 'my' ? WEEKDAYS_MY_SHORT : WEEKDAYS_EN;
   const isStaffOrAdmin = user?.role === 'STAFF' || user?.role === 'ADMIN';
 
   return (
@@ -154,7 +156,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
           <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
             {t('calEyebrow')}
           </span>
-          <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
             {t('calHeading')}
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-clinic-slate dark:text-[#9BB2A9]">
@@ -162,13 +164,13 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
           {doctors.length > 0 && user?.role !== 'DOCTOR' && (
             <select
               aria-label="Filter calendar by specialist"
               value={filterDoctorId}
               onChange={(e) => setFilterDoctorId(e.target.value)}
-              className="min-h-[42px] rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
+              className="min-h-[42px] w-full max-w-full rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] sm:w-auto"
             >
               <option value="ALL">{t('staffAllDoctors')}</option>
               {doctors.map((d) => (
@@ -188,7 +190,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="min-w-[140px] px-2 text-center font-display text-sm font-bold text-clinic-ink dark:text-[#EEF4F1]">
+            <span className="min-w-[112px] px-2 text-center font-display text-sm font-bold text-clinic-ink dark:text-[#EEF4F1] sm:min-w-[140px]">
               {formatMonthLabel(monthIso, lang)}
             </span>
             <button
@@ -211,31 +213,32 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
 
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Monthly Grid */}
-        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-7">
-          <div className="grid grid-cols-7 gap-1.5 pb-3 text-center">
-            {weekdayLabels.map((wd) => (
+        <div className="rounded-3xl border border-hairline bg-white p-3.5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-7">
+          <div className="grid grid-cols-7 gap-1 pb-3 text-center sm:gap-1.5">
+            {weekdayLabels.map((wd, idx) => (
               <div
                 key={wd}
                 className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]"
               >
-                {wd}
+                <span className="sm:hidden">{weekdayShortLabels[idx]}</span>
+                <span className="hidden sm:inline">{wd}</span>
               </div>
             ))}
           </div>
 
           {loading && !data ? (
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
               {Array.from({ length: 35 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-20 animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]"
+                  className="h-14 animate-pulse rounded-xl bg-clinic-canvas dark:bg-[#192D26] sm:h-20 sm:rounded-2xl"
                 />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {Array.from({ length: leadingEmptyDays }).map((_, i) => (
-                <div key={`pad-${i}`} className="h-16 sm:h-20" />
+                <div key={`pad-${i}`} className="h-14 sm:h-20" />
               ))}
 
               {(data?.days ?? []).map((day) => {
@@ -253,7 +256,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                     whileTap={{ scale: 0.97 }}
                     transition={SPRING_CALM}
                     onClick={() => setSelectedDate(day.date)}
-                    className={`relative flex h-16 flex-col justify-between rounded-2xl border p-2 text-left transition-colors sm:h-20 sm:p-2.5 ${
+                    className={`relative flex h-14 flex-col justify-between rounded-xl border p-1 text-left transition-colors sm:h-20 sm:rounded-2xl sm:p-2.5 ${
                       isSelected
                         ? 'border-clinic-teal bg-clinic-sage/60 ring-2 ring-clinic-teal/30 dark:border-emerald-400 dark:bg-emerald-950/60'
                         : isToday
@@ -291,8 +294,12 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
 
                     <div className="space-y-0.5 overflow-hidden">
                       {activeApptCount > 0 && (
-                        <span className="block truncate rounded-md bg-clinic-teal px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white">
-                          {activeApptCount} {lang === 'my' ? t('calVisitsCount') : 'appt'}
+                        <span className="block truncate rounded-md bg-clinic-teal px-1 py-0.5 text-center font-mono text-[10px] font-semibold text-white sm:px-1.5 sm:text-left">
+                          {activeApptCount}
+                          <span className="hidden sm:inline">
+                            {' '}
+                            {lang === 'my' ? t('calVisitsCount') : 'appt'}
+                          </span>
                         </span>
                       )}
                       {day.is_holiday ? (

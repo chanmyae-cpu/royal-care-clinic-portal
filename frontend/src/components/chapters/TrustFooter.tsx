@@ -39,7 +39,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
             <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
               {t('footerBadge')}
             </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
               <MaskedTextReveal lines={[t('footerHeading')]} />
             </h2>
             <p className="mt-4 inline-flex items-center gap-2 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">

@@ -92,9 +92,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
   return (
     <section
       id="chapter-hero"
-      className="relative mx-auto flex min-h-[78vh] max-w-7xl items-center px-4 pb-12 pt-28 sm:px-6 lg:px-10 lg:pb-16 lg:pt-32"
+      className="relative mx-auto flex min-h-[78vh] max-w-7xl items-center px-4 pb-10 pt-24 sm:px-6 sm:pt-28 lg:px-10 lg:pb-16 lg:pt-32"
     >
-      <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
+      <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left: Calm Editorial Headline + Single Clean Filter Bar */}
         <div className="lg:col-span-7">
           <h1 className="editorial-display text-clinic-ink dark:text-[#EEF4F1]">
@@ -129,9 +129,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             className="mt-8 rounded-3xl border border-hairline bg-white p-3 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:rounded-full sm:p-2"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <label className="flex min-h-[50px] flex-1 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full">
+              <label className="flex min-h-[50px] min-w-0 flex-1 items-center gap-3 rounded-2xl px-3.5 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full sm:px-4">
                 <Stethoscope className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
                     {t('heroDepartment')}
                   </span>
@@ -152,9 +152,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
 
               <div className="hidden h-8 w-px bg-clinic-ink/10 dark:bg-white/10 sm:block" />
 
-              <label className="flex min-h-[50px] flex-1 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full">
+              <label className="flex min-h-[50px] min-w-0 flex-1 items-center gap-3 rounded-2xl px-3.5 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full sm:px-4">
                 <Calendar className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-                <div className="flex w-full flex-col">
+                <div className="flex min-w-0 w-full flex-col">
                   <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
                     {t('heroVisitDate')}
                   </span>
@@ -191,7 +191,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
           className="lg:col-span-5"
         >
           <SpatialTiltCard maxTilt={5} className="w-full">
-            <div className="rounded-3xl border border-hairline bg-white/95 p-7 shadow-atelier-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/95 sm:p-8">
+            <div className="rounded-3xl border border-hairline bg-white/95 p-5 shadow-atelier-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/95 sm:p-8">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                   {t('heroEarliestAvailable')}
@@ -204,16 +204,16 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               </div>
 
               {nextDoctor && nextFmt && nextDateChip ? (
-                <div className="mt-6">
-                  <div className="flex items-center gap-4">
+                <div className="mt-5 sm:mt-6">
+                  <div className="flex items-center gap-3.5 sm:gap-4">
                     <DoctorAvatar
                       doctorId={nextDoctor.doctor.id}
                       name={nextDoctor.doctor.name}
                       specialty={nextDoctor.doctor.specialty}
                       size="lg"
                     />
-                    <div className="min-w-0">
-                      <h2 className="truncate font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1]">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="break-words font-display text-xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-2xl">
                         {nextDoctor.doctor.name}
                       </h2>
                       <p className="mt-0.5 text-sm font-medium text-clinic-slate dark:text-[#9BB2A9]">
@@ -228,19 +228,19 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between rounded-2xl border border-hairline bg-clinic-canvas px-4 py-4 dark:border-white/10 dark:bg-[#0B1411]">
-                    <div>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-clinic-canvas px-3.5 py-3 dark:border-white/10 dark:bg-[#0B1411] sm:mt-6 sm:px-4 sm:py-4">
+                    <div className="min-w-0">
                       <span className="block text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
                         {t('heroNextOpenTime')} ·{' '}
                         {nextDateChip.isToday ? t('heroToday') : nextDateChip.weekday}{' '}
                         {nextDateChip.dayNum} {nextDateChip.month}
                       </span>
-                      <div className="mt-1 flex items-center gap-2 font-mono text-2xl font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
-                        <DaypartIcon daypart={nextFmt.daypart} className="h-5 w-5" />
+                      <div className="mt-1 flex items-center gap-2 font-mono text-xl font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1] sm:text-2xl">
+                        <DaypartIcon daypart={nextFmt.daypart} className="h-5 w-5 shrink-0" />
                         <span>{nextFmt.full}</span>
                       </div>
                     </div>
-                    <span className="rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                    <span className="shrink-0 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
                       {tDaypart(nextFmt.daypart)}
                     </span>
                   </div>
