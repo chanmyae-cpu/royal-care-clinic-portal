@@ -16,7 +16,7 @@ export default async function AdminDoctorsPage({
   await requireRole(typedLocale, ["admin"]);
   const [t, doctors, specialties] = await Promise.all([
     getTranslations(),
-    getPublicDoctors({ includeUnavailable: true }),
+    getPublicDoctors({ includeUnavailable: true, includeInactiveProfiles: true }),
     getSpecialties(true),
   ]);
 

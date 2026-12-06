@@ -25,6 +25,7 @@ export function AdminSettingsForm({ settings }: { settings: ClinicSettingsRow })
     contactPhone: settings.contact_phone,
     contactEmail: settings.contact_email,
     notificationsEnabled: settings.notifications_enabled,
+    clinicOpeningHours: settings.clinic_opening_hours,
   });
   const [saved, setSaved] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -142,6 +143,101 @@ export function AdminSettingsForm({ settings }: { settings: ClinicSettingsRow })
                 value={form.contactEmail}
                 onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
               />
+            </div>
+          </div>
+
+          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <h3 className="text-sm font-semibold text-[#17324D]">
+              {t("adminPortal.openingHoursSection")}
+            </h3>
+            <div className="space-y-2.5">
+              {(
+                [
+                  { key: "monday", dayIndex: "1" },
+                  { key: "tuesday", dayIndex: "2" },
+                  { key: "wednesday", dayIndex: "3" },
+                  { key: "thursday", dayIndex: "4" },
+                  { key: "friday", dayIndex: "5" },
+                  { key: "saturday", dayIndex: "6" },
+                  { key: "sunday", dayIndex: "0" },
+                ] as const
+              ).map(({ key, dayIndex }) => {
+                const entry = form.clinicOpeningHours[key] ?? {
+                  open: "09:00",
+                  close: "17:00",
+                  closed: false,
+                };
+                return (
+                  <div
+                    key={key}
+                    className="grid items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 sm:grid-cols-[140px_110px_1fr_1fr]"
+                  >
+                    <span className="text-sm font-medium text-[#17324D]">
+                      {t(`days.${dayIndex}`)}
+                    </span>
+                    <label className="flex items-center gap-2 text-xs text-[#64748B]">
+                      <input
+                        type="checkbox"
+                        checked={entry.closed}
+                        onChange={(e) => {
+                          const closed = e.target.checked;
+                          setForm({
+                            ...form,
+                            clinicOpeningHours: {
+                              ...form.clinicOpeningHours,
+                              [key]: {
+                                open: closed ? null : entry.open || "09:00",
+                                close: closed ? null : entry.close || "17:00",
+                                closed,
+                              },
+                            },
+                          });
+                        }}
+                        className="h-4 w-4 rounded border-slate-300 text-[#159A91]"
+                      />
+                      {t("public.closedLabel")}
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[#64748B]">
+                        {t("doctorPortal.startTimeLabel")}
+                      </span>
+                      <Input
+                        type="time"
+                        disabled={entry.closed}
+                        value={entry.open ?? ""}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            clinicOpeningHours: {
+                              ...form.clinicOpeningHours,
+                              [key]: { ...entry, open: e.target.value || "09:00" },
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-[#64748B]">
+                        {t("doctorPortal.endTimeLabel")}
+                      </span>
+                      <Input
+                        type="time"
+                        disabled={entry.closed}
+                        value={entry.close ?? ""}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            clinicOpeningHours: {
+                              ...form.clinicOpeningHours,
+                              [key]: { ...entry, close: e.target.value || "17:00" },
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

@@ -81,10 +81,17 @@ interface RawDoctorJoin {
   doctor_schedules: DoctorScheduleRow[] | null;
 }
 
-function mapRawDoctor(row: RawDoctorJoin): PublicDoctor | null {
+function mapRawDoctor(
+  row: RawDoctorJoin,
+  options?: { includeInactiveProfiles?: boolean }
+): PublicDoctor | null {
   const profileObj = Array.isArray(row.profiles) ? row.profiles[0] : row.profiles;
   const specialtyObj = Array.isArray(row.specialties) ? row.specialties[0] : row.specialties;
-  if (!profileObj || !profileObj.is_active || !specialtyObj) {
+  if (
+    !profileObj ||
+    (!options?.includeInactiveProfiles && !profileObj.is_active) ||
+    !specialtyObj
+  ) {
     return null;
   }
 
@@ -112,6 +119,7 @@ export async function getPublicDoctors(filters?: {
   search?: string;
   specialtyId?: string;
   includeUnavailable?: boolean;
+  includeInactiveProfiles?: boolean;
 }): Promise<PublicDoctor[]> {
   const supabase = await createServerSupabaseClient();
   if (!supabase) return [];
@@ -151,7 +159,9 @@ export async function getPublicDoctors(filters?: {
   if (!data) return [];
 
   const mapped = (data as unknown as RawDoctorJoin[])
-    .map(mapRawDoctor)
+    .map((row) =>
+      mapRawDoctor(row, { includeInactiveProfiles: filters?.includeInactiveProfiles })
+    )
     .filter((d): d is PublicDoctor => d !== null);
 
   if (filters?.search?.trim()) {

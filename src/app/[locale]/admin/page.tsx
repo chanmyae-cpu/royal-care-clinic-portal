@@ -9,9 +9,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { AppointmentTrendsCard } from "@/components/admin/AppointmentTrendsCard";
 import {
   getAdminAuditLogs,
   getAdminDashboardStats,
+  getAppointmentDailyTrends,
 } from "@/features/administration/queries";
 import { getClinicSettings, getPublicDoctors } from "@/features/clinic/queries";
 import { requireRole } from "@/lib/auth/guards";
@@ -30,11 +32,12 @@ export default async function AdminDashboardPage({
 
   await requireRole(typedLocale, ["admin"]);
   const settings = await getClinicSettings();
-  const [t, stats, doctors, logs] = await Promise.all([
+  const [t, stats, doctors, logs, trends] = await Promise.all([
     getTranslations(),
     getAdminDashboardStats(settings.clinic_timezone),
-    getPublicDoctors({ includeUnavailable: true }),
+    getPublicDoctors({ includeUnavailable: true, includeInactiveProfiles: true }),
     getAdminAuditLogs(10),
+    getAppointmentDailyTrends(settings.clinic_timezone),
   ]);
 
   const metricCards = [
@@ -134,6 +137,12 @@ export default async function AdminDashboardPage({
           </CardContent>
         </Card>
       </div>
+
+      <AppointmentTrendsCard
+        trends={trends}
+        locale={typedLocale}
+        timeZone={settings.clinic_timezone}
+      />
     </div>
   );
 }

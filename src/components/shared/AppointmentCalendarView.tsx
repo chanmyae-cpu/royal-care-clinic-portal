@@ -38,7 +38,25 @@ export function AppointmentCalendarView({
 
   const [dateFilter, setDateFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [specialtyFilter, setSpecialtyFilter] = useState<string>("");
   const [doctorFilter, setDoctorFilter] = useState<string>("");
+
+  const specialtyOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const appt of appointments) {
+      if (appt.doctor) {
+        map.set(
+          appt.doctor.specialty_name_en,
+          pickLocalizedText(
+            locale,
+            appt.doctor.specialty_name_en,
+            appt.doctor.specialty_name_my
+          )
+        );
+      }
+    }
+    return Array.from(map.entries());
+  }, [appointments, locale]);
 
   const doctorOptions = useMemo(() => {
     const map = new Map<string, string>();
@@ -53,17 +71,18 @@ export function AppointmentCalendarView({
   const filtered = useMemo(() => {
     return appointments.filter((appt) => {
       if (statusFilter && appt.status !== (statusFilter as AppointmentStatus)) return false;
+      if (specialtyFilter && appt.doctor?.specialty_name_en !== specialtyFilter) return false;
       if (doctorFilter && appt.doctor_id !== doctorFilter) return false;
       if (dateFilter && getDateYmdInTimeZone(appt.starts_at, timeZone) !== dateFilter) {
         return false;
       }
       return true;
     });
-  }, [appointments, dateFilter, doctorFilter, statusFilter, timeZone]);
+  }, [appointments, dateFilter, doctorFilter, specialtyFilter, statusFilter, timeZone]);
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Input
           type="date"
           value={dateFilter}
@@ -81,6 +100,20 @@ export function AppointmentCalendarView({
           <option value="cancelled">{t("statuses.cancelled")}</option>
           <option value="no_show">{t("statuses.no_show")}</option>
         </Select>
+        {showDoctorColumn && (
+          <Select
+            value={specialtyFilter}
+            onChange={(e) => setSpecialtyFilter(e.target.value)}
+            aria-label={t("staffPortal.filterSpecialty")}
+          >
+            <option value="">{t("public.allSpecialties")}</option>
+            {specialtyOptions.map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        )}
         {showDoctorColumn && (
           <Select
             value={doctorFilter}
@@ -101,6 +134,7 @@ export function AppointmentCalendarView({
           onClick={() => {
             setDateFilter("");
             setStatusFilter("");
+            setSpecialtyFilter("");
             setDoctorFilter("");
           }}
         >

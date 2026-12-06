@@ -7,11 +7,12 @@ import { generateInviteToken, hashInviteToken } from "@/lib/security/tokens";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
+  adminDoctorUpdateSchema,
   clinicSettingsSchema,
   specialtySchema,
   staffInviteSchema,
 } from "@/lib/validations/schemas";
-import type { UserRole } from "@/types/database";
+import type { ClinicOpeningHours, UserRole } from "@/types/database";
 import type { ActionResult } from "@/types/domain";
 
 export async function createStaffInvitationAction(
@@ -263,6 +264,68 @@ export async function adminToggleDoctorAvailabilityAction(
   return { ok: true };
 }
 
+export async function adminUpdateDoctorAction(rawInput: unknown): Promise<ActionResult> {
+  const session = await getOptionalSession();
+  if (!session || !hasPermission(session.profile.role, "admin:manage_doctors")) {
+    return { ok: false, errorCode: "FORBIDDEN" };
+  }
+
+  const parsed = adminDoctorUpdateSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      fieldErrors[String(issue.path[0] ?? "form")] = issue.message;
+    }
+    return { ok: false, errorCode: "VALIDATION_ERROR", fieldErrors };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
+
+  const { error: profileErr } = await supabase
+    .from("profiles")
+    .update({ full_name: parsed.data.fullName })
+    .eq("id", parsed.data.profileId);
+
+  if (profileErr) {
+    return { ok: false, errorCode: "DOCTOR_UPDATE_FAILED", errorMessage: profileErr.message };
+  }
+
+  const { error: doctorErr } = await supabase
+    .from("doctors")
+    .update({
+      specialty_id: parsed.data.specialtyId,
+      qualification_en: parsed.data.qualificationEn,
+      qualification_my: parsed.data.qualificationMy,
+      bio_en: parsed.data.bioEn,
+      bio_my: parsed.data.bioMy,
+      consultation_info_en: parsed.data.consultationInfoEn,
+      consultation_info_my: parsed.data.consultationInfoMy,
+      is_available: parsed.data.isAvailable,
+    })
+    .eq("id", parsed.data.doctorId);
+
+  if (doctorErr) {
+    return { ok: false, errorCode: "DOCTOR_UPDATE_FAILED", errorMessage: doctorErr.message };
+  }
+
+  await supabase.from("audit_logs").insert({
+    actor_id: session.userId,
+    actor_role: session.profile.role,
+    action: "doctor.updated",
+    entity_type: "doctor",
+    entity_id: parsed.data.doctorId,
+    details: {
+      full_name: parsed.data.fullName,
+      specialty_id: parsed.data.specialtyId,
+      is_available: parsed.data.isAvailable,
+    },
+  });
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function upsertSpecialtyAction(rawInput: unknown): Promise<ActionResult> {
   const session = await getOptionalSession();
   if (!session || !hasPermission(session.profile.role, "admin:manage_specialties")) {
@@ -341,6 +404,74 @@ export async function updateClinicSettingsAction(rawInput: unknown): Promise<Act
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
+  const normalizedOpeningHours: ClinicOpeningHours | undefined = parsed.data.clinicOpeningHours
+    ? {
+        monday: {
+          open: parsed.data.clinicOpeningHours.monday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.monday.open,
+          close: parsed.data.clinicOpeningHours.monday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.monday.close,
+          closed: parsed.data.clinicOpeningHours.monday.closed,
+        },
+        tuesday: {
+          open: parsed.data.clinicOpeningHours.tuesday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.tuesday.open,
+          close: parsed.data.clinicOpeningHours.tuesday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.tuesday.close,
+          closed: parsed.data.clinicOpeningHours.tuesday.closed,
+        },
+        wednesday: {
+          open: parsed.data.clinicOpeningHours.wednesday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.wednesday.open,
+          close: parsed.data.clinicOpeningHours.wednesday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.wednesday.close,
+          closed: parsed.data.clinicOpeningHours.wednesday.closed,
+        },
+        thursday: {
+          open: parsed.data.clinicOpeningHours.thursday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.thursday.open,
+          close: parsed.data.clinicOpeningHours.thursday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.thursday.close,
+          closed: parsed.data.clinicOpeningHours.thursday.closed,
+        },
+        friday: {
+          open: parsed.data.clinicOpeningHours.friday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.friday.open,
+          close: parsed.data.clinicOpeningHours.friday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.friday.close,
+          closed: parsed.data.clinicOpeningHours.friday.closed,
+        },
+        saturday: {
+          open: parsed.data.clinicOpeningHours.saturday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.saturday.open,
+          close: parsed.data.clinicOpeningHours.saturday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.saturday.close,
+          closed: parsed.data.clinicOpeningHours.saturday.closed,
+        },
+        sunday: {
+          open: parsed.data.clinicOpeningHours.sunday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.sunday.open,
+          close: parsed.data.clinicOpeningHours.sunday.closed
+            ? null
+            : parsed.data.clinicOpeningHours.sunday.close,
+          closed: parsed.data.clinicOpeningHours.sunday.closed,
+        },
+      }
+    : undefined;
+
   const payload = {
     clinic_name_en: parsed.data.clinicNameEn,
     clinic_name_my: parsed.data.clinicNameMy,
@@ -353,6 +484,7 @@ export async function updateClinicSettingsAction(rawInput: unknown): Promise<Act
     contact_phone: parsed.data.contactPhone,
     contact_email: parsed.data.contactEmail,
     notifications_enabled: parsed.data.notificationsEnabled,
+    ...(normalizedOpeningHours ? { clinic_opening_hours: normalizedOpeningHours } : {}),
     updated_by: session.userId,
   };
 

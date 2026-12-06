@@ -1,4 +1,9 @@
-import { getTodayYmdInTimeZone, zonedDateTimeToUtc, addDaysToYmd } from "@/lib/date-time/yangon";
+import {
+  addDaysToYmd,
+  getDateYmdInTimeZone,
+  getTodayYmdInTimeZone,
+  zonedDateTimeToUtc,
+} from "@/lib/date-time/yangon";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { AuditLogRow, ProfileRow, StaffInvitationRow } from "@/types/database";
 
@@ -113,4 +118,51 @@ export async function getAllStaffAndAdminProfiles(): Promise<ProfileRow[]> {
     .order("created_at", { ascending: false });
 
   return (data as ProfileRow[] | null) ?? [];
+}
+
+export interface DailyAppointmentTrend {
+  dateYmd: string;
+  total: number;
+  confirmed: number;
+  completed: number;
+  cancelled: number;
+  noShow: number;
+}
+
+export async function getAppointmentDailyTrends(
+  timeZone = "Asia/Yangon",
+  limit = 10
+): Promise<DailyAppointmentTrend[]> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("appointments")
+    .select("status, starts_at")
+    .order("starts_at", { ascending: true });
+
+  const appts = (data as Array<{ status: string; starts_at: string }> | null) ?? [];
+  const buckets = new Map<string, DailyAppointmentTrend>();
+
+  for (const appt of appts) {
+    const dateYmd = getDateYmdInTimeZone(appt.starts_at, timeZone);
+    const existing = buckets.get(dateYmd) ?? {
+      dateYmd,
+      total: 0,
+      confirmed: 0,
+      completed: 0,
+      cancelled: 0,
+      noShow: 0,
+    };
+    existing.total += 1;
+    if (appt.status === "confirmed") existing.confirmed += 1;
+    else if (appt.status === "completed") existing.completed += 1;
+    else if (appt.status === "cancelled") existing.cancelled += 1;
+    else if (appt.status === "no_show") existing.noShow += 1;
+    buckets.set(dateYmd, existing);
+  }
+
+  return Array.from(buckets.values())
+    .sort((a, b) => a.dateYmd.localeCompare(b.dateYmd))
+    .slice(-limit);
 }

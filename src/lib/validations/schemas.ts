@@ -147,6 +147,20 @@ export const doctorProfileUpdateSchema = z.object({
   isAvailable: z.boolean().default(true),
 });
 
+export const adminDoctorUpdateSchema = z.object({
+  doctorId: z.string().uuid("validation.doctorRequired"),
+  profileId: z.string().uuid(),
+  fullName: z.string().trim().min(2, "validation.nameMin").max(120, "validation.nameMax"),
+  specialtyId: z.string().uuid("validation.required"),
+  qualificationEn: z.string().trim().min(2, "validation.required").max(200),
+  qualificationMy: z.string().trim().min(2, "validation.required").max(200),
+  bioEn: z.string().trim().min(10, "validation.required").max(1000),
+  bioMy: z.string().trim().min(10, "validation.required").max(1000),
+  consultationInfoEn: z.string().trim().max(500).default(""),
+  consultationInfoMy: z.string().trim().max(500).default(""),
+  isAvailable: z.boolean().default(true),
+});
+
 export const specialtySchema = z.object({
   id: z.string().uuid().optional(),
   slug: z
@@ -184,6 +198,32 @@ export const acceptInvitationSchema = z
     message: "validation.passwordMismatch",
   });
 
+export const openingHourEntrySchema = z
+  .object({
+    open: z.string().regex(TIME_HHMM_REGEX, "validation.timeInvalid").nullable(),
+    close: z.string().regex(TIME_HHMM_REGEX, "validation.timeInvalid").nullable(),
+    closed: z.boolean(),
+  })
+  .refine(
+    (entry) =>
+      entry.closed ||
+      (entry.open !== null && entry.close !== null && entry.close > entry.open),
+    {
+      path: ["close"],
+      message: "validation.endAfterStart",
+    }
+  );
+
+export const clinicOpeningHoursSchema = z.object({
+  monday: openingHourEntrySchema,
+  tuesday: openingHourEntrySchema,
+  wednesday: openingHourEntrySchema,
+  thursday: openingHourEntrySchema,
+  friday: openingHourEntrySchema,
+  saturday: openingHourEntrySchema,
+  sunday: openingHourEntrySchema,
+});
+
 export const clinicSettingsSchema = z.object({
   clinicNameEn: z.string().trim().min(2, "validation.required").max(120),
   clinicNameMy: z.string().trim().min(2, "validation.required").max(120),
@@ -196,4 +236,5 @@ export const clinicSettingsSchema = z.object({
   contactPhone: z.string().trim().max(40),
   contactEmail: z.string().trim().email("validation.invalidEmail").or(z.literal("")),
   notificationsEnabled: z.boolean(),
+  clinicOpeningHours: clinicOpeningHoursSchema.optional(),
 });
