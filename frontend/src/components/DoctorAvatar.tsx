@@ -87,7 +87,7 @@ export const DoctorAvatar: React.FC<DoctorAvatarProps> = ({
         : 'h-14 w-14 rounded-2xl text-base';
 
   const badgeSize = size === 'sm' ? 'h-5 w-5 -bottom-1 -right-1' : 'h-6 w-6 -bottom-1 -right-1';
-  const photoSrc = doctorId ? `/doctors/${doctorId}.png` : null;
+  const photoSrc = doctorId ? `${import.meta.env.BASE_URL}doctors/${doctorId}.png` : null;
 
   return (
     <div className="relative shrink-0">

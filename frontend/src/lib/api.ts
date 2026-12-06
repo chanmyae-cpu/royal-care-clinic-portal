@@ -136,6 +136,15 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
+    if (
+      response.status === 404 &&
+      !API_BASE &&
+      typeof window !== 'undefined' &&
+      window.location.hostname.endsWith('.github.io')
+    ) {
+      message =
+        'Backend API URL is not linked yet. Deploy backend via render.yaml, add VITE_API_BASE_URL in GitHub Actions Variables, and re-run Deploy GitHub Pages.';
+    }
     let structured: StructuredApiDetail | undefined;
     try {
       const data: unknown = await response.json();

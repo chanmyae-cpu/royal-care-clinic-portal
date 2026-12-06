@@ -13,16 +13,23 @@ This repository includes [`render.yaml`](./render.yaml) ready for Render:
 
 ---
 
-## 2. Deploy Frontend on Vercel or Netlify (Free Client Web URL)
+## 2. Deploy Frontend (GitHub Pages, Vercel, or Netlify)
 
-### Option A: Vercel (includes `frontend/vercel.json`)
+### Option A: GitHub Pages (`https://chanmyae-cpu.github.io/royal-care-clinic-portal/`)
+This repository automatically deploys `frontend/` via [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml):
+1. Deploy your backend on Render first (Section 1) and copy your Render URL.
+2. In GitHub **Settings -> Secrets and variables -> Actions -> Variables**, create repository variable `VITE_API_BASE_URL` = your Render backend URL (no trailing slash).
+3. In **Actions -> Deploy Royal Care Clinic Frontend to GitHub Pages**, click **Run workflow**.
+4. Ensure Render's `RCC_CORS_ORIGINS` includes `https://chanmyae-cpu.github.io`.
+
+### Option B: Vercel (includes `frontend/vercel.json`)
 1. Import `royal-care-clinic-portal` at https://vercel.com/new.
 2. Set **Root Directory** to `frontend`.
 3. Build command: `npm run build` · Output directory: `dist`.
 4. In `frontend/vercel.json`, ensure the `/api/:path*` rewrite matches your Render backend URL (or set `VITE_API_BASE_URL` in Vercel Environment Variables).
 5. You immediately receive an HTTPS link such as `https://royal-care-clinic-portal.vercel.app`.
 
-### Option B: Netlify (includes `frontend/netlify.toml`)
+### Option C: Netlify (includes `frontend/netlify.toml`)
 1. Connect `royal-care-clinic-portal` at https://app.netlify.com.
 2. Set **Base directory** to `frontend`, build command `npm run build`, publish directory `dist`.
 3. Confirm `/api/*` proxy target in `frontend/netlify.toml` points to your Render URL (or set `VITE_API_BASE_URL`).
