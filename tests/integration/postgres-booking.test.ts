@@ -321,4 +321,17 @@ describe("PostgreSQL schema, triggers, exclusion constraints, and atomic booking
     );
     expect(adminAuditLogs.length).toBeGreaterThan(0);
   });
+
+  it("executes combined supabase/setup_all.sql idempotently in one shot", async () => {
+    const setupSql = fs.readFileSync(
+      path.resolve(process.cwd(), "supabase/setup_all.sql"),
+      "utf8"
+    );
+    await db.exec(setupSql);
+    await db.exec(setupSql);
+    const specialties = await db.query<{ count: string }>(
+      `SELECT count(*)::text AS count FROM public.specialties;`
+    );
+    expect(Number(specialties.rows[0]?.count)).toBeGreaterThanOrEqual(5);
+  });
 });
