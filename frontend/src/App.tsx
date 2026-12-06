@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { AdminWorkspace } from './components/admin/AdminWorkspace';
 import { AuthModal } from './components/AuthModal';
 import { CareJourneyStory } from './components/chapters/CareJourneyStory';
 import { DoctorDirectory } from './components/chapters/DoctorDirectory';
@@ -9,9 +10,11 @@ import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
 import { IntroScene } from './components/IntroScene';
 import { PointerEffects } from './components/motion/PointerEffects';
-import { Navbar } from './components/Navbar';
+import { Navbar, type AppViewMode } from './components/Navbar';
+import { NotificationsPanel } from './components/NotificationsPanel';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
 import { TutorialOverlay } from './components/TutorialOverlay';
+import { VisualCalendarPanel } from './components/VisualCalendarPanel';
 import {
   addStoredGuestBooking,
   clinicApi,
@@ -33,7 +36,7 @@ import type {
 export const App: React.FC = () => {
   const [introOpen, setIntroOpen] = useState(true);
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [activeView, setActiveView] = useState<'patient' | 'staff'>('patient');
+  const [activeView, setActiveView] = useState<AppViewMode>('patient');
 
   const [meta, setMeta] = useState<ClinicMeta | null>(null);
   const [allDoctors, setAllDoctors] = useState<DoctorOut[]>([]);
@@ -51,6 +54,8 @@ export const App: React.FC = () => {
   const [guestBookings, setGuestBookings] = useState<StoredGuestBooking[]>(() =>
     getStoredGuestBookings()
   );
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [calendarRefreshSignal, setCalendarRefreshSignal] = useState(0);
 
   const [bookingTarget, setBookingTarget] = useState<SelectedSlotTarget | null>(null);
   const [appointmentsOpen, setAppointmentsOpen] = useState(false);
@@ -71,6 +76,23 @@ export const App: React.FC = () => {
         setUser(null);
       });
   }, []);
+
+  const fetchUnreadCount = useCallback(async () => {
+    if (!user) {
+      setUnreadNotifications(0);
+      return;
+    }
+    try {
+      const res = await clinicApi.getNotifications();
+      setUnreadNotifications(res.unread_count);
+    } catch {
+      // Ignore transient unread polling errors
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void fetchUnreadCount();
+  }, [fetchUnreadCount, calendarRefreshSignal]);
 
   const fetchDirectory = useCallback(
     async (silent = false) => {
@@ -100,7 +122,7 @@ export const App: React.FC = () => {
         setDirectoryError(
           err instanceof Error
             ? err.message
-            : 'Unable to synchronize live clinic availability.'
+            : 'Unable to load current clinic schedule.'
         );
       } finally {
         if (!silent) setDirectoryLoading(false);
@@ -189,9 +211,10 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleSwitchView = (nextView: 'patient' | 'staff') => {
+  const handleSwitchView = (nextView: AppViewMode) => {
     setActiveView(nextView);
-    if (nextView === 'staff') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (nextView === 'staff' || nextView === 'admin') {
       maybeShowStaffTutorial();
     }
   };
@@ -199,12 +222,16 @@ export const App: React.FC = () => {
   const handleAuthenticated = (auth: AuthResponse) => {
     setStoredToken(auth.access_token);
     setUser(auth.user);
-    if (auth.user.role === 'DOCTOR' || auth.user.role === 'STAFF') {
+    if (auth.user.role === 'ADMIN') {
+      setActiveView('admin');
+      maybeShowStaffTutorial();
+    } else if (auth.user.role === 'DOCTOR' || auth.user.role === 'STAFF') {
       setActiveView('staff');
       maybeShowStaffTutorial();
     } else {
       setActiveView('patient');
     }
+    setCalendarRefreshSignal((n) => n + 1);
   };
 
   const handleSignOut = () => {
@@ -213,6 +240,7 @@ export const App: React.FC = () => {
     }
     setStoredToken(null);
     setUser(null);
+    setUnreadNotifications(0);
     setActiveView('patient');
   };
 
@@ -221,6 +249,7 @@ export const App: React.FC = () => {
     setGuestBookings(getStoredGuestBookings());
     void fetchMyAppointments();
     void fetchDirectory(true);
+    setCalendarRefreshSignal((n) => n + 1);
   };
 
   const upcomingCount = appointments.filter(
@@ -233,7 +262,7 @@ export const App: React.FC = () => {
         {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
         <PointerEffects />
 
-        {/* Single calm surface grain (zero duplicate radial gradient washes) */}
+        {/* Calm surface grain */}
         <div aria-hidden="true" className="atelier-noise-overlay" />
 
         <IntroScene
@@ -248,6 +277,7 @@ export const App: React.FC = () => {
           activeView={activeView}
           onSwitchView={handleSwitchView}
           appointmentCount={upcomingCount}
+          unreadNotifications={unreadNotifications}
           onOpenAppointments={() => setAppointmentsOpen(true)}
           onOpenAuth={() => setAuthOpen(true)}
           onSignOut={handleSignOut}
@@ -255,7 +285,8 @@ export const App: React.FC = () => {
           onReplayIntro={() => setIntroOpen(true)}
           onOpenTutorial={() => {
             setTutorialMode(
-              activeView === 'staff' && (user?.role === 'DOCTOR' || user?.role === 'STAFF')
+              (activeView === 'staff' || activeView === 'admin') &&
+                (user?.role === 'DOCTOR' || user?.role === 'STAFF' || user?.role === 'ADMIN')
                 ? 'staff'
                 : 'patient'
             );
@@ -265,12 +296,34 @@ export const App: React.FC = () => {
         />
 
         <AnimatePresence mode="wait">
-          {activeView === 'staff' && (user?.role === 'DOCTOR' || user?.role === 'STAFF') ? (
+          {activeView === 'admin' && user?.role === 'ADMIN' ? (
+            <motion.div
+              key="view-admin"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <AdminWorkspace
+                user={user}
+                onDirectoryMutated={() => {
+                  void fetchDirectory(true);
+                  void fetchMyAppointments();
+                  setCalendarRefreshSignal((n) => n + 1);
+                }}
+                onOpenManual={() => {
+                  setTutorialMode('staff');
+                  setTutorialOpen(true);
+                }}
+              />
+            </motion.div>
+          ) : activeView === 'staff' &&
+            (user?.role === 'DOCTOR' || user?.role === 'STAFF' || user?.role === 'ADMIN') ? (
             <motion.div
               key="view-staff"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             >
               <StaffWorkspace
@@ -280,6 +333,7 @@ export const App: React.FC = () => {
                 onDirectoryMutated={() => {
                   void fetchDirectory(true);
                   void fetchMyAppointments();
+                  setCalendarRefreshSignal((n) => n + 1);
                 }}
                 onOpenManual={() => {
                   setTutorialMode('staff');
@@ -287,12 +341,54 @@ export const App: React.FC = () => {
                 }}
               />
             </motion.div>
+          ) : activeView === 'calendar' ? (
+            <motion.main
+              key="view-calendar"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-24 sm:pt-28"
+            >
+              <VisualCalendarPanel
+                user={user}
+                doctors={allDoctors.length > 0 ? allDoctors : doctors}
+                guestBookings={guestBookings}
+                refreshSignal={calendarRefreshSignal}
+                onOpenSignIn={() => setAuthOpen(true)}
+                onNotificationMutated={() => setCalendarRefreshSignal((n) => n + 1)}
+                onBookOnDate={(dateIso) => {
+                  setSelectedDate(dateIso);
+                  setActiveView('patient');
+                  window.setTimeout(() => {
+                    document.getElementById('chapter-directory')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 80);
+                }}
+              />
+            </motion.main>
+          ) : activeView === 'notifications' ? (
+            <motion.main
+              key="view-notifications"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="pt-24 sm:pt-28"
+            >
+              <NotificationsPanel
+                user={user}
+                todayIso={meta?.current_date_mmt}
+                refreshSignal={calendarRefreshSignal}
+                onOpenSignIn={() => setAuthOpen(true)}
+                onUnreadCountChange={setUnreadNotifications}
+              />
+            </motion.main>
           ) : (
             <motion.main
               key="view-patient"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
+              exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             >
               <HeroSpatial3D
@@ -356,6 +452,7 @@ export const App: React.FC = () => {
           onAppointmentUpdated={() => {
             void fetchMyAppointments();
             void fetchDirectory(true);
+            setCalendarRefreshSignal((n) => n + 1);
           }}
           onOpenSignIn={() => setAuthOpen(true)}
           isSignedIn={Boolean(user)}

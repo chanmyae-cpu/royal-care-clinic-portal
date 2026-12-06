@@ -1,13 +1,21 @@
 import type {
+  AdminOverviewResponse,
   AppointmentOut,
   AuditLogEntry,
   AuthResponse,
+  CalendarMonthResponse,
+  ClinicSettingsOut,
   CreateAppointmentPayload,
+  DoctorHolidayOut,
+  DoctorOut,
   DoctorsDirectoryResponse,
+  NotificationPreferenceOut,
+  NotificationsOverviewResponse,
   PatientAccessSummary,
   RevealPhoneResponse,
   RoleType,
   SecurityStatusResponse,
+  SpecialtyOut,
   StaffScheduleResponse,
   UserProfile,
 } from '../types/clinic';
@@ -343,6 +351,210 @@ export const clinicApi = {
 
   getSecurityStatus(): Promise<SecurityStatusResponse> {
     return requestJson<SecurityStatusResponse>('/api/staff/security-status');
+  },
+
+  getSpecialties(): Promise<SpecialtyOut[]> {
+    return requestJson<SpecialtyOut[]>('/api/specialties');
+  },
+
+  getCalendarMonth(
+    month?: string,
+    doctorId?: string,
+    guestBookings: StoredGuestBooking[] = []
+  ): Promise<CalendarMonthResponse> {
+    const search = new URLSearchParams();
+    if (month) search.set('month', month);
+    if (doctorId && doctorId !== 'ALL') search.set('doctor_id', doctorId);
+    if (guestBookings.length > 0) {
+      search.set('codes', guestBookings.map((b) => b.code).join(','));
+      search.set('tokens', guestBookings.map((b) => b.cancelToken).join(','));
+    }
+    const qs = search.toString();
+    return requestJson<CalendarMonthResponse>(`/api/calendar${qs ? `?${qs}` : ''}`);
+  },
+
+  getNotifications(): Promise<NotificationsOverviewResponse> {
+    return requestJson<NotificationsOverviewResponse>('/api/notifications');
+  },
+
+  toggleDateNotification(targetDate: string, enabled: boolean): Promise<NotificationPreferenceOut> {
+    return requestJson<NotificationPreferenceOut>('/api/notifications/date-toggle', {
+      method: 'PUT',
+      body: JSON.stringify({ target_date: targetDate, enabled }),
+    });
+  },
+
+  markNotificationRead(id: number): Promise<{ status: string }> {
+    return requestJson<{ status: string }>(`/api/notifications/${id}/read`, {
+      method: 'POST',
+    });
+  },
+
+  markAllNotificationsRead(): Promise<{ status: string }> {
+    return requestJson<{ status: string }>('/api/notifications/read-all', {
+      method: 'POST',
+    });
+  },
+
+  getDoctorHolidays(doctorId?: string): Promise<DoctorHolidayOut[]> {
+    const qs = doctorId ? `?doctor_id=${encodeURIComponent(doctorId)}` : '';
+    return requestJson<DoctorHolidayOut[]>(`/api/doctor/holidays${qs}`);
+  },
+
+  createDoctorHoliday(payload: {
+    doctor_id?: string;
+    holiday_date: string;
+    reason: string;
+  }): Promise<DoctorHolidayOut> {
+    return requestJson<DoctorHolidayOut>('/api/doctor/holidays', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteDoctorHoliday(id: number): Promise<{ status: string }> {
+    return requestJson<{ status: string }>(`/api/doctor/holidays/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  updateDoctorScheduleConfig(payload: {
+    doctor_id?: string;
+    work_start: string;
+    work_end: string;
+    break_start?: string | null;
+    break_end?: string | null;
+    working_days: number[];
+  }): Promise<{ status: string; doctor_id: string; generated_slots: string[] }> {
+    return requestJson('/api/doctor/schedule-config', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminOverview(): Promise<AdminOverviewResponse> {
+    return requestJson<AdminOverviewResponse>('/api/admin/overview');
+  },
+
+  adminListUsers(): Promise<UserProfile[]> {
+    return requestJson<UserProfile[]>('/api/admin/users');
+  },
+
+  adminCreateUser(payload: {
+    full_name: string;
+    email: string;
+    phone: string;
+    password: string;
+    role: RoleType;
+    doctor_id?: string | null;
+  }): Promise<UserProfile> {
+    return requestJson<UserProfile>('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminUpdateUserStatus(
+    userId: number,
+    payload: { is_active: boolean; role?: RoleType; doctor_id?: string | null }
+  ): Promise<UserProfile> {
+    return requestJson<UserProfile>(`/api/admin/users/${userId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminListDoctors(): Promise<DoctorOut[]> {
+    return requestJson<DoctorOut[]>('/api/admin/doctors');
+  },
+
+  adminCreateDoctor(payload: {
+    name: string;
+    specialty: string;
+    credentials: string;
+    experience_years: number;
+    languages: string[];
+    supports_in_clinic: boolean;
+    supports_video: boolean;
+    fee_mmk: number;
+    bio: string;
+    work_start: string;
+    work_end: string;
+    break_start?: string | null;
+    break_end?: string | null;
+    working_days: number[];
+  }): Promise<DoctorOut> {
+    return requestJson<DoctorOut>('/api/admin/doctors', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminUpdateDoctor(
+    doctorId: string,
+    payload: {
+      name: string;
+      specialty: string;
+      credentials: string;
+      experience_years: number;
+      languages: string[];
+      supports_in_clinic: boolean;
+      supports_video: boolean;
+      fee_mmk: number;
+      bio: string;
+      work_start: string;
+      work_end: string;
+      break_start?: string | null;
+      break_end?: string | null;
+      working_days: number[];
+      is_active: boolean;
+    }
+  ): Promise<DoctorOut> {
+    return requestJson<DoctorOut>(`/api/admin/doctors/${encodeURIComponent(doctorId)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminListSpecialties(): Promise<SpecialtyOut[]> {
+    return requestJson<SpecialtyOut[]>('/api/admin/specialties');
+  },
+
+  adminCreateSpecialty(payload: { name_en: string; name_my: string }): Promise<SpecialtyOut> {
+    return requestJson<SpecialtyOut>('/api/admin/specialties', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminUpdateSpecialty(
+    specId: string,
+    payload: { name_en?: string; name_my?: string; is_active?: boolean }
+  ): Promise<SpecialtyOut> {
+    return requestJson<SpecialtyOut>(`/api/admin/specialties/${encodeURIComponent(specId)}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  adminGetSettings(): Promise<ClinicSettingsOut> {
+    return requestJson<ClinicSettingsOut>('/api/admin/settings');
+  },
+
+  adminUpdateSettings(payload: {
+    clinic_name: string;
+    address: string;
+    reception_hotline: string;
+    opening_time: string;
+    closing_time: string;
+    slot_duration_minutes: number;
+    cancel_cutoff_hours: number;
+    notifications_default_on: boolean;
+  }): Promise<ClinicSettingsOut> {
+    return requestJson<ClinicSettingsOut>('/api/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
   },
 };
 

@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { ApiError, clinicApi, formatMmk, formatMmtDateChip } from '../../lib/api';
-import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
+import { DaypartIcon, formatSlotRange12h, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type {
   AppointmentOut,
@@ -230,7 +230,11 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                             daypart={formatTime12h(target.slotTime).daypart}
                             className="h-3.5 w-3.5"
                           />
-                          {formatTime12h(target.slotTime).full} MMT
+                          {formatSlotRange12h(
+                            target.slotTime,
+                            target.doctor.slot_duration_minutes ?? 20
+                          )}{' '}
+                          MMT
                         </span>
                       </div>
                     </div>

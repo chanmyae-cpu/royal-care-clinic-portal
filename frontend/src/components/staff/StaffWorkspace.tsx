@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Ban,
   BookOpen,
+  CalendarClock,
   Check,
   CheckCircle2,
   Eye,
@@ -24,10 +25,11 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ApiError, clinicApi, formatMmtDateChip } from '../../lib/api';
-import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
+import { DaypartIcon, formatSlotRange12h, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type {
   ClinicMeta,
+  DoctorHolidayOut,
   DoctorOut,
   StaffScheduleResponse,
   StaffScheduleRow,
@@ -91,7 +93,86 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
   }>({});
   const [auditOpen, setAuditOpen] = useState(false);
   const [patientAccessOpen, setPatientAccessOpen] = useState(false);
+  const [hoursOpen, setHoursOpen] = useState(false);
+  const [holidays, setHolidays] = useState<DoctorHolidayOut[]>([]);
+  const [holDate, setHolDate] = useState('');
+  const [holReason, setHolReason] = useState('');
+  const [workStart, setWorkStart] = useState('09:00');
+  const [workEnd, setWorkEnd] = useState('19:00');
+  const [breakStart, setBreakStart] = useState('12:00');
+  const [breakEnd, setBreakEnd] = useState('13:20');
+  const [scheduleSavedMsg, setScheduleSavedMsg] = useState<string | null>(null);
   const { t, tSpecialty, tDaypart } = useAppSettings();
+
+  const isStaffOrAdmin = user.role === 'STAFF' || user.role === 'ADMIN';
+
+  useEffect(() => {
+    if (user.role !== 'DOCTOR' || !user.doctor_id) return;
+    const own = doctors.find((d) => d.id === user.doctor_id);
+    if (own) {
+      if (own.work_start) setWorkStart(own.work_start);
+      if (own.work_end) setWorkEnd(own.work_end);
+      setBreakStart(own.break_start || '');
+      setBreakEnd(own.break_end || '');
+    }
+    void clinicApi.getDoctorHolidays(user.doctor_id).then(setHolidays).catch(() => undefined);
+  }, [user.role, user.doctor_id, doctors]);
+
+  const handleSaveDoctorHours = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user.doctor_id) return;
+    setAlertError(null);
+    try {
+      await clinicApi.updateDoctorScheduleConfig({
+        doctor_id: user.doctor_id,
+        work_start: workStart,
+        work_end: workEnd,
+        break_start: breakStart || null,
+        break_end: breakEnd || null,
+        working_days: [0, 1, 2, 3, 4, 5, 6],
+      });
+      setScheduleSavedMsg('Working hours & break window updated (20-min slots regenerated).');
+      window.setTimeout(() => setScheduleSavedMsg(null), 3500);
+      await fetchSchedule();
+      onDirectoryMutated();
+    } catch (err) {
+      setAlertError(err instanceof ApiError ? err.message : 'Unable to save schedule config.');
+    }
+  };
+
+  const handleAddHoliday = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user.doctor_id || !holDate) return;
+    setAlertError(null);
+    try {
+      await clinicApi.createDoctorHoliday({
+        doctor_id: user.doctor_id,
+        holiday_date: holDate,
+        reason: holReason || 'Doctor Leave',
+      });
+      setHolDate('');
+      setHolReason('');
+      const refreshed = await clinicApi.getDoctorHolidays(user.doctor_id);
+      setHolidays(refreshed);
+      await fetchSchedule();
+      onDirectoryMutated();
+    } catch (err) {
+      setAlertError(err instanceof ApiError ? err.message : 'Unable to save leave date.');
+    }
+  };
+
+  const handleDeleteHoliday = async (id: number) => {
+    if (!user.doctor_id) return;
+    try {
+      await clinicApi.deleteDoctorHoliday(id);
+      const refreshed = await clinicApi.getDoctorHolidays(user.doctor_id);
+      setHolidays(refreshed);
+      await fetchSchedule();
+      onDirectoryMutated();
+    } catch (err) {
+      setAlertError(err instanceof ApiError ? err.message : 'Unable to remove leave date.');
+    }
+  };
 
   useEffect(() => {
     if (!selectedDate && dates.length > 0) {
@@ -337,7 +418,18 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
             {t('staffManualBtn')}
           </button>
 
-          {user.role === 'STAFF' && (
+          {user.role === 'DOCTOR' && (
+            <button
+              type="button"
+              onClick={() => setHoursOpen((v) => !v)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
+            >
+              <CalendarClock className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+              Hours &amp; Leave
+            </button>
+          )}
+
+          {isStaffOrAdmin && (
             <button
               type="button"
               onClick={() => setPatientAccessOpen(true)}
@@ -407,6 +499,113 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         </SpotlightBorderCard>
       </div>
 
+      {/* Doctor Working Hours, Breaks & Holiday Configuration Panel */}
+      {user.role === 'DOCTOR' && hoursOpen && (
+        <div className="mt-6 grid grid-cols-1 gap-5 rounded-3xl border border-hairline bg-white p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C] lg:grid-cols-2">
+          <form onSubmit={handleSaveDoctorHours} className="space-y-3">
+            <h2 className="font-display text-lg font-bold text-clinic-ink dark:text-[#EEF4F1]">
+              Working Hours &amp; Daily Break (20-Min Slots)
+            </h2>
+            {scheduleSavedMsg && (
+              <p className="rounded-xl bg-clinic-sage px-3 py-2 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/60 dark:text-emerald-300">
+                {scheduleSavedMsg}
+              </p>
+            )}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <label className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                Start
+                <input
+                  type="time"
+                  value={workStart}
+                  onChange={(e) => setWorkStart(e.target.value)}
+                  className="mt-1 min-h-[40px] w-full rounded-xl border border-hairline bg-clinic-canvas px-2.5 font-mono text-xs dark:border-white/15 dark:bg-[#0B1411]"
+                />
+              </label>
+              <label className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                End
+                <input
+                  type="time"
+                  value={workEnd}
+                  onChange={(e) => setWorkEnd(e.target.value)}
+                  className="mt-1 min-h-[40px] w-full rounded-xl border border-hairline bg-clinic-canvas px-2.5 font-mono text-xs dark:border-white/15 dark:bg-[#0B1411]"
+                />
+              </label>
+              <label className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                Break Start
+                <input
+                  type="time"
+                  value={breakStart}
+                  onChange={(e) => setBreakStart(e.target.value)}
+                  className="mt-1 min-h-[40px] w-full rounded-xl border border-hairline bg-clinic-canvas px-2.5 font-mono text-xs dark:border-white/15 dark:bg-[#0B1411]"
+                />
+              </label>
+              <label className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                Break End
+                <input
+                  type="time"
+                  value={breakEnd}
+                  onChange={(e) => setBreakEnd(e.target.value)}
+                  className="mt-1 min-h-[40px] w-full rounded-xl border border-hairline bg-clinic-canvas px-2.5 font-mono text-xs dark:border-white/15 dark:bg-[#0B1411]"
+                />
+              </label>
+            </div>
+            <button
+              type="submit"
+              className="min-h-[40px] rounded-full bg-clinic-teal px-5 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
+            >
+              Update Hours
+            </button>
+          </form>
+
+          <div className="space-y-3">
+            <h2 className="font-display text-lg font-bold text-clinic-ink dark:text-[#EEF4F1]">
+              Holidays &amp; Leave Dates
+            </h2>
+            <form onSubmit={handleAddHoliday} className="flex flex-wrap gap-2">
+              <input
+                type="date"
+                required
+                value={holDate}
+                onChange={(e) => setHolDate(e.target.value)}
+                className="min-h-[40px] rounded-xl border border-hairline bg-clinic-canvas px-3 font-mono text-xs dark:border-white/15 dark:bg-[#0B1411]"
+              />
+              <input
+                type="text"
+                required
+                value={holReason}
+                onChange={(e) => setHolReason(e.target.value)}
+                placeholder="Reason (e.g. Conference)"
+                className="min-h-[40px] flex-1 rounded-xl border border-hairline bg-clinic-canvas px-3 text-xs dark:border-white/15 dark:bg-[#0B1411]"
+              />
+              <button
+                type="submit"
+                className="min-h-[40px] rounded-full bg-clinic-ink px-4 text-xs font-semibold text-white dark:bg-clinic-teal"
+              >
+                Add Leave
+              </button>
+            </form>
+            <div className="flex flex-wrap gap-2">
+              {holidays.map((h) => (
+                <span
+                  key={h.id}
+                  className="inline-flex items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-3 py-1 text-xs dark:border-white/15 dark:bg-[#0B1411]"
+                >
+                  <span className="font-mono font-semibold">{h.holiday_date}</span>
+                  <span>{h.reason}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteHoliday(h.id)}
+                    className="font-bold text-clinic-terracotta hover:opacity-75"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Filter & Search Bar */}
       <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white/90 p-5 shadow-atelier backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/90">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -424,7 +623,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               />
             </div>
 
-            {user.role === 'STAFF' && (
+            {isStaffOrAdmin && (
               <label className="flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4 dark:border-white/10 dark:bg-[#0B1411]">
                 <span className="text-xs font-semibold leading-none text-clinic-slate dark:text-[#9BB2A9]">
                   {t('staffDoctorLabel')}
@@ -595,7 +794,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
       {/* Schedule Content (Protected against Copy / Clone / Unfocused Capture) */}
       <PrivacyShieldSurface
-        watermarkText={`PROTECTED QUEUE · ${user.role} CONSOLE`}
+        watermarkText={`ROYAL CARE CLINIC · CONFIDENTIAL`}
         className="mt-6 rounded-3xl"
       >
       <div className="overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/95">
@@ -684,7 +883,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                       </td>
                       <td className="px-5 py-4">
                         {appt ? (
-                          user.role === 'STAFF' ? (
+                          isStaffOrAdmin ? (
                             <button
                               type="button"
                               onClick={() => void handleToggleRevealPhone(appt.id)}
@@ -796,9 +995,9 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                   >
                     <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                       <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-start">
-                        <div className="w-28 shrink-0">
-                          <span className="font-mono text-lg font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
-                            {timeFmt.full}
+                        <div className="w-36 shrink-0">
+                          <span className="font-mono text-sm font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
+                            {formatSlotRange12h(row.slot_time, appt?.duration_minutes ?? 20)}
                           </span>
                           <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
                             <DaypartIcon daypart={timeFmt.daypart} className="h-3 w-3" />
@@ -854,7 +1053,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                   Patient #{appt.patient_number}
                                 </span>
 
-                                {user.role === 'STAFF' && (
+                                {isStaffOrAdmin && (
                                   <button
                                     type="button"
                                     disabled={busyKey === `phone-${appt.id}`}
@@ -1015,7 +1214,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               </button>
                             )}
 
-                            {user.role === 'STAFF' && (
+                            {isStaffOrAdmin && (
                               <button
                                 type="button"
                                 disabled={busyKey === `delete-${appt.id}`}
@@ -1159,7 +1358,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
       <AuditLogDrawer open={auditOpen} onClose={() => setAuditOpen(false)} />
 
-      {user.role === 'STAFF' && (
+      {isStaffOrAdmin && (
         <PatientAccessDrawer
           open={patientAccessOpen}
           onClose={() => setPatientAccessOpen(false)}

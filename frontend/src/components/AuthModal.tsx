@@ -24,17 +24,22 @@ const ROLE_GUIDE: Record<RoleType, { title: string; scope: string }> = {
   PATIENT: {
     title: 'Patient Portal',
     scope:
-      'See your real name on your pass, get assigned a private Patient ID (PT-XXXX), book AM/PM slots, and reschedule or cancel online.',
+      'View your personal confirmation pass, reserve 20-minute AM/PM slots under a private Patient ID (PT-XXXX), check your calendar, and manage date reminders.',
   },
   DOCTOR: {
     title: 'Attending Doctor Console',
     scope:
-      'Scoped strictly to your own appointments by Patient ID (PT-XXXX). Cannot access private patient names or other specialists.',
+      'Access only your own specialist schedule by Patient ID (PT-XXXX), configure working breaks/leave, and inspect your monthly calendar.',
   },
   STAFF: {
-    title: 'Clinic Front Desk (Staff)',
+    title: 'Clinic Front Desk (Reception)',
     scope:
-      'Manage all specialist queues, check-ins, walk-ins, slot holds, and revoke patient access. Patient names stay hidden (PT-XXXX only).',
+      'Coordinate clinic queues, check-ins, walk-in bookings, slot holds, and revoke patient access while keeping patient names private (PT-XXXX only).',
+  },
+  ADMIN: {
+    title: 'Clinic Administrator Console',
+    scope:
+      'Full clinic governance: manage doctors, staff accounts, specialties, clinic hours, 20-minute scheduling rules, and analytics.',
   },
 };
 
@@ -90,7 +95,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
       onAuthenticated(auth);
       onClose();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to sign in with local test role.');
+      setError(err instanceof ApiError ? err.message : 'Unable to sign in with selected role.');
     } finally {
       setDemoLoadingRole(null);
     }
@@ -175,11 +180,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
               ))}
             </div>
 
-            {/* Role Scope Explanation Selector (for unified Patient / Doctor / Staff clarity) */}
+            {/* Unified Role Tabs inside Single Portal (Patient / Doctor / Staff / Admin) */}
             {mode === 'signin' && (
               <div className="mt-4 rounded-2xl border border-hairline bg-clinic-canvas/80 p-3.5 dark:border-white/10 dark:bg-[#0B1411]">
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['PATIENT', 'DOCTOR', 'STAFF'] as const).map((r) => (
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(['PATIENT', 'DOCTOR', 'STAFF', 'ADMIN'] as const).map((r) => (
                     <button
                       key={r}
                       type="button"
@@ -190,7 +195,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                           : 'bg-white text-clinic-slate hover:text-clinic-ink dark:bg-[#192D26] dark:text-[#9BB2A9]'
                       }`}
                     >
-                      {r === 'PATIENT' ? 'Patient' : r === 'DOCTOR' ? 'Doctor' : 'Staff Desk'}
+                      {r === 'PATIENT'
+                        ? 'Patient'
+                        : r === 'DOCTOR'
+                          ? 'Doctor'
+                          : r === 'STAFF'
+                            ? 'Staff'
+                            : 'Admin'}
                     </button>
                   ))}
                 </div>
@@ -309,31 +320,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
               </MagneticButton>
             </form>
 
-            {/* Quick Local Test Switcher */}
+            {/* Quick Clinic Role Access */}
             <div className="mt-6 border-t border-hairline pt-5 dark:border-white/10">
               <div className="mb-3 flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
                   <KeyRound className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                  Instant Local Role Switch
+                  Quick Role Sign-In
                 </span>
                 <span className="text-xs text-clinic-slate dark:text-white/60">
-                  Local dev only
+                  Mandalay Portal
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 <button
                   type="button"
                   disabled={demoLoadingRole !== null}
                   onClick={() => handleQuickDemo('PATIENT')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3.5 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
                     <UserCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                     Patient
                   </span>
                   <span className="mt-0.5 font-mono text-[11px] text-clinic-slate dark:text-white/65">
-                    {demoLoadingRole === 'PATIENT' ? 'Signing in...' : 'ID PT-1001'}
+                    {demoLoadingRole === 'PATIENT' ? 'Signing in...' : 'PT-1001'}
                   </span>
                 </button>
 
@@ -341,14 +352,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   type="button"
                   disabled={demoLoadingRole !== null}
                   onClick={() => handleQuickDemo('DOCTOR')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3.5 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
                     <Stethoscope className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                     Doctor
                   </span>
                   <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
-                    {demoLoadingRole === 'DOCTOR' ? 'Signing in...' : 'Specialist Queue'}
+                    {demoLoadingRole === 'DOCTOR' ? 'Signing in...' : 'Queue'}
                   </span>
                 </button>
 
@@ -356,7 +367,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   type="button"
                   disabled={demoLoadingRole !== null}
                   onClick={() => handleQuickDemo('STAFF')}
-                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3.5 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
                     <Users className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
@@ -366,11 +377,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                     {demoLoadingRole === 'STAFF' ? 'Signing in...' : 'Front Desk'}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  disabled={demoLoadingRole !== null}
+                  onClick={() => handleQuickDemo('ADMIN')}
+                  className="flex min-h-[52px] flex-col items-start justify-center rounded-2xl border border-hairline bg-clinic-canvas/75 px-3 py-2 text-left transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/60 disabled:opacity-50 dark:border-white/10 dark:bg-[#0B1411] dark:hover:bg-teal-950/60"
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-clinic-ink dark:text-white">
+                    <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                    Admin
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-clinic-slate dark:text-white/65">
+                    {demoLoadingRole === 'ADMIN' ? 'Signing in...' : 'Clinic Owner'}
+                  </span>
+                </button>
               </div>
 
               <div className="mt-3 flex items-center gap-2 text-xs text-clinic-slate dark:text-white/65">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-                <span>5-attempt lockout, rate limits &amp; instant access revocation active</span>
+                <span>Protected clinic sign-in with role access control &amp; session safety</span>
               </div>
             </div>
           </motion.div>

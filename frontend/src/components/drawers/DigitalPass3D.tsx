@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, MapPin, Printer, ShieldCheck, Video } from 'lucide-react';
 import { formatMmk, formatMmtDateChip } from '../../lib/api';
-import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
+import { DaypartIcon, formatSlotRange12h, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { AppointmentOut } from '../../types/clinic';
 import { MagneticButton, SpatialTiltCard } from '../motion/Primitives';
@@ -52,7 +52,7 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
 
       <SpatialTiltCard maxTilt={8} sheenColor="rgba(230, 244, 241, 0.5)">
         <PrivacyShieldSurface
-          watermarkText={`PROTECTED PASS · ${appointment.patient_number}`}
+          watermarkText={`ROYAL CARE CLINIC · ${appointment.patient_number}`}
           className="rounded-[2rem]"
         >
           <div
@@ -96,7 +96,8 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
                 <span className="block text-xs text-white/60">Date &amp; Time (MMT)</span>
                 <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-white">
                   <DaypartIcon daypart={timeFmt.daypart} className="h-3.5 w-3.5" />
-                  {dateChip.isToday ? t('heroToday') : dateChip.fullLabel} · {timeFmt.full}
+                  {dateChip.isToday ? t('heroToday') : dateChip.fullLabel} ·{' '}
+                  {formatSlotRange12h(appointment.slot_time, appointment.duration_minutes ?? 20)}
                 </p>
               </div>
 

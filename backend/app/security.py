@@ -154,11 +154,35 @@ async def get_current_user(
 async def require_staff_or_doctor(
     user: dict[str, object] = Depends(get_current_user),
 ) -> dict[str, object]:
-    """Require DOCTOR or STAFF role."""
-    if user.get("role") not in {"DOCTOR", "STAFF"}:
+    """Require DOCTOR, STAFF, or ADMIN role."""
+    if user.get("role") not in {"DOCTOR", "STAFF", "ADMIN"}:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or specialist credentials required for this workspace",
+            detail="Staff, specialist, or administrator credentials required for this workspace",
+        )
+    return user
+
+
+async def require_staff_or_admin(
+    user: dict[str, object] = Depends(get_current_user),
+) -> dict[str, object]:
+    """Require STAFF or ADMIN role."""
+    if user.get("role") not in {"STAFF", "ADMIN"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Reception staff or administrator credentials required.",
+        )
+    return user
+
+
+async def require_admin(
+    user: dict[str, object] = Depends(get_current_user),
+) -> dict[str, object]:
+    """Require ADMIN role strictly."""
+    if user.get("role") != "ADMIN":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator authorization is required for this clinic governance action.",
         )
     return user
 

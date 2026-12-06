@@ -32,6 +32,17 @@ export function formatTime12h(hhmm: string): FormattedTime12h {
   };
 }
 
+export function formatSlotRange12h(hhmm: string, durationMinutes = 20): string {
+  const [hRaw, mRaw] = hhmm.split(':');
+  const h24 = Number.parseInt(hRaw || '0', 10);
+  const mins = Number.parseInt((mRaw || '00').slice(0, 2), 10);
+  const totalEnd = h24 * 60 + mins + durationMinutes;
+  const endH = Math.floor(totalEnd / 60) % 24;
+  const endM = totalEnd % 60;
+  const endStr = `${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
+  return `${formatTime12h(hhmm).full} – ${formatTime12h(endStr).full}`;
+}
+
 export function getLiveMandalayClock12h(): {
   full: string;
   daypart: DaypartKey;
