@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useAppSettings } from '../contexts/AppSettingsContext';
 import { SPRING_CALM } from './motion/Primitives';
 
@@ -21,8 +21,8 @@ interface DialogueTurn {
 const DIALOGUE_LOOP: DialogueTurn[] = [
   {
     speaker: 'staff',
-    labelEn: 'Reception Desk',
-    labelMy: 'ဧည့်ကြိုဌာန',
+    labelEn: 'Reception Desk · Ma Aye',
+    labelMy: 'ဧည့်ကြိုဌာန · မအေး',
     lineEn: 'Mingalaba Doctor! Today’s Mandalay schedule is synced and ready.',
     lineMy: 'မင်္ဂလာပါဆရာ။ ယနေ့ မန္တလေးဆေးခန်းအချိန်ဇယား အားလုံးအသင့်ဖြစ်ပါပြီ။',
   },
@@ -35,8 +35,8 @@ const DIALOGUE_LOOP: DialogueTurn[] = [
   },
   {
     speaker: 'staff',
-    labelEn: 'Reception Desk',
-    labelMy: 'ဧည့်ကြိုဌာန',
+    labelEn: 'Reception Desk · Ma Aye',
+    labelMy: 'ဧည့်ကြိုဌာန · မအေး',
     lineEn: 'Atomic slot locks and patient privacy shields are active everywhere!',
     lineMy: 'ရက်ချိန်းထပ်ခြင်းမရှိစေရန်နှင့် လူနာလုံခြုံရေးစနစ်များ စတင်လည်ပတ်နေပါပြီ။',
   },
@@ -49,11 +49,14 @@ const DIALOGUE_LOOP: DialogueTurn[] = [
   },
 ];
 
-export const IntroScene: React.FC<IntroSceneProps> = ({
-  open,
-  apiReady,
-  onEnter,
-}) => {
+const SUNLIT_MOTES = [
+  { left: '43%', top: '28%', delay: 0, dur: 4.2, size: 'h-1.5 w-1.5' },
+  { left: '51%', top: '22%', delay: 1.1, dur: 4.8, size: 'h-2 w-2' },
+  { left: '57%', top: '34%', delay: 0.6, dur: 3.9, size: 'h-1.5 w-1.5' },
+  { left: '47%', top: '44%', delay: 1.8, dur: 5.1, size: 'h-1 w-1' },
+];
+
+export const IntroScene: React.FC<IntroSceneProps> = ({ open, apiReady, onEnter }) => {
   const { lang, toggleLang, t } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const [turnIdx, setTurnIdx] = useState(0);
@@ -62,7 +65,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
     if (!open) return;
     const timer = window.setInterval(() => {
       setTurnIdx((prev) => (prev + 1) % DIALOGUE_LOOP.length);
-    }, 3200);
+    }, 3400);
     return () => window.clearInterval(timer);
   }, [open]);
 
@@ -79,7 +82,6 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
 
   const currentTurn = DIALOGUE_LOOP[turnIdx];
   const doctorTalking = currentTurn.speaker === 'doctor';
-  const staffTalking = currentTurn.speaker === 'staff';
 
   return (
     <AnimatePresence>
@@ -90,7 +92,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           aria-label="Royal Care Clinic welcome intro"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.02 }}
+          exit={{ opacity: 0, pointerEvents: 'none', scale: shouldReduceMotion ? 1 : 1.02 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0E1E19] text-white"
         >
@@ -108,7 +110,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
             }}
           />
 
-          {/* Stylized Mandalay Horizon */}
+          {/* Stylized Mandalay Horizon Silhouette */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1440 420"
@@ -167,6 +169,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
 
           {/* Main Stage */}
           <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 py-6 sm:px-8 lg:grid-cols-12">
+            {/* Left Editorial Title Column */}
             <div className="space-y-6 lg:col-span-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -187,7 +190,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
 
               <p className="max-w-md text-sm leading-relaxed text-white/75">{t('introTagline')}</p>
 
-              {/* Clean Clinical Readiness Bar (Zero DB Jargon) */}
+              {/* Clean Clinical Readiness Bar */}
               <div className="max-w-sm space-y-2.5">
                 <div className="flex items-center justify-between text-xs font-medium text-white/85">
                   <span className="inline-flex items-center gap-1.5">
@@ -218,10 +221,11 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
               </div>
             </div>
 
-            {/* Cute Animated Doctor & Staff Chatting Scene */}
+            {/* Right Animated Cartoon Stage (Pixar/Storybook Art + Layered Motion + Alternating Bubbles) */}
             <div className="lg:col-span-7">
-              <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-b from-white/12 to-white/5 p-5 shadow-atelier-lg backdrop-blur-xl sm:p-7">
-                <div className="min-h-[84px]">
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-b from-white/12 to-white/5 p-4 shadow-atelier-lg backdrop-blur-xl sm:p-6">
+                {/* Directional Dialogue Strip (Alternates cleanly left=Doctor, right=Reception Staff) */}
+                <div className="mb-3 flex min-h-[96px] items-end">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={`${lang}-${turnIdx}`}
@@ -233,284 +237,173 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                         shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8, scale: 0.97 }
                       }
                       transition={SPRING_CALM}
-                      className={`mx-auto max-w-md rounded-2xl border px-4 py-3 shadow-atelier ${
-                        doctorTalking
-                          ? 'border-emerald-200/40 bg-white text-clinic-ink'
-                          : 'border-amber-200/40 bg-[#FFF7ED] text-clinic-ink'
-                      }`}
+                      className={`flex w-full ${doctorTalking ? 'justify-start' : 'justify-end'}`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-clinic-teal">
-                          {lang === 'my' ? currentTurn.labelMy : currentTurn.labelEn}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          {[0, 1, 2].map((dot) => (
-                            <motion.span
-                              key={dot}
-                              animate={
-                                shouldReduceMotion
-                                  ? undefined
-                                  : { opacity: [0.3, 1, 0.3], y: [0, -2, 0] }
-                              }
-                              transition={{
-                                duration: 0.9,
-                                repeat: Infinity,
-                                delay: dot * 0.16,
-                              }}
-                              className="h-1.5 w-1.5 rounded-full bg-clinic-teal"
-                            />
-                          ))}
-                        </span>
+                      <div
+                        className={`relative max-w-[92%] rounded-2xl border px-4 py-3 shadow-atelier sm:max-w-[78%] ${
+                          doctorTalking
+                            ? 'rounded-bl-sm border-emerald-200/50 bg-white text-clinic-ink'
+                            : 'rounded-br-sm border-amber-200/50 bg-[#FFF8EE] text-clinic-ink'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-clinic-teal">
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            {lang === 'my' ? currentTurn.labelMy : currentTurn.labelEn}
+                          </span>
+
+                          {/* Animated talking voice bars */}
+                          <span className="flex h-3 items-center gap-0.5" aria-hidden="true">
+                            {[0, 1, 2, 3].map((bar) => (
+                              <motion.span
+                                key={bar}
+                                animate={
+                                  shouldReduceMotion
+                                    ? undefined
+                                    : { scaleY: [0.35, 1, 0.45, 0.9, 0.35] }
+                                }
+                                transition={{
+                                  duration: 0.9,
+                                  repeat: Infinity,
+                                  delay: bar * 0.14,
+                                  ease: 'easeInOut',
+                                }}
+                                className="h-3 w-0.5 origin-bottom rounded-full bg-clinic-teal"
+                              />
+                            ))}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm font-medium leading-snug text-clinic-ink">
+                          {lang === 'my' ? currentTurn.lineMy : currentTurn.lineEn}
+                        </p>
+
+                        {/* Directional pointer triangle toward active character */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -bottom-2 h-3 w-3 rotate-45 border-b border-r ${
+                            doctorTalking
+                              ? 'left-7 border-emerald-200/50 bg-white'
+                              : 'right-7 border-amber-200/50 bg-[#FFF8EE]'
+                          }`}
+                        />
                       </div>
-                      <p className="mt-1 text-sm font-medium leading-snug text-clinic-ink">
-                        {lang === 'my' ? currentTurn.lineMy : currentTurn.lineEn}
-                      </p>
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                <div className="mt-3">
-                  <svg
-                    viewBox="0 0 640 310"
-                    className="h-auto w-full"
-                    role="img"
-                    aria-label="Animated doctor and clinic staff talking warmly at Royal Care Clinic"
-                  >
-                    <defs>
-                      <linearGradient id="clinicWindowSky" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#FDE68A" stopOpacity="0.9" />
-                        <stop offset="48%" stopColor="#FCA5A5" stopOpacity="0.72" />
-                        <stop offset="100%" stopColor="#5EEAD4" stopOpacity="0.65" />
-                      </linearGradient>
-                    </defs>
+                {/* Animated Widescreen Cartoon Scene */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0A1713] shadow-inner">
+                  {/* Subtle breathing camera motion */}
+                  <motion.img
+                    src="/intro/clinic-welcome.jpg"
+                    alt="Illustrated Royal Care Clinic doctor and receptionist talking warmly at golden hour"
+                    animate={
+                      shouldReduceMotion
+                        ? undefined
+                        : {
+                            scale: [1, 1.035, 1],
+                            x: doctorTalking ? '0.6%' : '-0.6%',
+                          }
+                    }
+                    transition={{
+                      scale: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
+                      x: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
+                    }}
+                    className="h-full w-full object-cover object-center select-none"
+                  />
 
-                    <path
-                      d="M170 250 L170 110 A150 110 0 0 1 470 110 L470 250 Z"
-                      fill="url(#clinicWindowSky)"
-                      stroke="rgba(255,255,255,0.45)"
-                      strokeWidth="3"
-                    />
-                    <motion.g
-                      style={{ transformOrigin: '205px 250px' }}
-                      animate={shouldReduceMotion ? undefined : { rotate: [-2, 2, -2] }}
-                      transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                  {/* Moving Speaker Warm Spotlight Overlay */}
+                  <motion.div
+                    aria-hidden="true"
+                    animate={
+                      shouldReduceMotion
+                        ? { opacity: 0.18 }
+                        : {
+                            left: doctorTalking ? '6%' : '52%',
+                            opacity: [0.16, 0.28, 0.16],
+                          }
+                    }
+                    transition={{
+                      left: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+                    }}
+                    className="pointer-events-none absolute top-[12%] h-[78%] w-[42%] rounded-full blur-2xl"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(253, 224, 71, 0.48) 0%, rgba(45, 212, 191, 0.15) 55%, transparent 78%)',
+                    }}
+                  />
+
+                  {/* GTA-6 Sunset Rim Shimmer across central arch window */}
+                  <motion.div
+                    aria-hidden="true"
+                    animate={
+                      shouldReduceMotion ? undefined : { opacity: [0.12, 0.26, 0.12] }
+                    }
+                    transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute inset-y-0 left-[32%] w-[36%] bg-gradient-to-b from-amber-200/25 via-rose-200/10 to-transparent mix-blend-screen"
+                  />
+
+                  {/* Animated Rising Coffee Cup Steam right above Receptionist's Mug (~59.5% X) */}
+                  {!shouldReduceMotion && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-[34%] left-[59.5%] h-10 w-6 -translate-x-1/2"
                     >
-                      <path
-                        d="M205 248 Q195 210 180 185"
-                        stroke="#0B5D57"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                      <path
-                        d="M205 248 Q218 205 232 182"
-                        stroke="#0F766E"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                      <ellipse
-                        cx="180"
-                        cy="182"
-                        rx="14"
-                        ry="8"
-                        fill="#10B981"
-                        transform="rotate(-25 180 182)"
-                      />
-                      <ellipse
-                        cx="232"
-                        cy="178"
-                        rx="14"
-                        ry="8"
-                        fill="#34D399"
-                        transform="rotate(22 232 178)"
-                      />
-                    </motion.g>
+                      {[0, 1].map((wisp) => (
+                        <motion.div
+                          key={wisp}
+                          animate={{
+                            y: [6, -16],
+                            opacity: [0, 0.7, 0],
+                            x: wisp === 0 ? [-2, 2, -1] : [2, -2, 1],
+                          }}
+                          transition={{
+                            duration: 2.6,
+                            repeat: Infinity,
+                            delay: wisp * 1.2,
+                            ease: 'easeOut',
+                          }}
+                          className="absolute bottom-0 left-1/2 h-4 w-1 -translate-x-1/2 rounded-full bg-white/80 blur-[1.5px]"
+                        />
+                      ))}
+                    </div>
+                  )}
 
-                    <rect x="44" y="246" width="552" height="44" rx="18" fill="#F7F8F6" />
-                    <rect x="44" y="246" width="552" height="10" rx="5" fill="#E6F4F1" />
+                  {/* Floating Golden Sunlight Bokeh Particles */}
+                  {!shouldReduceMotion &&
+                    SUNLIT_MOTES.map((mote, i) => (
+                      <motion.span
+                        key={i}
+                        aria-hidden="true"
+                        style={{ left: mote.left, top: mote.top }}
+                        animate={{
+                          y: [0, -14, 0],
+                          opacity: [0.25, 0.85, 0.25],
+                          scale: [0.85, 1.2, 0.85],
+                        }}
+                        transition={{
+                          duration: mote.dur,
+                          repeat: Infinity,
+                          delay: mote.delay,
+                          ease: 'easeInOut',
+                        }}
+                        className={`pointer-events-none absolute ${mote.size} rounded-full bg-amber-100 shadow-[0_0_8px_rgba(253,224,71,0.8)]`}
+                      />
+                    ))}
 
-                    <rect x="304" y="226" width="32" height="20" rx="6" fill="#0F766E" />
-                    <path
-                      d="M336 230 Q344 230 344 236 Q344 242 336 242"
-                      stroke="#0F766E"
-                      strokeWidth="3"
-                      fill="none"
-                    />
-                    <motion.path
-                      d="M314 220 Q310 210 316 202 M324 220 Q328 210 322 200"
-                      stroke="#FFFFFF"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      fill="none"
-                      animate={
-                        shouldReduceMotion
-                          ? undefined
-                          : { opacity: [0.25, 0.85, 0.25], y: [0, -5, 0] }
-                      }
-                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                    />
-
-                    {/* Doctor */}
-                    <motion.g
-                      animate={
-                        shouldReduceMotion
-                          ? undefined
-                          : doctorTalking
-                            ? { y: [0, -5, 0], rotate: [0, 1.2, 0] }
-                            : { y: [0, -2, 0] }
-                      }
-                      transition={{
-                        duration: doctorTalking ? 1.4 : 2.8,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                      }}
-                      style={{ transformOrigin: '205px 245px' }}
-                    >
-                      <path d="M148 246 C148 190 262 190 262 246 Z" fill="#FFFFFF" />
-                      <path d="M188 196 L205 246 L222 196 Z" fill="#0F766E" />
-                      <path
-                        d="M178 195 Q172 228 205 234 Q238 228 232 195"
-                        stroke="#111C18"
-                        strokeWidth="4.5"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                      <circle
-                        cx="205"
-                        cy="235"
-                        r="7"
-                        fill="#52635C"
-                        stroke="#FFFFFF"
-                        strokeWidth="2"
-                      />
-                      <circle cx="205" cy="148" r="38" fill="#F3C6A5" />
-                      <path
-                        d="M167 142 C169 108 241 108 243 142 C233 124 180 124 167 142 Z"
-                        fill="#1E293B"
-                      />
-                      <ellipse cx="182" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
-                      <ellipse cx="228" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
-                      <motion.g
-                        style={{ transformOrigin: '205px 146px' }}
-                        animate={shouldReduceMotion ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }}
-                        transition={{ duration: 4, repeat: Infinity, times: [0, 0.88, 0.92, 0.96, 1] }}
-                      >
-                        <circle cx="190" cy="146" r="4" fill="#111C18" />
-                        <circle cx="220" cy="146" r="4" fill="#111C18" />
-                      </motion.g>
-                      <motion.path
-                        d={doctorTalking ? 'M195 162 Q205 173 215 162 Z' : 'M195 163 Q205 171 215 163'}
-                        fill={doctorTalking ? '#D95D39' : 'none'}
-                        stroke="#111C18"
-                        strokeWidth="2.6"
-                        strokeLinecap="round"
-                        animate={
-                          doctorTalking && !shouldReduceMotion
-                            ? { scaleY: [0.85, 1.25, 0.85] }
-                            : undefined
-                        }
-                        transition={{ duration: 0.45, repeat: Infinity }}
-                        style={{ transformOrigin: '205px 164px' }}
-                      />
-                      <motion.g
-                        style={{ transformOrigin: '252px 225px' }}
-                        animate={
-                          doctorTalking && !shouldReduceMotion
-                            ? { rotate: [-8, 8, -8] }
-                            : { rotate: [0, 2, 0] }
-                        }
-                        transition={{ duration: 1.2, repeat: Infinity }}
-                      >
-                        <rect x="242" y="198" width="26" height="34" rx="5" fill="#0B5D57" />
-                        <rect x="246" y="203" width="18" height="22" rx="2" fill="#E6F4F1" />
-                        <circle cx="250" cy="226" r="8" fill="#F3C6A5" />
-                      </motion.g>
-                    </motion.g>
-
-                    {/* Reception Staff */}
-                    <motion.g
-                      animate={
-                        shouldReduceMotion
-                          ? undefined
-                          : staffTalking
-                            ? { y: [0, -5, 0], rotate: [0, -1.2, 0] }
-                            : { y: [0, -2, 0] }
-                      }
-                      transition={{
-                        duration: staffTalking ? 1.4 : 2.8,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: 0.3,
-                      }}
-                      style={{ transformOrigin: '435px 245px' }}
-                    >
-                      <path d="M380 246 C380 192 490 192 490 246 Z" fill="#0F766E" />
-                      <path d="M418 196 L435 246 L452 196 Z" fill="#E6F4F1" />
-                      <rect x="448" y="216" width="18" height="12" rx="3" fill="#FFFFFF" />
-                      <circle cx="435" cy="148" r="37" fill="#F5CBA7" />
-                      <circle cx="468" cy="126" r="14" fill="#1E293B" />
-                      <path
-                        d="M398 142 C400 108 470 108 472 142 C455 122 414 124 398 142 Z"
-                        fill="#1E293B"
-                      />
-                      <ellipse cx="412" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
-                      <ellipse cx="458" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
-                      <motion.g
-                        style={{ transformOrigin: '435px 146px' }}
-                        animate={shouldReduceMotion ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }}
-                        transition={{ duration: 3.6, repeat: Infinity, times: [0, 0.86, 0.91, 0.96, 1] }}
-                      >
-                        <circle cx="420" cy="146" r="4" fill="#111C18" />
-                        <circle cx="450" cy="146" r="4" fill="#111C18" />
-                      </motion.g>
-                      <motion.path
-                        d={staffTalking ? 'M425 162 Q435 173 445 162 Z' : 'M425 163 Q435 171 445 163'}
-                        fill={staffTalking ? '#D95D39' : 'none'}
-                        stroke="#111C18"
-                        strokeWidth="2.6"
-                        strokeLinecap="round"
-                        animate={
-                          staffTalking && !shouldReduceMotion
-                            ? { scaleY: [0.85, 1.25, 0.85] }
-                            : undefined
-                        }
-                        transition={{ duration: 0.45, repeat: Infinity }}
-                        style={{ transformOrigin: '435px 164px' }}
-                      />
-                      <motion.g
-                        style={{ transformOrigin: '386px 225px' }}
-                        animate={
-                          staffTalking && !shouldReduceMotion
-                            ? { rotate: [8, -8, 8] }
-                            : { rotate: [0, -2, 0] }
-                        }
-                        transition={{ duration: 1.2, repeat: Infinity }}
-                      >
-                        <rect x="370" y="200" width="28" height="34" rx="6" fill="#111C18" />
-                        <rect x="374" y="204" width="20" height="24" rx="3" fill="#E6F4F1" />
-                        <circle cx="388" cy="226" r="8" fill="#F5CBA7" />
-                      </motion.g>
-                    </motion.g>
-
-                    <motion.g
-                      animate={
-                        shouldReduceMotion
-                          ? undefined
-                          : { y: [0, -14, 0], opacity: [0.45, 1, 0.45], scale: [0.9, 1.12, 0.9] }
-                      }
-                      transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                      style={{ transformOrigin: '320px 140px' }}
-                    >
-                      <path
-                        d="M320 152 C320 152 306 142 306 133 C306 128 310 124 315 124 C318 124 320 126 320 128 C320 126 322 124 325 124 C330 124 334 128 334 133 C334 142 320 152 320 152 Z"
-                        fill="#FCA5A5"
-                      />
-                    </motion.g>
-                  </svg>
+                  {/* Subtle Obsidian Vignette for seamless blending */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      boxShadow: 'inset 0 0 42px rgba(10, 23, 19, 0.65)',
+                    }}
+                  />
                 </div>
 
-                <div className="mt-2 flex items-center justify-center gap-2">
+                {/* Loop Progress Selector Dots */}
+                <div className="mt-3.5 flex items-center justify-center gap-2">
                   {DIALOGUE_LOOP.map((item, idx) => (
                     <button
                       key={item.lineEn}
