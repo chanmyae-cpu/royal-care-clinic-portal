@@ -1,0 +1,67 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { PatientAppointmentCard } from "@/components/patient/PatientAppointmentCard";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAppointmentById } from "@/features/appointments/queries";
+import { getClinicSettings } from "@/features/clinic/queries";
+import { requireRole } from "@/lib/auth/guards";
+import { Link } from "@/i18n/navigation";
+import type { LocaleCode } from "@/types/database";
+
+export default async function PatientAppointmentDetailPage({
+  params,
+}: {
+  params: Promise<{ locale: string; id: string }>;
+}) {
+  const { locale, id } = await params;
+  const typedLocale = (locale === "my" ? "my" : "en") as LocaleCode;
+  setRequestLocale(typedLocale);
+
+  const session = await requireRole(typedLocale, ["patient"]);
+  const [t, appointment, settings] = await Promise.all([
+    getTranslations(),
+    getAppointmentById(id),
+    getClinicSettings(),
+  ]);
+
+  if (!appointment || appointment.patient_id !== session.patientId) {
+    notFound();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-[#17324D]">
+          {t("patientPortal.appointmentDetailsTitle")}
+        </h1>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/patient/appointments">{t("common.back")}</Link>
+        </Button>
+      </div>
+
+      <PatientAppointmentCard
+        appointment={appointment}
+        timeZone={settings.clinic_timezone}
+        cancellationDeadlineHours={settings.cancellation_deadline_hours}
+        advanceDays={settings.booking_advance_days}
+      />
+
+      {(appointment.reason || appointment.cancellation_reason) && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">{t("booking.reasonLabel")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm text-[#64748B]">
+            {appointment.reason && <p>{appointment.reason}</p>}
+            {appointment.cancellation_reason && (
+              <p className="text-[#B91C1C]">
+                {t("booking.cancelReasonLabel")}: {appointment.cancellation_reason}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
