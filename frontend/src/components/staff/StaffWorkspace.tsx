@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Info,
   LayoutList,
   Lock,
   LockOpen,
@@ -58,33 +57,6 @@ type QueueFilter = 'ALL' | 'ACTION' | 'COMPLETED' | 'OPEN' | 'BLOCKED';
 type ViewDensity = 'cards' | 'table';
 
 const BLOCK_PRESETS = ['Ward rounds', 'Department meeting', 'Procedure hold'];
-
-function StepProgressPill({ state }: { state: StaffScheduleRow['state'] }) {
-  const step = state === 'BOOKED' ? 1 : state === 'CHECKED_IN' ? 2 : state === 'COMPLETED' ? 3 : 0;
-  if (step === 0) return null;
-  const labels = ['Booked', 'Checked In', 'Completed'];
-  return (
-    <div className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-2.5 py-1 text-[11px] font-medium dark:border-white/10 dark:bg-[#192D26]">
-      {labels.map((label, idx) => {
-        const active = idx + 1 <= step;
-        return (
-          <React.Fragment key={label}>
-            <span
-              className={
-                active
-                  ? 'font-semibold text-clinic-teal dark:text-emerald-400'
-                  : 'text-clinic-slate/60 dark:text-[#6E857D]'
-              }
-            >
-              {label}
-            </span>
-            {idx < 2 && <span className="text-clinic-ink/20 dark:text-white/20">→</span>}
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
-}
 
 export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
   user,
@@ -348,9 +320,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               : t('staffHeadingStaff')}
           </h1>
           <p className="mt-1.5 text-sm text-clinic-slate dark:text-[#9BB2A9]">
-            {t('staffSubPrefix')}{' '}
-            <strong className="text-clinic-ink dark:text-[#EEF4F1]">{user.full_name}</strong>.{' '}
-            {t('staffSubHint')}
+            <strong className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+              {user.full_name}
+            </strong>{' '}
+            · {t('staffSubHint')}
           </p>
         </div>
 
@@ -361,7 +334,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
           >
             <BookOpen className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
-            Access Manual
+            {t('staffManualBtn')}
           </button>
 
           {user.role === 'STAFF' && (
@@ -371,7 +344,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
             >
               <Users className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
-              Patient Access
+              {t('staffAccessBtn')}
             </button>
           )}
 
@@ -395,35 +368,9 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* Staff Workflow Strip */}
-      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-hairline bg-white/85 px-5 py-3.5 text-xs text-clinic-slate shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/90 dark:text-[#9BB2A9]">
-        <Info className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-        <span>
-          <strong className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-            {t('staffGuidePrefix')}
-          </strong>{' '}
-          {t('staffGuideBody')}
-        </span>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
-          <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-            {t('staffKpiBooked')}
-          </span>
-          <div className="mt-2">
-            <AnimatedCounter
-              value={kpis.total_bookings}
-              className="text-3xl font-bold text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl"
-            />
-          </div>
-          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-            Visits scheduled for date
-          </p>
-        </SpotlightBorderCard>
-
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+      {/* Clean 3-Stat Queue Overview */}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
+        <SpotlightBorderCard className="bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-6">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             {t('staffKpiWaiting')}
           </span>
@@ -433,12 +380,9 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               className="text-3xl font-bold text-clinic-teal dark:text-emerald-400 sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-            Booked or checked in
-          </p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+        <SpotlightBorderCard className="bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-6">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             {t('staffKpiCompleted')}
           </span>
@@ -448,12 +392,9 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               className="text-3xl font-bold text-clinic-sage-ink dark:text-emerald-300 sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-            Finished consultations
-          </p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+        <SpotlightBorderCard className="bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-6">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             {t('staffKpiOpen')}
           </span>
@@ -463,9 +404,6 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               className="text-3xl font-bold text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-            Ready for walk-in or web
-          </p>
         </SpotlightBorderCard>
       </div>
 
@@ -696,7 +634,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                       key={row.slot_key}
                       className={
                         row.state === 'BLOCKED'
-                          ? 'slot-hatch bg-clinic-canvas/40 dark:bg-[#0B1411]/50'
+                          ? 'bg-clinic-canvas/55 dark:bg-[#0B1411]/55'
                           : row.state === 'COMPLETED'
                             ? 'bg-clinic-sage/15 dark:bg-emerald-950/20'
                             : 'hover:bg-clinic-canvas/40 dark:hover:bg-[#192D26]/60'
@@ -850,7 +788,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                     transition={SPRING_CALM}
                     className={`p-6 transition-colors ${
                       row.state === 'BLOCKED'
-                        ? 'slot-hatch bg-clinic-canvas/45 dark:bg-[#0B1411]/60'
+                        ? 'bg-clinic-canvas/55 dark:bg-[#0B1411]/60'
                         : row.state === 'COMPLETED'
                           ? 'bg-clinic-sage/20 dark:bg-emerald-950/20'
                           : 'bg-white dark:bg-[#12211C]'
@@ -906,8 +844,6 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                     ? 'No-Show'
                                     : row.state.charAt(0) + row.state.slice(1).toLowerCase()}
                             </span>
-
-                            <StepProgressPill state={row.state} />
                           </div>
 
                           {appt && (

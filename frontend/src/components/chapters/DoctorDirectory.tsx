@@ -2,9 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
-  Building2,
   Clock,
-  Languages,
   RefreshCw,
   Search,
   Sparkles,
@@ -114,7 +112,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           <span className="text-[10px] font-medium opacity-75">{fmt.period}</span>
           {isFillingFast && (
             <span
-              title={t('dirAlmostFull')}
+              title="Filling fast"
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-clinic-terracotta transition-colors group-hover:bg-white"
             />
           )}
@@ -128,8 +126,8 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           key={slot.slot_time}
           type="button"
           disabled
-          aria-label={`${fmt.full} MMT — ${t('dirBooked')}`}
-          className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-transparent bg-clinic-stone/80 px-2 font-mono text-xs tabular-nums text-clinic-slate/55 line-through dark:bg-white/5 dark:text-[#6E857D]"
+          aria-label={`${fmt.full} MMT — Booked`}
+          className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-transparent bg-clinic-stone/70 px-2 font-mono text-xs tabular-nums text-clinic-slate/50 line-through dark:bg-white/5 dark:text-[#6E857D]"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] opacity-75">{fmt.period}</span>
@@ -143,9 +141,9 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           key={slot.slot_time}
           type="button"
           disabled
-          title={slot.block_reason || t('dirUnavailable')}
-          aria-label={`${fmt.full} MMT — ${t('dirUnavailable')} (${slot.block_reason || 'Blocked'})`}
-          className="slot-hatch inline-flex min-h-[44px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-hairline px-2 font-mono text-xs tabular-nums text-clinic-slate/50 dark:border-white/10 dark:text-[#6E857D]"
+          title={slot.block_reason || 'Unavailable'}
+          aria-label={`${fmt.full} MMT — Unavailable (${slot.block_reason || 'Blocked'})`}
+          className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-dashed border-hairline px-2 font-mono text-xs tabular-nums text-clinic-slate/45 dark:border-white/10 dark:text-[#6E857D]"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] opacity-75">{fmt.period}</span>
@@ -315,7 +313,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           </div>
         )}
 
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+        <div className="mb-6 flex items-center justify-between gap-4 text-xs text-clinic-slate dark:text-[#9BB2A9]">
           <span className="font-medium">
             {t('dirShowing')}{' '}
             <strong className="tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
@@ -323,24 +321,6 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             </strong>{' '}
             {doctors.length === 1 ? t('dirSpecialistSingular') : t('dirSpecialistPlural')}
           </span>
-          <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded border border-clinic-teal/40 bg-white dark:bg-[#192D26]" />
-              {t('dirAvailable')}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-clinic-terracotta" />
-              {t('dirAlmostFull')}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-clinic-stone dark:bg-white/10" />
-              {t('dirBooked')}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="slot-hatch h-3 w-3 rounded border border-hairline dark:border-white/15" />
-              {t('dirUnavailable')}
-            </span>
-          </div>
         </div>
 
         {loading && doctors.length === 0 ? (
@@ -434,24 +414,16 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                             </div>
                           </div>
 
-                          <p className="mt-4 text-sm leading-relaxed text-clinic-slate dark:text-[#9BB2A9]">
+                          <p className="mt-4 line-clamp-2 text-sm leading-relaxed text-clinic-slate dark:text-[#9BB2A9]">
                             {doctor.bio}
                           </p>
 
-                          {/* Clean Metadata & Consultation Modes */}
-                          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                            {doctor.supports_in_clinic && (
-                              <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 py-1 font-medium dark:border-white/10 dark:bg-[#192D26]">
-                                <Building2 className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                                In-Clinic Visit
-                              </span>
-                            )}
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 py-1 font-medium dark:border-white/10 dark:bg-[#192D26]">
-                              <Languages className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                              {doctor.languages.join(', ')}
-                            </span>
+                          {/* Clean Metadata Summary */}
+                          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                            {doctor.supports_in_clinic && <span>{t('dirInClinic')}</span>}
+                            <span>· {doctor.languages.join(', ')}</span>
                             {doctor.supports_video && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-clinic-teal/25 bg-clinic-sage px-3 py-1 font-medium text-clinic-sage-ink dark:border-emerald-400/25 dark:bg-emerald-950/70 dark:text-emerald-300">
+                              <span className="inline-flex items-center gap-1 text-clinic-teal dark:text-emerald-300">
                                 <Video className="h-3.5 w-3.5" />
                                 {t('dirVideoReady')}
                               </span>
