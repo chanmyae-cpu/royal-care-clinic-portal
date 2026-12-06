@@ -229,11 +229,11 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     primary:
       'bg-clinic-teal text-white hover:bg-clinic-teal-hover shadow-atelier border border-transparent',
     secondary:
-      'bg-white text-clinic-ink hover:bg-clinic-sage/60 border border-hairline-strong shadow-atelier',
+      'bg-white text-clinic-ink hover:bg-clinic-sage/60 border border-hairline-strong shadow-atelier dark:bg-[#162721] dark:text-white dark:border-obsidian-hairline dark:hover:bg-teal-900/50',
     obsidian:
       'bg-clinic-canvas text-clinic-obsidian hover:bg-clinic-sage border border-white/20 shadow-atelier-lg',
     ghost:
-      'bg-transparent text-clinic-ink hover:bg-clinic-ink/5 border border-hairline',
+      'bg-transparent text-clinic-ink hover:bg-clinic-ink/5 border border-hairline dark:text-white dark:border-obsidian-hairline dark:hover:bg-white/10',
   };
 
   return (
@@ -335,7 +335,7 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
       className={`relative rounded-3xl border transition-shadow duration-300 ${
         isDark
           ? 'border-obsidian-hairline bg-[#13221D] text-clinic-canvas'
-          : 'border-hairline bg-clinic-surface text-clinic-ink shadow-atelier'
+          : 'border-hairline bg-clinic-surface text-clinic-ink shadow-atelier dark:border-obsidian-hairline dark:bg-[#12211C] dark:text-[#EEF4F1]'
       } ${className}`}
     >
       {!disableSpotlight && (

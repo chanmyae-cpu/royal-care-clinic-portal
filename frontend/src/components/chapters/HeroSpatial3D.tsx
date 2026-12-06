@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Calendar, Clock, ShieldCheck, Sparkles, Stethoscope, Video } from 'lucide-react';
-import { formatMmk, formatMmtDateChip, getLiveMandalayClock } from '../../lib/api';
+import { formatMmk, formatMmtDateChip } from '../../lib/api';
+import { DaypartIcon, formatTime12h, getLiveMandalayClock12h } from '../../lib/timeFormat';
+import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta, DoctorOut, SelectedSlotTarget } from '../../types/clinic';
 import { DoctorAvatar } from '../DoctorAvatar';
 import {
@@ -41,10 +43,11 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { t, tSpecialty } = useAppSettings();
 
   const [draftSpecialty, setDraftSpecialty] = useState(selectedSpecialty);
   const [draftDate, setDraftDate] = useState(selectedDate);
-  const [mmtClock, setMmtClock] = useState<string>(() => getLiveMandalayClock());
+  const [mmtClock, setMmtClock] = useState(() => getLiveMandalayClock12h());
 
   useEffect(() => {
     setDraftSpecialty(selectedSpecialty);
@@ -56,7 +59,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setMmtClock(getLiveMandalayClock());
+      setMmtClock(getLiveMandalayClock12h());
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
@@ -110,25 +113,26 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING_CALM}
-            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-hairline bg-white px-4 py-1.5 shadow-atelier"
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-hairline bg-white px-4 py-1.5 shadow-atelier dark:border-white/10 dark:bg-[#12211C]"
           >
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-clinic-teal opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-clinic-teal" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-clinic-teal dark:bg-emerald-400" />
             </span>
-            <span className="text-xs font-semibold text-clinic-slate">
-              Live Mandalay Clinic Schedule · MMT
+            <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+              {t('heroLiveBadge')}
             </span>
           </motion.div>
 
-          <h1 className="editorial-display text-clinic-ink">
+          <h1 className="editorial-display text-clinic-ink dark:text-[#EEF4F1]">
             <MaskedTextReveal
               lines={[
-                'Find & book your',
+                t('heroLine1'),
                 <>
-                  <span className="text-clinic-teal">Mandalay</span> specialist
+                  <span className="text-clinic-teal dark:text-emerald-400">{t('heroLine2Prefix')}</span>{' '}
+                  {t('heroLine2Suffix')}
                 </>,
-                'in seconds.',
+                t('heroLine3'),
               ]}
             />
           </h1>
@@ -137,10 +141,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-xl text-base leading-relaxed text-clinic-slate sm:text-lg"
+            className="mt-6 max-w-xl text-base leading-relaxed text-clinic-slate dark:text-[#9BB2A9] sm:text-lg"
           >
-            Choose from eight senior specialists across Cardiology, Pediatrics, Dermatology, and
-            Internal Medicine—with real-time slot locking and instant digital passes.
+            {t('heroSubtitle')}
           </motion.p>
 
           {/* Clean Quick-Search Card */}
@@ -149,45 +152,49 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.32, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 rounded-3xl border border-hairline bg-white p-3 shadow-atelier-lg sm:rounded-full sm:p-2"
+            className="mt-8 rounded-3xl border border-hairline bg-white p-3 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:rounded-full sm:p-2"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <label className="flex min-h-[50px] flex-1 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-clinic-canvas sm:rounded-full">
-                <Stethoscope className="h-4 w-4 shrink-0 text-clinic-teal" />
+              <label className="flex min-h-[50px] flex-1 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full">
+                <Stethoscope className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
                 <div className="flex w-full flex-col">
-                  <span className="text-[11px] font-semibold text-clinic-slate">Department</span>
+                  <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                    {t('heroDepartment')}
+                  </span>
                   <select
                     aria-label="Filter by department"
                     value={draftSpecialty}
                     onChange={(e) => setDraftSpecialty(e.target.value)}
-                    className="w-full cursor-pointer bg-transparent text-sm font-semibold text-clinic-ink outline-none"
+                    className="w-full cursor-pointer bg-transparent text-sm font-semibold text-clinic-ink outline-none dark:bg-[#12211C] dark:text-[#EEF4F1]"
                   >
                     {SPECIALTY_OPTIONS.map((spec) => (
-                      <option key={spec} value={spec}>
-                        {spec === 'All' ? 'All Specialties' : spec}
+                      <option key={spec} value={spec} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                        {spec === 'All' ? t('heroAllSpecialties') : tSpecialty(spec)}
                       </option>
                     ))}
                   </select>
                 </div>
               </label>
 
-              <div className="hidden h-8 w-px bg-clinic-ink/10 sm:block" />
+              <div className="hidden h-8 w-px bg-clinic-ink/10 dark:bg-white/10 sm:block" />
 
-              <label className="flex min-h-[50px] flex-1 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-clinic-canvas sm:rounded-full">
-                <Calendar className="h-4 w-4 shrink-0 text-clinic-teal" />
+              <label className="flex min-h-[50px] flex-1 items-center gap-3 rounded-2xl px-4 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full">
+                <Calendar className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
                 <div className="flex w-full flex-col">
-                  <span className="text-[11px] font-semibold text-clinic-slate">Visit Date</span>
+                  <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                    {t('heroVisitDate')}
+                  </span>
                   <select
                     aria-label="Select visit date in Mandalay time"
                     value={draftDate}
                     onChange={(e) => setDraftDate(e.target.value)}
-                    className="w-full cursor-pointer bg-transparent text-sm font-semibold text-clinic-ink outline-none"
+                    className="w-full cursor-pointer bg-transparent text-sm font-semibold text-clinic-ink outline-none dark:bg-[#12211C] dark:text-[#EEF4F1]"
                   >
                     {dateOptions.map((d) => {
                       const chip = formatMmtDateChip(d, meta?.current_date_mmt);
                       return (
-                        <option key={d} value={d}>
-                          {chip.isToday ? `Today · ${chip.fullLabel}` : chip.fullLabel}
+                        <option key={d} value={d} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                          {chip.isToday ? `${t('heroToday')} · ${chip.fullLabel}` : chip.fullLabel}
                         </option>
                       );
                     })}
@@ -196,7 +203,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               </label>
 
               <MagneticButton type="submit" className="w-full shrink-0 sm:w-auto">
-                Find Slots
+                {t('heroFindSlots')}
               </MagneticButton>
             </div>
           </motion.form>
@@ -206,27 +213,29 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.42, duration: 0.6 }}
-            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-clinic-slate"
+            className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]"
           >
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-clinic-teal" />
-              <span className="tabular-nums">{meta?.total_specialists ?? 8} Verified Doctors</span>
+              <ShieldCheck className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+              <span className="tabular-nums">
+                {meta?.total_specialists ?? 8} {t('heroVerifiedDoctors')}
+              </span>
             </span>
-            <span aria-hidden="true" className="text-clinic-ink/20">
+            <span aria-hidden="true" className="text-clinic-ink/20 dark:text-white/20">
               ·
             </span>
-            <span>No Double-Booking</span>
-            <span aria-hidden="true" className="text-clinic-ink/20">
+            <span>{t('heroNoDoubleBook')}</span>
+            <span aria-hidden="true" className="text-clinic-ink/20 dark:text-white/20">
               ·
             </span>
-            <span>Free Cancel up to 2h Before</span>
+            <span>{t('heroFreeCancel')}</span>
           </motion.div>
         </div>
 
         {/* Right 5 Cols: Weightless Glassmorphic Spatial Card */}
         <motion.div style={{ y: cardParallaxY }} className="lg:col-span-5">
           <SpatialTiltCard maxTilt={9} className="mx-auto max-w-md lg:max-w-none">
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/75 p-7 shadow-atelier-lg backdrop-blur-xl">
+            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/75 p-7 shadow-atelier-lg backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/80">
               {/* Soft botanical radial glass wash */}
               <div
                 style={{ transform: 'translateZ(0px)' }}
@@ -242,7 +251,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                 <svg
                   viewBox="0 0 420 460"
                   fill="none"
-                  className="h-full w-full text-clinic-teal opacity-[0.14]"
+                  className="h-full w-full text-clinic-teal opacity-[0.14] dark:text-emerald-400"
                   aria-hidden="true"
                 >
                   <circle cx="330" cy="88" r="145" stroke="currentColor" strokeWidth="1" />
@@ -260,29 +269,30 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               {/* Mid layer: Telemetry Plate */}
               <div
                 style={{ transform: 'translateZ(26px)' }}
-                className="relative z-10 rounded-2xl border border-hairline bg-white/85 p-5 shadow-sm backdrop-blur-md"
+                className="relative z-10 rounded-2xl border border-hairline bg-white/85 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#192D26]/90"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-semibold text-clinic-slate">
-                      Today at Royal Care
+                    <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                      {t('heroTodayTitle')}
                     </span>
                     <div className="mt-1 flex items-baseline gap-2">
                       <AnimatedCounter
                         value={meta?.total_open_slots_today ?? 0}
-                        className="text-3xl font-bold text-clinic-ink"
+                        className="text-3xl font-bold text-clinic-ink dark:text-[#EEF4F1]"
                       />
-                      <span className="text-xs font-medium text-clinic-slate">
-                        open slots today
+                      <span className="text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                        {t('heroOpenSlotsToday')}
                       </span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-hairline bg-clinic-canvas/85 px-3.5 py-2 text-right">
-                    <span className="block text-[11px] font-medium text-clinic-slate">
-                      Mandalay Time
+                  <div className="rounded-xl border border-hairline bg-clinic-canvas/85 px-3.5 py-2 text-right dark:border-white/10 dark:bg-[#0B1411]">
+                    <span className="inline-flex items-center justify-end gap-1.5 text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                      <DaypartIcon daypart={mmtClock.daypart} className="h-3.5 w-3.5" />
+                      {t('heroMandalayTime')}
                     </span>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-clinic-teal">
-                      {mmtClock} MMT
+                    <span className="mt-0.5 block font-mono text-sm font-semibold tabular-nums text-clinic-teal dark:text-emerald-400">
+                      {mmtClock.full} MMT
                     </span>
                   </div>
                 </div>
@@ -291,15 +301,15 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               {/* Front layer: Next Available Doctor Card */}
               <div
                 style={{ transform: 'translateZ(54px)' }}
-                className="relative z-20 mt-5 rounded-3xl border border-hairline bg-white p-6 shadow-atelier"
+                className="relative z-20 mt-5 rounded-3xl border border-hairline bg-white p-6 shadow-atelier dark:border-white/10 dark:bg-[#192D26]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Earliest Available
+                    {t('heroEarliestAvailable')}
                   </span>
                   {nextDoctor && (
-                    <span className="font-mono text-xs font-semibold tabular-nums text-clinic-ink">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
                       {formatMmk(nextDoctor.doctor.fee_mmk)}
                     </span>
                   )}
@@ -309,40 +319,45 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                   <>
                     <div className="mt-4 flex items-center gap-3.5">
                       <DoctorAvatar
+                        doctorId={nextDoctor.doctor.id}
                         name={nextDoctor.doctor.name}
                         specialty={nextDoctor.doctor.specialty}
                         size="md"
                       />
                       <div className="min-w-0">
-                        <h2 className="truncate font-display text-xl font-bold tracking-tight text-clinic-ink sm:text-2xl">
+                        <h2 className="truncate font-display text-xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-2xl">
                           {nextDoctor.doctor.name}
                         </h2>
-                        <p className="mt-0.5 text-xs font-semibold text-clinic-teal sm:text-sm">
-                          {nextDoctor.doctor.specialty} · {nextDoctor.doctor.room_number}
+                        <p className="mt-0.5 text-xs font-semibold text-clinic-teal dark:text-emerald-400 sm:text-sm">
+                          {tSpecialty(nextDoctor.doctor.specialty)} · {nextDoctor.doctor.room_number}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-clinic-canvas/75 px-4 py-3">
+                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-clinic-canvas/75 px-4 py-3 dark:border-white/10 dark:bg-[#0B1411]/70">
                       <div className="flex items-center gap-2.5">
-                        <Clock className="h-4 w-4 text-clinic-teal" />
+                        <Clock className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
                         <div>
-                          <span className="block text-[11px] font-medium text-clinic-slate">
-                            Next Open Time
+                          <span className="block text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                            {t('heroNextOpenTime')}
                           </span>
-                          <span className="font-mono text-sm font-semibold tabular-nums text-clinic-ink">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
+                            <DaypartIcon
+                              daypart={formatTime12h(nextDoctor.time).daypart}
+                              className="h-3.5 w-3.5"
+                            />
                             {formatMmtDateChip(nextDoctor.date, meta?.current_date_mmt).isToday
-                              ? 'Today'
+                              ? t('heroToday')
                               : formatMmtDateChip(nextDoctor.date, meta?.current_date_mmt)
                                   .fullLabel}{' '}
-                            · {nextDoctor.time} MMT
+                            · {formatTime12h(nextDoctor.time).full}
                           </span>
                         </div>
                       </div>
 
                       {nextDoctor.doctor.supports_video && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-2.5 py-1 text-xs font-medium text-clinic-slate">
-                          <Video className="h-3.5 w-3.5 text-clinic-teal" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white px-2.5 py-1 text-xs font-medium text-clinic-slate dark:border-white/10 dark:bg-[#12211C] dark:text-[#9BB2A9]">
+                          <Video className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                           Video
                         </span>
                       )}
@@ -359,13 +374,13 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                         }
                         className="w-full"
                       >
-                        Book This Slot
+                        {t('heroBookThisSlot')}
                       </MagneticButton>
                     </div>
                   </>
                 ) : (
-                  <div className="mt-5 rounded-2xl border border-hairline bg-clinic-canvas p-5 text-sm text-clinic-slate">
-                    Loading live Mandalay specialist schedule...
+                  <div className="mt-5 rounded-2xl border border-hairline bg-clinic-canvas p-5 text-sm text-clinic-slate dark:border-white/10 dark:bg-[#0B1411] dark:text-[#9BB2A9]">
+                    {t('introConnecting')}
                   </div>
                 )}
               </div>

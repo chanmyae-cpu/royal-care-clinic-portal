@@ -7,7 +7,12 @@
     scroll-behavior: smooth;
     background-color: #f7f8f6;
     color: #111c18;
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Noto Sans Myanmar', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html.dark {
+    background-color: #0b1411;
+    color: #eef4f1;
   }
 
   body {
@@ -27,19 +32,28 @@
   }
 
   .editorial-display {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    font-size: clamp(2.4rem, 4.5vw, 3.85rem);
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Inter', system-ui, sans-serif;
+    font-size: clamp(2.25rem, 4.4vw, 3.75rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
   }
 
-  /* Subtle diagonal hatch for unavailable/blocked slots */
   .slot-hatch {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(17, 28, 24, 0.035),
-      rgba(17, 28, 24, 0.035) 4px,
+      rgba(17, 28, 24, 0.04),
+      rgba(17, 28, 24, 0.04) 4px,
+      transparent 4px,
+      transparent 9px
+    );
+  }
+
+  html.dark .slot-hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0.05) 4px,
       transparent 4px,
       transparent 9px
     );
@@ -65,8 +79,12 @@
 }
 
 .atelier-scroll::-webkit-scrollbar-thumb {
-  background: rgba(17, 28, 24, 0.16);
+  background: rgba(17, 28, 24, 0.18);
   border-radius: 9999px;
+}
+
+html.dark .atelier-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 @media print {

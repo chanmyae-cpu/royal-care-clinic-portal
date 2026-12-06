@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Activity,
   AlertTriangle,
   Ban,
   Check,
   CheckCircle2,
-  Database,
   Eye,
   EyeOff,
   Info,
@@ -21,6 +21,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ApiError, clinicApi, formatMmtDateChip } from '../../lib/api';
+import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
+import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type {
   ClinicMeta,
   DoctorOut,
@@ -55,15 +57,21 @@ function StepProgressPill({ state }: { state: StaffScheduleRow['state'] }) {
   if (step === 0) return null;
   const labels = ['Booked', 'Checked In', 'Completed'];
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-2.5 py-1 text-[11px] font-medium">
+    <div className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-2.5 py-1 text-[11px] font-medium dark:border-white/10 dark:bg-[#192D26]">
       {labels.map((label, idx) => {
         const active = idx + 1 <= step;
         return (
           <React.Fragment key={label}>
-            <span className={active ? 'font-semibold text-clinic-teal' : 'text-clinic-slate/60'}>
+            <span
+              className={
+                active
+                  ? 'font-semibold text-clinic-teal dark:text-emerald-400'
+                  : 'text-clinic-slate/60 dark:text-[#6E857D]'
+              }
+            >
               {label}
             </span>
-            {idx < 2 && <span className="text-clinic-ink/20">→</span>}
+            {idx < 2 && <span className="text-clinic-ink/20 dark:text-white/20">→</span>}
           </React.Fragment>
         );
       })}
@@ -102,6 +110,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     slotTime?: string;
   }>({});
   const [auditOpen, setAuditOpen] = useState(false);
+  const { t, tSpecialty, tDaypart } = useAppSettings();
 
   useEffect(() => {
     if (!selectedDate && dates.length > 0) {
@@ -301,23 +310,24 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink">
-              {user.role === 'DOCTOR' ? 'Doctor Console' : 'Front Desk Workspace'}
+            <span className="rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+              {user.role === 'DOCTOR' ? t('staffConsoleTag') : t('staffDeskTag')}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1 text-xs font-medium text-clinic-slate">
-              <Database className="h-3.5 w-3.5 text-clinic-teal" />
-              DB: {(meta?.db_engine || 'sqlite').toUpperCase()}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-white px-3 py-1 text-xs font-medium text-clinic-slate dark:border-white/10 dark:bg-[#12211C] dark:text-[#9BB2A9]">
+              <Activity className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+              {t('staffSyncBadge')}
             </span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-clinic-ink sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
             {user.role === 'DOCTOR'
               ? `${user.full_name} — Patient Queue`
-              : 'Daily Clinic Schedule & Check-In'}
+              : t('staffHeadingStaff')}
           </h1>
-          <p className="mt-1.5 text-sm text-clinic-slate">
-            Signed in as <strong className="text-clinic-ink">{user.full_name}</strong>. Search by
-            patient name or <span className="font-mono">RCC-XXXX</span> code anytime.
+          <p className="mt-1.5 text-sm text-clinic-slate dark:text-[#9BB2A9]">
+            {t('staffSubPrefix')}{' '}
+            <strong className="text-clinic-ink dark:text-[#EEF4F1]">{user.full_name}</strong>.{' '}
+            {t('staffSubHint')}
           </p>
         </div>
 
@@ -325,10 +335,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           <button
             type="button"
             onClick={() => setAuditOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-5 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-5 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
           >
-            <ShieldCheck className="h-4 w-4 text-clinic-teal" />
-            Security &amp; Audit
+            <ShieldCheck className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+            {t('staffSecBtn')}
           </button>
 
           <MagneticButton
@@ -337,101 +347,119 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               setWalkInOpen(true);
             }}
           >
-            + Book Walk-In
+            {t('staffWalkInBtn')}
           </MagneticButton>
         </div>
       </div>
 
       {/* Staff Workflow Strip */}
-      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-hairline bg-white/85 px-5 py-3.5 text-xs text-clinic-slate shadow-sm backdrop-blur-md">
-        <Info className="h-4 w-4 shrink-0 text-clinic-teal" />
+      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-hairline bg-white/85 px-5 py-3.5 text-xs text-clinic-slate shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/90 dark:text-[#9BB2A9]">
+        <Info className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
         <span>
-          <strong className="font-semibold text-clinic-ink">Staff workflow:</strong> Tap{' '}
-          <strong>Needs Action</strong> to view incoming patients → click{' '}
-          <strong>Check In Patient</strong> on arrival → click <strong>Complete &amp; Note</strong>{' '}
-          when finished.
+          <strong className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+            {t('staffGuidePrefix')}
+          </strong>{' '}
+          {t('staffGuideBody')}
         </span>
       </div>
 
       {/* KPI Cards */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
-          <span className="text-xs font-semibold text-clinic-slate">Total Booked</span>
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+          <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+            {t('staffKpiBooked')}
+          </span>
           <div className="mt-2">
             <AnimatedCounter
               value={kpis.total_bookings}
-              className="text-3xl font-bold text-clinic-ink sm:text-4xl"
+              className="text-3xl font-bold text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate">Visits scheduled for date</p>
+          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+            Visits scheduled for date
+          </p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
-          <span className="text-xs font-semibold text-clinic-slate">Waiting Now</span>
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+          <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+            {t('staffKpiWaiting')}
+          </span>
           <div className="mt-2">
             <AnimatedCounter
               value={kpis.remaining_queue}
-              className="text-3xl font-bold text-clinic-teal sm:text-4xl"
+              className="text-3xl font-bold text-clinic-teal dark:text-emerald-400 sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate">Booked or checked in</p>
+          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+            Booked or checked in
+          </p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
-          <span className="text-xs font-semibold text-clinic-slate">Completed</span>
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+          <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+            {t('staffKpiCompleted')}
+          </span>
           <div className="mt-2">
             <AnimatedCounter
               value={kpis.completed_visits}
-              className="text-3xl font-bold text-clinic-sage-ink sm:text-4xl"
+              className="text-3xl font-bold text-clinic-sage-ink dark:text-emerald-300 sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate">Finished consultations</p>
+          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+            Finished consultations
+          </p>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md">
-          <span className="text-xs font-semibold text-clinic-slate">Open Slots</span>
+        <SpotlightBorderCard className="bg-white/90 p-6 backdrop-blur-md dark:bg-[#12211C]/90">
+          <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+            {t('staffKpiOpen')}
+          </span>
           <div className="mt-2">
             <AnimatedCounter
               value={kpis.open_slots}
-              className="text-3xl font-bold text-clinic-ink sm:text-4xl"
+              className="text-3xl font-bold text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl"
             />
           </div>
-          <p className="mt-1 text-xs text-clinic-slate">Ready for walk-in or web</p>
+          <p className="mt-1 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+            Ready for walk-in or web
+          </p>
         </SpotlightBorderCard>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white/90 p-5 shadow-atelier backdrop-blur-xl">
+      <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white/90 p-5 shadow-atelier backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/90">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {/* Search by Patient Name or RCC Code */}
             <div className="relative min-w-[230px] flex-1 sm:max-w-xs">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-clinic-slate" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-clinic-slate dark:text-[#9BB2A9]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search patient or RCC code..."
+                placeholder={t('staffSearchPlaceholder')}
                 aria-label="Search patient name or booking code"
-                className="min-h-[44px] w-full rounded-full border border-hairline bg-clinic-canvas pl-10 pr-4 text-xs font-medium text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white"
+                className="min-h-[44px] w-full rounded-full border border-hairline bg-clinic-canvas pl-10 pr-4 text-xs font-medium text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/10 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:placeholder:text-[#7A9188] dark:focus:bg-[#0B1411]"
               />
             </div>
 
             {user.role === 'STAFF' && (
-              <label className="flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4">
-                <span className="text-xs font-semibold leading-none text-clinic-slate">
-                  Doctor:
+              <label className="flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4 dark:border-white/10 dark:bg-[#0B1411]">
+                <span className="text-xs font-semibold leading-none text-clinic-slate dark:text-[#9BB2A9]">
+                  {t('staffDoctorLabel')}
                 </span>
                 <select
                   aria-label="Filter schedule by doctor"
                   value={selectedDoctorId}
                   onChange={(e) => setSelectedDoctorId(e.target.value)}
-                  className="cursor-pointer bg-transparent py-1 text-xs font-semibold leading-none text-clinic-ink outline-none"
+                  className="cursor-pointer bg-transparent py-1 text-xs font-semibold leading-none text-clinic-ink outline-none dark:bg-[#0B1411] dark:text-[#EEF4F1]"
                 >
-                  <option value="ALL">All Doctors ({doctors.length})</option>
+                  <option value="ALL" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                    {t('staffAllDoctors')} ({doctors.length})
+                  </option>
                   {doctors.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name} · {d.specialty}
+                    <option key={d.id} value={d.id} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                      {d.name} · {tSpecialty(d.specialty)}
                     </option>
                   ))}
                 </select>
@@ -442,10 +470,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
               type="button"
               onClick={() => void fetchSchedule()}
               aria-label="Refresh schedule"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4 text-xs font-semibold text-clinic-ink hover:border-clinic-teal/35"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4 text-xs font-semibold text-clinic-ink hover:border-clinic-teal/35 dark:border-white/10 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
+              {t('staffRefresh')}
             </button>
           </div>
 
@@ -461,22 +489,22 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                   className={`relative flex min-h-[44px] min-w-[68px] shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-1.5 transition-colors ${
                     active
                       ? 'border-transparent text-white'
-                      : 'border-hairline bg-clinic-canvas/60 text-clinic-ink hover:border-clinic-teal/35'
+                      : 'border-hairline bg-clinic-canvas/60 text-clinic-ink hover:border-clinic-teal/35 dark:border-white/10 dark:bg-[#0B1411] dark:text-[#EEF4F1]'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="staff-date-pill"
                       transition={SPRING_CALM}
-                      className="absolute inset-0 z-0 rounded-2xl bg-clinic-ink"
+                      className="absolute inset-0 z-0 rounded-2xl bg-clinic-ink dark:bg-clinic-teal"
                     />
                   )}
                   <span
                     className={`relative z-10 text-[11px] font-medium ${
-                      active ? 'text-clinic-sage' : 'text-clinic-slate'
+                      active ? 'text-clinic-sage dark:text-white/85' : 'text-clinic-slate dark:text-[#9BB2A9]'
                     }`}
                   >
-                    {chip.isToday ? 'Today' : chip.weekday}
+                    {chip.isToday ? t('heroToday') : chip.weekday}
                   </span>
                   <span className="relative z-10 font-mono text-xs font-semibold tabular-nums">
                     {chip.dayNum} {chip.month}
@@ -488,15 +516,15 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         </div>
 
         {/* Queue Filter Tabs + View Density Switch */}
-        <div className="flex flex-col justify-between gap-3 border-t border-hairline pt-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-3 border-t border-hairline pt-4 dark:border-white/10 sm:flex-row sm:items-center">
           <div className="atelier-scroll relative isolate flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             {(
               [
-                { key: 'ALL', label: `All Slots (${tabCounts.ALL})` },
-                { key: 'ACTION', label: `Needs Action (${tabCounts.ACTION})` },
-                { key: 'COMPLETED', label: `Completed (${tabCounts.COMPLETED})` },
-                { key: 'OPEN', label: `Open (${tabCounts.OPEN})` },
-                { key: 'BLOCKED', label: `Blocked (${tabCounts.BLOCKED})` },
+                { key: 'ALL', label: `${t('staffTabAll')} (${tabCounts.ALL})` },
+                { key: 'ACTION', label: `${t('staffTabAction')} (${tabCounts.ACTION})` },
+                { key: 'COMPLETED', label: `${t('staffTabCompleted')} (${tabCounts.COMPLETED})` },
+                { key: 'OPEN', label: `${t('staffTabOpen')} (${tabCounts.OPEN})` },
+                { key: 'BLOCKED', label: `${t('staffTabBlocked')} (${tabCounts.BLOCKED})` },
               ] as const
             ).map((tab) => {
               const active = queueFilter === tab.key;
@@ -506,11 +534,13 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                   type="button"
                   onClick={() => setQueueFilter(tab.key)}
                   className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
-                    active ? 'text-white' : 'text-clinic-slate hover:text-clinic-ink'
+                    active
+                      ? 'text-white'
+                      : 'text-clinic-slate hover:text-clinic-ink dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]'
                   }`}
                 >
                   {!active && (
-                    <span className="absolute inset-0 z-0 rounded-full border border-hairline bg-clinic-canvas/70" />
+                    <span className="absolute inset-0 z-0 rounded-full border border-hairline bg-clinic-canvas/70 dark:border-white/10 dark:bg-[#0B1411]" />
                   )}
                   {active && (
                     <motion.span
@@ -525,26 +555,30 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
             })}
           </div>
 
-          <div className="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-hairline bg-clinic-canvas p-1 sm:self-auto">
+          <div className="inline-flex shrink-0 items-center gap-1 self-start rounded-full border border-hairline bg-clinic-canvas p-1 dark:border-white/10 dark:bg-[#0B1411] sm:self-auto">
             <button
               type="button"
               onClick={() => setViewMode('cards')}
               className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
-                viewMode === 'cards' ? 'bg-white text-clinic-ink shadow-sm' : 'text-clinic-slate'
+                viewMode === 'cards'
+                  ? 'bg-white text-clinic-ink shadow-sm dark:bg-[#192D26] dark:text-[#EEF4F1]'
+                  : 'text-clinic-slate dark:text-[#9BB2A9]'
               }`}
             >
               <LayoutList className="h-3.5 w-3.5" />
-              Cards
+              {t('staffViewCards')}
             </button>
             <button
               type="button"
               onClick={() => setViewMode('table')}
               className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors ${
-                viewMode === 'table' ? 'bg-white text-clinic-ink shadow-sm' : 'text-clinic-slate'
+                viewMode === 'table'
+                  ? 'bg-white text-clinic-ink shadow-sm dark:bg-[#192D26] dark:text-[#EEF4F1]'
+                  : 'text-clinic-slate dark:text-[#9BB2A9]'
               }`}
             >
               <Table2 className="h-3.5 w-3.5" />
-              Table
+              {t('staffViewTable')}
             </button>
           </div>
         </div>
@@ -579,24 +613,24 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       </AnimatePresence>
 
       {/* Schedule Content */}
-      <div className="mt-6 overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md">
-        <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
-          <span className="text-xs font-semibold text-clinic-slate">
+      <div className="mt-6 overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/95">
+        <div className="flex items-center justify-between border-b border-hairline px-6 py-4 dark:border-white/10">
+          <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             Showing {filteredRows.length} slot{filteredRows.length === 1 ? '' : 's'}
           </span>
-          <span className="font-mono text-xs font-semibold tabular-nums text-clinic-teal">
+          <span className="font-mono text-xs font-semibold tabular-nums text-clinic-teal dark:text-emerald-400">
             {selectedDate ? formatMmtDateChip(selectedDate, meta?.current_date_mmt).fullLabel : ''}
           </span>
         </div>
 
         {filteredRows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-clinic-slate">
-            No slots match this view. Clear search or switch to <strong>All Slots</strong>.
+          <div className="p-10 text-center text-sm text-clinic-slate dark:text-[#9BB2A9]">
+            No slots match this view. Clear search or switch to <strong>{t('staffTabAll')}</strong>.
           </div>
         ) : viewMode === 'table' ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-left text-sm">
-              <thead className="border-b border-hairline bg-clinic-canvas/60 text-xs font-semibold text-clinic-slate">
+              <thead className="border-b border-hairline bg-clinic-canvas/60 text-xs font-semibold text-clinic-slate dark:border-white/10 dark:bg-[#0B1411] dark:text-[#9BB2A9]">
                 <tr>
                   <th className="px-5 py-3.5">Time</th>
                   <th className="px-5 py-3.5">Specialist</th>
@@ -605,54 +639,60 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-hairline">
+              <tbody className="divide-y divide-hairline dark:divide-white/10">
                 {filteredRows.map((row) => {
                   const appt = row.appointment;
                   const revealedPhone = appt ? revealedPhones[appt.id] : undefined;
+                  const timeFmt = formatTime12h(row.slot_time);
                   return (
                     <tr
                       key={row.slot_key}
                       className={
                         row.state === 'BLOCKED'
-                          ? 'slot-hatch bg-clinic-canvas/40'
+                          ? 'slot-hatch bg-clinic-canvas/40 dark:bg-[#0B1411]/50'
                           : row.state === 'COMPLETED'
-                            ? 'bg-clinic-sage/15'
-                            : 'hover:bg-clinic-canvas/40'
+                            ? 'bg-clinic-sage/15 dark:bg-emerald-950/20'
+                            : 'hover:bg-clinic-canvas/40 dark:hover:bg-[#192D26]/60'
                       }
                     >
-                      <td className="px-5 py-4 font-mono text-sm font-bold tabular-nums text-clinic-ink">
-                        {row.slot_time}
+                      <td className="px-5 py-4 font-mono text-sm font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                          <DaypartIcon daypart={timeFmt.daypart} className="h-3.5 w-3.5" />
+                          {timeFmt.full}
+                        </span>
                       </td>
                       <td className="px-5 py-4">
-                        <div className="font-semibold text-clinic-ink">{row.doctor_name}</div>
-                        <div className="text-xs text-clinic-slate">
-                          {row.doctor_specialty} · {row.room_number}
+                        <div className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+                          {row.doctor_name}
+                        </div>
+                        <div className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                          {tSpecialty(row.doctor_specialty)} · {row.room_number}
                         </div>
                       </td>
                       <td className="px-5 py-4">
                         {appt ? (
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-semibold text-clinic-ink">
+                              <span className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
                                 {appt.patient_name}
                               </span>
-                              <span className="font-mono text-xs font-semibold text-clinic-teal">
+                              <span className="font-mono text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                                 {appt.booking_code}
                               </span>
-                              <span className="rounded-full bg-clinic-canvas px-2 py-0.5 text-[11px] font-semibold text-clinic-ink">
+                              <span className="rounded-full bg-clinic-canvas px-2 py-0.5 text-[11px] font-semibold text-clinic-ink dark:bg-[#192D26] dark:text-[#EEF4F1]">
                                 {appt.status.replace('_', ' ')}
                               </span>
                             </div>
-                            <p className="mt-0.5 max-w-xs truncate text-xs text-clinic-slate">
+                            <p className="mt-0.5 max-w-xs truncate text-xs text-clinic-slate dark:text-[#9BB2A9]">
                               {appt.reason}
                             </p>
                           </div>
                         ) : row.state === 'BLOCKED' ? (
-                          <span className="text-xs font-medium text-clinic-slate">
+                          <span className="text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
                             Held: {row.block_reason}
                           </span>
                         ) : (
-                          <span className="inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-clinic-slate">
+                          <span className="inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-clinic-slate dark:border-white/15 dark:text-[#9BB2A9]">
                             Open Slot
                           </span>
                         )}
@@ -662,22 +702,22 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleToggleRevealPhone(appt.id)}
-                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 font-mono text-xs tabular-nums text-clinic-ink hover:border-clinic-teal/40"
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 font-mono text-xs tabular-nums text-clinic-ink hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
                           >
                             {revealedPhone ? (
                               <>
-                                <EyeOff className="h-3.5 w-3.5 text-clinic-teal" />
+                                <EyeOff className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                                 {revealedPhone}
                               </>
                             ) : (
                               <>
-                                <Eye className="h-3.5 w-3.5 text-clinic-slate" />
+                                <Eye className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
                                 {appt.patient_phone}
                               </>
                             )}
                           </button>
                         ) : (
-                          <span className="text-xs text-clinic-slate">—</span>
+                          <span className="text-xs text-clinic-slate dark:text-[#9BB2A9]">—</span>
                         )}
                       </td>
                       <td className="px-5 py-4 text-right">
@@ -694,23 +734,23 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               }}
                               className="min-h-[36px] rounded-full bg-clinic-teal px-3.5 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
                             >
-                              + Walk-In
+                              {t('staffWalkInRow')}
                             </button>
                           )}
                           {row.state === 'BLOCKED' && (
                             <button
                               type="button"
                               onClick={() => void handleUnblockSlot(row)}
-                              className="min-h-[36px] rounded-full border border-clinic-teal/40 px-3.5 text-xs font-semibold text-clinic-teal hover:bg-clinic-sage"
+                              className="min-h-[36px] rounded-full border border-clinic-teal/40 px-3.5 text-xs font-semibold text-clinic-teal hover:bg-clinic-sage dark:text-emerald-400 dark:hover:bg-emerald-950/60"
                             >
-                              Reopen
+                              {t('staffReopenSlot')}
                             </button>
                           )}
                           {appt && appt.status === 'BOOKED' && (
                             <button
                               type="button"
                               onClick={() => void handleCheckIn(appt.id)}
-                              className="min-h-[36px] rounded-full bg-clinic-ink px-3.5 text-xs font-semibold text-white"
+                              className="min-h-[36px] rounded-full bg-clinic-ink px-3.5 text-xs font-semibold text-white dark:bg-[#234338]"
                             >
                               Check In
                             </button>
@@ -737,13 +777,14 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
             </table>
           </div>
         ) : (
-          <div className="divide-y divide-hairline">
+          <div className="divide-y divide-hairline dark:divide-white/10">
             <AnimatePresence initial={false}>
               {filteredRows.map((row) => {
                 const appt = row.appointment;
                 const revealedPhone = appt ? revealedPhones[appt.id] : undefined;
                 const isCompleting = appt && completingApptId === appt.id;
                 const isBlocking = blockingSlotKey === row.slot_key;
+                const timeFmt = formatTime12h(row.slot_time);
 
                 return (
                   <motion.div
@@ -755,50 +796,52 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                     transition={SPRING_CALM}
                     className={`p-6 transition-colors ${
                       row.state === 'BLOCKED'
-                        ? 'slot-hatch bg-clinic-canvas/45'
+                        ? 'slot-hatch bg-clinic-canvas/45 dark:bg-[#0B1411]/60'
                         : row.state === 'COMPLETED'
-                          ? 'bg-clinic-sage/20'
-                          : 'bg-white'
+                          ? 'bg-clinic-sage/20 dark:bg-emerald-950/20'
+                          : 'bg-white dark:bg-[#12211C]'
                     }`}
                   >
                     <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                       <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-start">
-                        <div className="w-24 shrink-0">
-                          <span className="font-mono text-xl font-bold tabular-nums text-clinic-ink">
-                            {row.slot_time}
+                        <div className="w-28 shrink-0">
+                          <span className="font-mono text-lg font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
+                            {timeFmt.full}
                           </span>
-                          <span className="block text-[11px] font-medium text-clinic-slate">
-                            MMT
+                          <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                            <DaypartIcon daypart={timeFmt.daypart} className="h-3 w-3" />
+                            {tDaypart(timeFmt.daypart)} · MMT
                           </span>
                         </div>
 
                         <div className="flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-2.5">
                             <DoctorAvatar
+                              doctorId={row.doctor_id}
                               name={row.doctor_name}
                               specialty={row.doctor_specialty}
                               size="sm"
                             />
-                            <span className="font-display text-lg font-bold text-clinic-ink">
+                            <span className="font-display text-lg font-bold text-clinic-ink dark:text-[#EEF4F1]">
                               {row.doctor_name}
                             </span>
-                            <span className="rounded-full border border-hairline bg-clinic-canvas px-2.5 py-0.5 text-xs font-medium text-clinic-slate">
-                              {row.doctor_specialty} · {row.room_number}
+                            <span className="rounded-full border border-hairline bg-clinic-canvas px-2.5 py-0.5 text-xs font-medium text-clinic-slate dark:border-white/10 dark:bg-[#192D26] dark:text-[#9BB2A9]">
+                              {tSpecialty(row.doctor_specialty)} · {row.room_number}
                             </span>
 
                             <span
                               className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
                                 row.state === 'AVAILABLE'
-                                  ? 'border border-hairline-strong bg-white text-clinic-ink'
+                                  ? 'border border-hairline-strong bg-white text-clinic-ink dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]'
                                   : row.state === 'BOOKED'
-                                    ? 'bg-clinic-ink text-white'
+                                    ? 'bg-clinic-ink text-white dark:bg-[#234338]'
                                     : row.state === 'CHECKED_IN'
                                       ? 'bg-clinic-teal text-white'
                                       : row.state === 'COMPLETED'
-                                        ? 'bg-clinic-sage text-clinic-sage-ink'
+                                        ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300'
                                         : row.state === 'NO_SHOW'
                                           ? 'bg-clinic-terracotta/15 text-clinic-terracotta'
-                                          : 'border border-hairline bg-clinic-stone text-clinic-slate'
+                                          : 'border border-hairline bg-clinic-stone text-clinic-slate dark:border-white/15 dark:bg-white/5 dark:text-[#9BB2A9]'
                               }`}
                             >
                               {row.state === 'AVAILABLE'
@@ -816,7 +859,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           {appt && (
                             <div className="space-y-2 pt-1">
                               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                                <span className="font-semibold text-clinic-ink">
+                                <span className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
                                   {appt.patient_name}
                                 </span>
 
@@ -824,56 +867,58 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                   type="button"
                                   disabled={busyKey === `phone-${appt.id}`}
                                   onClick={() => void handleToggleRevealPhone(appt.id)}
-                                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 font-mono text-xs tabular-nums text-clinic-ink transition-colors hover:border-clinic-teal/40"
+                                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 font-mono text-xs tabular-nums text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
                                 >
                                   {revealedPhone ? (
                                     <>
-                                      <EyeOff className="h-3.5 w-3.5 text-clinic-teal" />
+                                      <EyeOff className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                                       <span>{revealedPhone}</span>
                                     </>
                                   ) : (
                                     <>
-                                      <Eye className="h-3.5 w-3.5 text-clinic-slate" />
+                                      <Eye className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
                                       <span>{appt.patient_phone}</span>
-                                      <span className="font-sans text-[11px] font-semibold text-clinic-teal">
-                                        Show
+                                      <span className="font-sans text-[11px] font-semibold text-clinic-teal dark:text-emerald-400">
+                                        {t('staffShowPhone')}
                                       </span>
                                     </>
                                   )}
                                 </button>
 
-                                <span className="font-mono text-xs font-semibold text-clinic-teal">
+                                <span className="font-mono text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                                   {appt.booking_code}
                                 </span>
 
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-clinic-slate">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
                                   {appt.visit_mode === 'VIDEO' ? (
                                     <>
-                                      <Video className="h-3.5 w-3.5 text-clinic-teal" />
+                                      <Video className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                                       Video
                                     </>
                                   ) : (
                                     <>
-                                      <MapPin className="h-3.5 w-3.5 text-clinic-teal" />
+                                      <MapPin className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                                       In-Clinic
                                     </>
                                   )}
                                 </span>
 
                                 {appt.is_walk_in && (
-                                  <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-[11px] font-semibold text-clinic-sage-ink">
+                                  <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-[11px] font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
                                     Walk-In
                                   </span>
                                 )}
                               </div>
 
-                              <p className="text-xs text-clinic-slate">
-                                <strong className="font-semibold text-clinic-ink">Reason:</strong>{' '}
+                              <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                                <strong className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+                                  Reason:
+                                </strong>{' '}
                                 {appt.reason}
                               </p>
 
                               {appt.clinical_note && (
-                                <div className="rounded-2xl bg-clinic-sage/70 px-4 py-2.5 text-xs text-clinic-sage-ink">
+                                <div className="rounded-2xl bg-clinic-sage/70 px-4 py-2.5 text-xs text-clinic-sage-ink dark:bg-emerald-950/60 dark:text-emerald-200">
                                   <strong className="font-semibold">Doctor Note:</strong>{' '}
                                   {appt.clinical_note}
                                 </div>
@@ -882,7 +927,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           )}
 
                           {row.state === 'BLOCKED' && (
-                            <p className="text-xs text-clinic-slate">
+                            <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
                               Hold reason: {row.block_reason || 'Administrative hold'}
                             </p>
                           )}
@@ -904,7 +949,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-clinic-teal px-4 text-xs font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
                             >
                               <UserPlus className="h-3.5 w-3.5" />
-                              + Walk-In
+                              {t('staffWalkInRow')}
                             </button>
 
                             <button
@@ -913,10 +958,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 setBlockingSlotKey(isBlocking ? null : row.slot_key);
                                 setBlockReasonDraft('Ward rounds');
                               }}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink transition-colors hover:bg-clinic-canvas"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink transition-colors hover:bg-clinic-canvas dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:bg-[#223C33]"
                             >
-                              <Ban className="h-3.5 w-3.5 text-clinic-slate" />
-                              Hold Slot
+                              <Ban className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
+                              {t('staffHoldSlot')}
                             </button>
                           </>
                         )}
@@ -926,10 +971,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                             type="button"
                             disabled={busyKey === `unblock-${row.slot_key}`}
                             onClick={() => void handleUnblockSlot(row)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-teal/40 bg-white px-4 text-xs font-semibold text-clinic-teal transition-colors hover:bg-clinic-sage"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-teal/40 bg-white px-4 text-xs font-semibold text-clinic-teal transition-colors hover:bg-clinic-sage dark:border-emerald-400/30 dark:bg-[#192D26] dark:text-emerald-300 dark:hover:bg-emerald-950/60"
                           >
                             <LockOpen className="h-3.5 w-3.5" />
-                            Reopen Slot
+                            {t('staffReopenSlot')}
                           </button>
                         )}
 
@@ -940,10 +985,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 type="button"
                                 disabled={busyKey === `checkin-${appt.id}`}
                                 onClick={() => void handleCheckIn(appt.id)}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-clinic-ink px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-clinic-ink px-4 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 dark:bg-[#234338]"
                               >
                                 <Check className="h-3.5 w-3.5" />
-                                Check In Patient
+                                {t('staffCheckIn')}
                               </button>
                             )}
 
@@ -956,16 +1001,16 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-clinic-teal px-4 text-xs font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Complete &amp; Note
+                              {t('staffCompleteNote')}
                             </button>
 
                             <button
                               type="button"
                               disabled={busyKey === `noshow-${appt.id}`}
                               onClick={() => void handleNoShow(appt.id)}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3.5 text-xs font-semibold text-clinic-slate transition-colors hover:text-clinic-terracotta"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3.5 text-xs font-semibold text-clinic-slate transition-colors hover:text-clinic-terracotta dark:border-white/15 dark:bg-[#192D26] dark:text-[#9BB2A9]"
                             >
-                              No-Show
+                              {t('staffNoShow')}
                             </button>
 
                             {appt.status === 'BOOKED' && (
@@ -973,10 +1018,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 type="button"
                                 disabled={busyKey === `cancel-${appt.booking_code}`}
                                 onClick={() => void handleStaffCancel(appt.booking_code)}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-terracotta/30 bg-white px-3.5 text-xs font-semibold text-clinic-terracotta transition-colors hover:bg-clinic-terracotta/10"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-terracotta/30 bg-white px-3.5 text-xs font-semibold text-clinic-terracotta transition-colors hover:bg-clinic-terracotta/10 dark:bg-[#192D26]"
                               >
                                 <XCircle className="h-3.5 w-3.5" />
-                                Cancel
+                                {t('staffCancel')}
                               </button>
                             )}
                           </>
@@ -992,7 +1037,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           exit={{ opacity: 0, height: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-hairline bg-clinic-canvas p-4 sm:flex-row sm:items-center">
+                          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-hairline bg-clinic-canvas p-4 dark:border-white/10 dark:bg-[#0B1411] sm:flex-row sm:items-center">
                             <div className="flex flex-wrap gap-1.5">
                               {BLOCK_PRESETS.map((preset) => (
                                 <button
@@ -1001,8 +1046,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                   onClick={() => setBlockReasonDraft(preset)}
                                   className={`min-h-[34px] rounded-full px-3 text-xs font-medium ${
                                     blockReasonDraft === preset
-                                      ? 'bg-clinic-ink text-white'
-                                      : 'border border-hairline bg-white text-clinic-slate'
+                                      ? 'bg-clinic-ink text-white dark:bg-clinic-teal'
+                                      : 'border border-hairline bg-white text-clinic-slate dark:border-white/10 dark:bg-[#192D26] dark:text-[#9BB2A9]'
                                   }`}
                                 >
                                   {preset}
@@ -1015,13 +1060,13 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               value={blockReasonDraft}
                               onChange={(e) => setBlockReasonDraft(e.target.value)}
                               placeholder="Reason for holding this time..."
-                              className="min-h-[40px] flex-1 rounded-xl border border-hairline bg-white px-3 text-xs text-clinic-ink outline-none focus:border-clinic-teal"
+                              className="min-h-[40px] flex-1 rounded-xl border border-hairline bg-white px-3 text-xs text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
                             />
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => setBlockingSlotKey(null)}
-                                className="min-h-[40px] px-3 text-xs font-semibold text-clinic-slate"
+                                className="min-h-[40px] px-3 text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]"
                               >
                                 Cancel
                               </button>
@@ -1029,7 +1074,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 type="button"
                                 disabled={!blockReasonDraft.trim() || busyKey === `block-${row.slot_key}`}
                                 onClick={() => void handleBlockSlot(row, blockReasonDraft)}
-                                className="min-h-[40px] rounded-full bg-clinic-ink px-4 text-xs font-semibold text-white"
+                                className="min-h-[40px] rounded-full bg-clinic-ink px-4 text-xs font-semibold text-white dark:bg-clinic-teal"
                               >
                                 Confirm Hold
                               </button>
@@ -1047,10 +1092,10 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           exit={{ opacity: 0, height: 0 }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-4 rounded-2xl border border-clinic-teal/25 bg-clinic-sage/40 p-4">
+                          <div className="mt-4 rounded-2xl border border-clinic-teal/25 bg-clinic-sage/40 p-4 dark:border-emerald-400/25 dark:bg-emerald-950/40">
                             <label
                               htmlFor={`complete-note-${appt.id}`}
-                              className="block text-xs font-semibold text-clinic-sage-ink"
+                              className="block text-xs font-semibold text-clinic-sage-ink dark:text-emerald-300"
                             >
                               Consultation / Follow-up Note for {appt.patient_name}
                             </label>
@@ -1061,13 +1106,13 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 value={clinicalNoteDraft}
                                 onChange={(e) => setClinicalNoteDraft(e.target.value)}
                                 placeholder="e.g. ECG normal. Continue current dosage; return in 4 weeks."
-                                className="min-h-[44px] flex-1 rounded-xl border border-hairline bg-white px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal"
+                                className="min-h-[44px] flex-1 rounded-xl border border-hairline bg-white px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
                               />
                               <div className="flex items-center gap-2">
                                 <button
                                   type="button"
                                   onClick={() => setCompletingApptId(null)}
-                                  className="min-h-[44px] px-4 text-xs font-semibold text-clinic-slate"
+                                  className="min-h-[44px] px-4 text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]"
                                 >
                                   Cancel
                                 </button>

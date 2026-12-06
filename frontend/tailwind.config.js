@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -19,8 +20,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
-        sans: ['"Inter"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Inter"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter"', '"Noto Sans Myanmar"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       borderColor: {
@@ -32,9 +33,9 @@ export default {
         atelier:
           '0 4px 20px -2px rgba(17, 28, 24, 0.05), 0 1px 3px rgba(17, 28, 24, 0.04)',
         'atelier-lg':
-          '0 20px 44px -12px rgba(17, 28, 24, 0.1), 0 4px 14px -2px rgba(17, 28, 24, 0.04)',
+          '0 20px 44px -12px rgba(17, 28, 24, 0.12), 0 4px 14px -2px rgba(17, 28, 24, 0.05)',
         glass:
-          '0 8px 30px -6px rgba(17, 28, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+          '0 8px 30px -6px rgba(17, 28, 24, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75)',
       },
       letterSpacing: {
         editorial: '-0.025em',

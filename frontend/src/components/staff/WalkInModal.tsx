@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, UserPlus, X } from 'lucide-react';
 import { ApiError, clinicApi, formatMmtDateChip } from '../../lib/api';
+import { formatTime12h } from '../../lib/timeFormat';
 import type { DoctorOut, StaffScheduleRow, VisitMode } from '../../types/clinic';
 import { MagneticButton, SPRING_CALM } from '../motion/Primitives';
 
@@ -139,21 +140,21 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={SPRING_CALM}
-            className="relative z-10 w-full max-w-lg rounded-3xl border border-hairline bg-white p-7 shadow-atelier-lg"
+            className="relative z-10 w-full max-w-lg rounded-3xl border border-hairline bg-white p-7 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C]"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-teal">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                   <UserPlus className="h-3.5 w-3.5" />
                   Walk-In Registration
                 </span>
                 <h2
                   id="walkin-modal-title"
-                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1]"
                 >
                   Book Walk-In Patient
                 </h2>
-                <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate">
+                <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
                   {formatMmtDateChip(selectedDate, todayIso).fullLabel} · Mandalay Time
                 </p>
               </div>
@@ -161,7 +162,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close walk-in modal"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline text-clinic-slate hover:text-clinic-ink"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline text-clinic-slate hover:text-clinic-ink dark:border-white/10 dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -179,7 +180,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 <div>
                   <label
                     htmlFor="walkin-doctor"
-                    className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                    className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
                     Doctor
                   </label>
@@ -187,10 +188,10 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     id="walkin-doctor"
                     value={doctorId}
                     onChange={(e) => handleDoctorChange(e.target.value)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm font-medium text-clinic-ink outline-none focus:border-clinic-teal"
+                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm font-medium text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
                   >
                     {doctors.map((d) => (
-                      <option key={d.id} value={d.id}>
+                      <option key={d.id} value={d.id} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
                         {d.name} ({availableTimesByDoctor.get(d.id)?.length ?? 0} open)
                       </option>
                     ))}
@@ -200,7 +201,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 <div>
                   <label
                     htmlFor="walkin-slot"
-                    className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                    className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
                     Open Slot (MMT)
                   </label>
@@ -209,14 +210,16 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     required
                     value={slotTime}
                     onChange={(e) => setSlotTime(e.target.value)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 font-mono text-sm tabular-nums text-clinic-ink outline-none focus:border-clinic-teal"
+                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 font-mono text-sm tabular-nums text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
                   >
                     {candidateSlots.length === 0 ? (
-                      <option value="">No open slots</option>
+                      <option value="" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                        No open slots
+                      </option>
                     ) : (
                       candidateSlots.map((t) => (
-                        <option key={t} value={t}>
-                          {t} MMT
+                        <option key={t} value={t} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                          {formatTime12h(t).full} MMT
                         </option>
                       ))
                     )}
@@ -228,7 +231,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 <div>
                   <label
                     htmlFor="walkin-name"
-                    className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                    className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
                     Patient Full Name
                   </label>
@@ -239,13 +242,13 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
                     placeholder="U Kyaw Swar"
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white"
+                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="walkin-phone"
-                    className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                    className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
                     Phone
                   </label>
@@ -256,7 +259,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     value={patientPhone}
                     onChange={(e) => setPatientPhone(e.target.value)}
                     placeholder="09 798 112 450"
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 font-mono text-sm tabular-nums text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white"
+                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 font-mono text-sm tabular-nums text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                   />
                 </div>
               </div>
@@ -265,7 +268,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                 <div>
                   <label
                     htmlFor="walkin-email"
-                    className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                    className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
                     Email
                   </label>
@@ -275,14 +278,14 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     required
                     value={patientEmail}
                     onChange={(e) => setPatientEmail(e.target.value)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white"
+                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="walkin-mode"
-                    className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                    className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
                     Visit Mode
                   </label>
@@ -290,10 +293,16 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     id="walkin-mode"
                     value={visitMode}
                     onChange={(e) => setVisitMode(e.target.value as VisitMode)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm text-clinic-ink outline-none focus:border-clinic-teal"
+                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
                   >
-                    <option value="IN_CLINIC">In-Clinic</option>
-                    {currentDoctor?.supports_video && <option value="VIDEO">Video</option>}
+                    <option value="IN_CLINIC" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                      In-Clinic
+                    </option>
+                    {currentDoctor?.supports_video && (
+                      <option value="VIDEO" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
+                        Video
+                      </option>
+                    )}
                   </select>
                 </div>
               </div>
@@ -301,7 +310,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
               <div>
                 <label
                   htmlFor="walkin-reason"
-                  className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                  className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                 >
                   Reason for Visit
                 </label>
@@ -312,7 +321,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Walk-in consultation reason..."
-                  className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white"
+                  className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                 />
               </div>
 

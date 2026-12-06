@@ -10,15 +10,16 @@ import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer'
 import { IntroScene } from './components/IntroScene';
 import { Navbar } from './components/Navbar';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
+import { TutorialOverlay } from './components/TutorialOverlay';
 import {
   addStoredGuestBooking,
   clinicApi,
-  getLiveMandalayClock,
   getStoredGuestBookings,
   getStoredToken,
   setStoredToken,
   type StoredGuestBooking,
 } from './lib/api';
+import { getLiveMandalayClock12h } from './lib/timeFormat';
 import type {
   AppointmentOut,
   AuthResponse,
@@ -42,7 +43,7 @@ export const App: React.FC = () => {
   const [selectedSpecialty, setSelectedSpecialty] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [availableOnly, setAvailableOnly] = useState(false);
-  const [lastSyncedLabel, setLastSyncedLabel] = useState(() => getLiveMandalayClock());
+  const [lastSyncedLabel, setLastSyncedLabel] = useState(() => getLiveMandalayClock12h().full);
 
   const [appointments, setAppointments] = useState<AppointmentOut[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
@@ -53,6 +54,8 @@ export const App: React.FC = () => {
   const [bookingTarget, setBookingTarget] = useState<SelectedSlotTarget | null>(null);
   const [appointmentsOpen, setAppointmentsOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [tutorialMode, setTutorialMode] = useState<'patient' | 'staff'>('patient');
 
   useEffect(() => {
     const token = getStoredToken();
@@ -88,7 +91,7 @@ export const App: React.FC = () => {
           });
         }
         setDirectoryError(null);
-        setLastSyncedLabel(getLiveMandalayClock());
+        setLastSyncedLabel(getLiveMandalayClock12h().full);
         if (!selectedDate && res.meta.available_dates.length > 0) {
           setSelectedDate(res.meta.available_dates[0]);
         }
@@ -156,11 +159,48 @@ export const App: React.FC = () => {
     scrollToSection('chapter-directory');
   };
 
+  const handleCloseTutorial = useCallback(() => {
+    setTutorialOpen(false);
+  }, []);
+
+  const maybeShowStaffTutorial = () => {
+    try {
+      if (localStorage.getItem('rcc_staff_tutorial_seen_v1') !== '1') {
+        localStorage.setItem('rcc_staff_tutorial_seen_v1', '1');
+        setTutorialMode('staff');
+        setTutorialOpen(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleExitIntro = () => {
+    setIntroOpen(false);
+    try {
+      if (localStorage.getItem('rcc_tutorial_seen_v1') !== '1') {
+        localStorage.setItem('rcc_tutorial_seen_v1', '1');
+        setTutorialMode('patient');
+        setTutorialOpen(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleSwitchView = (nextView: 'patient' | 'staff') => {
+    setActiveView(nextView);
+    if (nextView === 'staff') {
+      maybeShowStaffTutorial();
+    }
+  };
+
   const handleAuthenticated = (auth: AuthResponse) => {
     setStoredToken(auth.access_token);
     setUser(auth.user);
     if (auth.user.role === 'DOCTOR' || auth.user.role === 'STAFF') {
       setActiveView('staff');
+      maybeShowStaffTutorial();
     } else {
       setActiveView('patient');
     }
@@ -188,7 +228,7 @@ export const App: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink">
+      <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink transition-colors dark:bg-[#0B1411] dark:text-[#EEF4F1]">
         {/* Soft daylight radial depth wash for glassmorphic surfaces */}
         <div
           aria-hidden="true"
@@ -203,20 +243,27 @@ export const App: React.FC = () => {
         <IntroScene
           open={introOpen}
           apiReady={!directoryLoading && meta !== null}
-          dbEngine={meta?.db_engine}
-          onEnter={() => setIntroOpen(false)}
+          onEnter={handleExitIntro}
         />
 
         <Navbar
           user={user}
           activeView={activeView}
-          onSwitchView={setActiveView}
+          onSwitchView={handleSwitchView}
           appointmentCount={upcomingCount}
           onOpenAppointments={() => setAppointmentsOpen(true)}
           onOpenAuth={() => setAuthOpen(true)}
           onSignOut={handleSignOut}
           onBookNow={() => scrollToSection('chapter-directory')}
           onReplayIntro={() => setIntroOpen(true)}
+          onOpenTutorial={() => {
+            setTutorialMode(
+              activeView === 'staff' && (user?.role === 'DOCTOR' || user?.role === 'STAFF')
+                ? 'staff'
+                : 'patient'
+            );
+            setTutorialOpen(true);
+          }}
           onNavigateSection={scrollToSection}
         />
 
@@ -301,6 +348,12 @@ export const App: React.FC = () => {
           open={authOpen}
           onClose={() => setAuthOpen(false)}
           onAuthenticated={handleAuthenticated}
+        />
+
+        <TutorialOverlay
+          open={tutorialOpen}
+          mode={tutorialMode}
+          onClose={handleCloseTutorial}
         />
       </div>
     </MotionConfig>

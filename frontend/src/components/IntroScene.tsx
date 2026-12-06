@@ -1,54 +1,63 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { useAppSettings } from '../contexts/AppSettingsContext';
 import { SPRING_CALM } from './motion/Primitives';
 
 interface IntroSceneProps {
   open: boolean;
   apiReady: boolean;
-  dbEngine?: string;
   onEnter: () => void;
 }
 
 interface DialogueTurn {
   speaker: 'staff' | 'doctor';
-  label: string;
-  line: string;
+  labelEn: string;
+  labelMy: string;
+  lineEn: string;
+  lineMy: string;
 }
 
 const DIALOGUE_LOOP: DialogueTurn[] = [
   {
     speaker: 'staff',
-    label: 'Reception Desk',
-    line: 'Mingalaba Doctor! Today’s Mandalay schedule is synced and ready.',
+    labelEn: 'Reception Desk',
+    labelMy: 'ဧည့်ကြိုဌာန',
+    lineEn: 'Mingalaba Doctor! Today’s Mandalay schedule is synced and ready.',
+    lineMy: 'မင်္ဂလာပါဆရာ။ ယနေ့ မန္တလေးဆေးခန်းအချိန်ဇယား အားလုံးအသင့်ဖြစ်ပါပြီ။',
   },
   {
     speaker: 'doctor',
-    label: 'Dr. Kyaw Zin Htet',
-    line: 'Wonderful. Suite 201 and our video rooms are all set for patients.',
+    labelEn: 'Dr. Kyaw Zin Htet',
+    labelMy: 'ဒေါက်တာကျော်ဇင်ထက်',
+    lineEn: 'Wonderful. Suite 201 and our video rooms are all set for patients.',
+    lineMy: 'ကောင်းပါပြီ။ အခန်း ၂၀၁ နှင့် Video ဆွေးနွေးခန်းများ အဆင်သင့်ဖြစ်နေပါပြီ။',
   },
   {
     speaker: 'staff',
-    label: 'Reception Desk',
-    line: 'Atomic slot locks and staff security shields are green across every suite!',
+    labelEn: 'Reception Desk',
+    labelMy: 'ဧည့်ကြိုဌာန',
+    lineEn: 'Atomic slot locks and patient privacy shields are active everywhere!',
+    lineMy: 'ရက်ချိန်းထပ်ခြင်းမရှိစေရန်နှင့် လူနာလုံခြုံရေးစနစ်များ စတင်လည်ပတ်နေပါပြီ။',
   },
   {
     speaker: 'doctor',
-    label: 'Dr. Kyaw Zin Htet',
-    line: 'Calm care with zero waiting lines. Ready whenever you are!',
+    labelEn: 'Dr. Kyaw Zin Htet',
+    labelMy: 'ဒေါက်တာကျော်ဇင်ထက်',
+    lineEn: 'Calm care with zero waiting lines. Ready whenever you are!',
+    lineMy: 'စောင့်ဆိုင်းရန်မလိုဘဲ အကောင်းဆုံးကုသမှုပေးရန် အသင့်ဖြစ်ပါပြီ။',
   },
 ];
 
 export const IntroScene: React.FC<IntroSceneProps> = ({
   open,
   apiReady,
-  dbEngine,
   onEnter,
 }) => {
+  const { lang, toggleLang, t } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const [turnIdx, setTurnIdx] = useState(0);
 
-  // Continuous looping conversation between Staff & Doctor
   useEffect(() => {
     if (!open) return;
     const timer = window.setInterval(() => {
@@ -57,7 +66,6 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
     return () => window.clearInterval(timer);
   }, [open]);
 
-  // Allow Enter or Escape to enter the clinic immediately
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -84,15 +92,13 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.02 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex flex-col justify-between overflow-hidden bg-[#0E1E19] text-white"
+          className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0E1E19] text-white"
         >
           {/* GTA-6-Inspired Golden Hour Mandalay Sky Backdrop */}
           <motion.div
             aria-hidden="true"
             animate={
-              shouldReduceMotion
-                ? undefined
-                : { scale: [1, 1.04, 1], x: [0, -12, 0] }
+              shouldReduceMotion ? undefined : { scale: [1, 1.04, 1], x: [0, -12, 0] }
             }
             transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
             className="pointer-events-none absolute inset-0"
@@ -102,7 +108,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
             }}
           />
 
-          {/* Subtle Stylized Palm & Mandalay Hill Horizon */}
+          {/* Stylized Mandalay Horizon */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1440 420"
@@ -130,7 +136,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
           </svg>
 
           {/* Top Bar */}
-          <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
+          <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-7">
             <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 backdrop-blur-md">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               <span className="font-mono text-xs font-medium tracking-wider text-white/90">
@@ -138,23 +144,33 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={onEnter}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-white/20"
-            >
-              <span>Skip Intro</span>
-              <X className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Switch language between English and Myanmar"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <span>{lang === 'en' ? 'EN · MY' : 'မြန်မာ · EN'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onEnter}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-white/20"
+              >
+                <span>{t('introSkip')}</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
-          {/* Main Stage: GTA-6 Title + Cute Looping Doctor & Staff Scene */}
+          {/* Main Stage */}
           <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 py-6 sm:px-8 lg:grid-cols-12">
-            {/* Left: Stylized GTA-6-Inspired Title Card */}
             <div className="space-y-6 lg:col-span-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>Clinic Portal · Live Loop</span>
+                <span>Royal Care · Mandalay</span>
               </div>
 
               <div>
@@ -164,40 +180,27 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                     CARE
                   </span>
                 </h1>
-                <p className="mt-2 font-display text-lg font-medium text-white/80 sm:text-xl">
-                  Mandalay Specialist Clinic &amp; Front Desk
+                <p className="mt-2 font-display text-lg font-medium text-white/85 sm:text-xl">
+                  {t('introTitleSubtitle')}
                 </p>
               </div>
 
-              <p className="max-w-md text-sm leading-relaxed text-white/70">
-                Clean, effortless specialist booking for patients and a calm daily command console
-                for doctors and reception staff.
-              </p>
+              <p className="max-w-md text-sm leading-relaxed text-white/75">{t('introTagline')}</p>
 
-              {/* Smooth looping progress / ready bar */}
+              {/* Clean Clinical Readiness Bar (Zero DB Jargon) */}
               <div className="max-w-sm space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-medium text-white/80">
+                <div className="flex items-center justify-between text-xs font-medium text-white/85">
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4 text-emerald-300" />
-                    {apiReady
-                      ? `Clinic Ready (${(dbEngine || 'sqlite').toUpperCase()})`
-                      : 'Connecting Mandalay schedule...'}
+                    {apiReady ? t('introReady') : t('introConnecting')}
                   </span>
                   <span className="font-mono text-[11px] text-amber-200">MMT LIVE</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-white/15">
                   <motion.div
                     initial={{ x: '-65%' }}
-                    animate={
-                      shouldReduceMotion
-                        ? { x: '0%' }
-                        : { x: ['-65%', '100%'] }
-                    }
-                    transition={{
-                      duration: 2.4,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
+                    animate={shouldReduceMotion ? { x: '0%' } : { x: ['-65%', '100%'] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
                     className="h-full w-2/3 rounded-full bg-gradient-to-r from-teal-400 via-emerald-300 to-amber-300"
                   />
                 </div>
@@ -209,23 +212,26 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                   onClick={onEnter}
                   className="group inline-flex min-h-[50px] items-center gap-3 rounded-full bg-white px-7 py-3 text-sm font-bold text-clinic-obsidian shadow-atelier-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  <span>Enter Royal Care Clinic</span>
+                  <span>{t('introEnter')}</span>
                   <ArrowRight className="h-4 w-4 text-clinic-teal transition-transform group-hover:translate-x-1" />
                 </button>
               </div>
             </div>
 
-            {/* Right: Cute Animated Doctor & Staff Chatting Scene */}
+            {/* Cute Animated Doctor & Staff Chatting Scene */}
             <div className="lg:col-span-7">
               <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-b from-white/12 to-white/5 p-5 shadow-atelier-lg backdrop-blur-xl sm:p-7">
-                {/* Floating Looping Speech Bubble */}
                 <div className="min-h-[84px]">
                   <AnimatePresence mode="wait">
                     <motion.div
-                      key={turnIdx}
-                      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.97 }}
+                      key={`${lang}-${turnIdx}`}
+                      initial={
+                        shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.97 }
+                      }
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8, scale: 0.97 }}
+                      exit={
+                        shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8, scale: 0.97 }
+                      }
                       transition={SPRING_CALM}
                       className={`mx-auto max-w-md rounded-2xl border px-4 py-3 shadow-atelier ${
                         doctorTalking
@@ -235,7 +241,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-clinic-teal">
-                          {currentTurn.label}
+                          {lang === 'my' ? currentTurn.labelMy : currentTurn.labelEn}
                         </span>
                         <span className="flex items-center gap-1">
                           {[0, 1, 2].map((dot) => (
@@ -257,13 +263,12 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                         </span>
                       </div>
                       <p className="mt-1 text-sm font-medium leading-snug text-clinic-ink">
-                        {currentTurn.line}
+                        {lang === 'my' ? currentTurn.lineMy : currentTurn.lineEn}
                       </p>
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                {/* Illustrated Cute Doctor & Staff Characters in Clinic Lobby */}
                 <div className="mt-3">
                   <svg
                     viewBox="0 0 640 310"
@@ -279,34 +284,59 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                       </linearGradient>
                     </defs>
 
-                    {/* Arched Sunset Clinic Window */}
                     <path
                       d="M170 250 L170 110 A150 110 0 0 1 470 110 L470 250 Z"
                       fill="url(#clinicWindowSky)"
                       stroke="rgba(255,255,255,0.45)"
                       strokeWidth="3"
                     />
-                    {/* Subtle Swaying Window Plant */}
                     <motion.g
                       style={{ transformOrigin: '205px 250px' }}
-                      animate={
-                        shouldReduceMotion ? undefined : { rotate: [-2, 2, -2] }
-                      }
+                      animate={shouldReduceMotion ? undefined : { rotate: [-2, 2, -2] }}
                       transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
                     >
-                      <path d="M205 248 Q195 210 180 185" stroke="#0B5D57" strokeWidth="5" strokeLinecap="round" fill="none" />
-                      <path d="M205 248 Q218 205 232 182" stroke="#0F766E" strokeWidth="5" strokeLinecap="round" fill="none" />
-                      <ellipse cx="180" cy="182" rx="14" ry="8" fill="#10B981" transform="rotate(-25 180 182)" />
-                      <ellipse cx="232" cy="178" rx="14" ry="8" fill="#34D399" transform="rotate(22 232 178)" />
+                      <path
+                        d="M205 248 Q195 210 180 185"
+                        stroke="#0B5D57"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <path
+                        d="M205 248 Q218 205 232 182"
+                        stroke="#0F766E"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                      <ellipse
+                        cx="180"
+                        cy="182"
+                        rx="14"
+                        ry="8"
+                        fill="#10B981"
+                        transform="rotate(-25 180 182)"
+                      />
+                      <ellipse
+                        cx="232"
+                        cy="178"
+                        rx="14"
+                        ry="8"
+                        fill="#34D399"
+                        transform="rotate(22 232 178)"
+                      />
                     </motion.g>
 
-                    {/* Warm Clinic Counter */}
                     <rect x="44" y="246" width="552" height="44" rx="18" fill="#F7F8F6" />
                     <rect x="44" y="246" width="552" height="10" rx="5" fill="#E6F4F1" />
 
-                    {/* Cute Steaming Tea Cup on Desk */}
                     <rect x="304" y="226" width="32" height="20" rx="6" fill="#0F766E" />
-                    <path d="M336 230 Q344 230 344 236 Q344 242 336 242" stroke="#0F766E" strokeWidth="3" fill="none" />
+                    <path
+                      d="M336 230 Q344 230 344 236 Q344 242 336 242"
+                      stroke="#0F766E"
+                      strokeWidth="3"
+                      fill="none"
+                    />
                     <motion.path
                       d="M314 220 Q310 210 316 202 M324 220 Q328 210 322 200"
                       stroke="#FFFFFF"
@@ -321,7 +351,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                       transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
                     />
 
-                    {/* LEFT CHARACTER: Cute Doctor */}
+                    {/* Doctor */}
                     <motion.g
                       animate={
                         shouldReduceMotion
@@ -330,13 +360,15 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                             ? { y: [0, -5, 0], rotate: [0, 1.2, 0] }
                             : { y: [0, -2, 0] }
                       }
-                      transition={{ duration: doctorTalking ? 1.4 : 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                      transition={{
+                        duration: doctorTalking ? 1.4 : 2.8,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
                       style={{ transformOrigin: '205px 245px' }}
                     >
-                      {/* Coat & Teal Scrubs */}
                       <path d="M148 246 C148 190 262 190 262 246 Z" fill="#FFFFFF" />
                       <path d="M188 196 L205 246 L222 196 Z" fill="#0F766E" />
-                      {/* Stethoscope */}
                       <path
                         d="M178 195 Q172 228 205 234 Q238 228 232 195"
                         stroke="#111C18"
@@ -344,26 +376,29 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                         strokeLinecap="round"
                         fill="none"
                       />
-                      <circle cx="205" cy="235" r="7" fill="#52635C" stroke="#FFFFFF" strokeWidth="2" />
-                      {/* Head */}
+                      <circle
+                        cx="205"
+                        cy="235"
+                        r="7"
+                        fill="#52635C"
+                        stroke="#FFFFFF"
+                        strokeWidth="2"
+                      />
                       <circle cx="205" cy="148" r="38" fill="#F3C6A5" />
-                      {/* Hair */}
-                      <path d="M167 142 C169 108 241 108 243 142 C233 124 180 124 167 142 Z" fill="#1E293B" />
-                      {/* Rosy Cheeks */}
+                      <path
+                        d="M167 142 C169 108 241 108 243 142 C233 124 180 124 167 142 Z"
+                        fill="#1E293B"
+                      />
                       <ellipse cx="182" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
                       <ellipse cx="228" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
-                      {/* Blinking Eyes */}
                       <motion.g
                         style={{ transformOrigin: '205px 146px' }}
-                        animate={
-                          shouldReduceMotion ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }
-                        }
+                        animate={shouldReduceMotion ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }}
                         transition={{ duration: 4, repeat: Infinity, times: [0, 0.88, 0.92, 0.96, 1] }}
                       >
                         <circle cx="190" cy="146" r="4" fill="#111C18" />
                         <circle cx="220" cy="146" r="4" fill="#111C18" />
                       </motion.g>
-                      {/* Animated Talking Smile */}
                       <motion.path
                         d={doctorTalking ? 'M195 162 Q205 173 215 162 Z' : 'M195 163 Q205 171 215 163'}
                         fill={doctorTalking ? '#D95D39' : 'none'}
@@ -378,7 +413,6 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                         transition={{ duration: 0.45, repeat: Infinity }}
                         style={{ transformOrigin: '205px 164px' }}
                       />
-                      {/* Waving Clipboard Hand */}
                       <motion.g
                         style={{ transformOrigin: '252px 225px' }}
                         animate={
@@ -394,7 +428,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                       </motion.g>
                     </motion.g>
 
-                    {/* RIGHT CHARACTER: Cute Reception Staff */}
+                    {/* Reception Staff */}
                     <motion.g
                       animate={
                         shouldReduceMotion
@@ -403,34 +437,33 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                             ? { y: [0, -5, 0], rotate: [0, -1.2, 0] }
                             : { y: [0, -2, 0] }
                       }
-                      transition={{ duration: staffTalking ? 1.4 : 2.8, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                      transition={{
+                        duration: staffTalking ? 1.4 : 2.8,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                        delay: 0.3,
+                      }}
                       style={{ transformOrigin: '435px 245px' }}
                     >
-                      {/* Uniform */}
                       <path d="M380 246 C380 192 490 192 490 246 Z" fill="#0F766E" />
                       <path d="M418 196 L435 246 L452 196 Z" fill="#E6F4F1" />
-                      {/* Staff ID Badge */}
                       <rect x="448" y="216" width="18" height="12" rx="3" fill="#FFFFFF" />
-                      {/* Head */}
                       <circle cx="435" cy="148" r="37" fill="#F5CBA7" />
-                      {/* Hair Bun + Bangs */}
                       <circle cx="468" cy="126" r="14" fill="#1E293B" />
-                      <path d="M398 142 C400 108 470 108 472 142 C455 122 414 124 398 142 Z" fill="#1E293B" />
-                      {/* Rosy Cheeks */}
+                      <path
+                        d="M398 142 C400 108 470 108 472 142 C455 122 414 124 398 142 Z"
+                        fill="#1E293B"
+                      />
                       <ellipse cx="412" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
                       <ellipse cx="458" cy="157" rx="6" ry="3.5" fill="#F4978E" opacity="0.55" />
-                      {/* Blinking Eyes */}
                       <motion.g
                         style={{ transformOrigin: '435px 146px' }}
-                        animate={
-                          shouldReduceMotion ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }
-                        }
+                        animate={shouldReduceMotion ? undefined : { scaleY: [1, 1, 0.1, 1, 1] }}
                         transition={{ duration: 3.6, repeat: Infinity, times: [0, 0.86, 0.91, 0.96, 1] }}
                       >
                         <circle cx="420" cy="146" r="4" fill="#111C18" />
                         <circle cx="450" cy="146" r="4" fill="#111C18" />
                       </motion.g>
-                      {/* Animated Talking Smile */}
                       <motion.path
                         d={staffTalking ? 'M425 162 Q435 173 445 162 Z' : 'M425 163 Q435 171 445 163'}
                         fill={staffTalking ? '#D95D39' : 'none'}
@@ -445,7 +478,6 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                         transition={{ duration: 0.45, repeat: Infinity }}
                         style={{ transformOrigin: '435px 164px' }}
                       />
-                      {/* Tablet & Wave Hand */}
                       <motion.g
                         style={{ transformOrigin: '386px 225px' }}
                         animate={
@@ -461,7 +493,6 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                       </motion.g>
                     </motion.g>
 
-                    {/* Cute Floating Heart/Sparkle between Doctor & Staff */}
                     <motion.g
                       animate={
                         shouldReduceMotion
@@ -479,11 +510,10 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
                   </svg>
                 </div>
 
-                {/* Conversation Loop Indicator Dots */}
                 <div className="mt-2 flex items-center justify-center gap-2">
                   {DIALOGUE_LOOP.map((item, idx) => (
                     <button
-                      key={item.line}
+                      key={item.lineEn}
                       type="button"
                       onClick={() => setTurnIdx(idx)}
                       aria-label={`Dialogue beat ${idx + 1}`}
@@ -497,10 +527,9 @@ export const IntroScene: React.FC<IntroSceneProps> = ({
             </div>
           </div>
 
-          {/* Bottom Cinematic Footer */}
           <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-5 text-xs text-white/60 sm:px-8 sm:pb-7">
-            <span>Chanayethazan Township · 08:00 – 20:00 MMT</span>
-            <span className="hidden sm:inline">Press Enter or click Enter Royal Care Clinic</span>
+            <span>{t('introHours')}</span>
+            <span className="hidden sm:inline">{t('introHint')}</span>
           </div>
         </motion.div>
       )}

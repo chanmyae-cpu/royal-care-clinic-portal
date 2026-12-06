@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clock, MapPin, PhoneCall, ShieldCheck, Video } from 'lucide-react';
+import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta } from '../../types/clinic';
 import {
   AnimatedCounter,
@@ -28,10 +29,12 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
   onScrollToBooking,
   onSelectSpecialty,
 }) => {
+  const { t, tSpecialty } = useAppSettings();
+
   return (
     <footer
       id="chapter-trust"
-      className="relative scroll-mt-24 overflow-hidden bg-clinic-obsidian pb-16 pt-24 text-clinic-canvas lg:pt-28"
+      className="relative scroll-mt-24 overflow-hidden bg-clinic-obsidian pb-16 pt-24 text-clinic-canvas dark:border-t dark:border-white/10 lg:pt-28"
     >
       <div
         aria-hidden="true"
@@ -45,11 +48,9 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="mb-12 max-w-2xl">
-          <span className="text-xs font-semibold text-clinic-sage">
-            Royal Care Clinic · Mandalay
-          </span>
+          <span className="text-xs font-semibold text-clinic-sage">{t('footerBadge')}</span>
           <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            <MaskedTextReveal lines={['Calm, protected healthcare built for Mandalay.']} />
+            <MaskedTextReveal lines={[t('footerHeading')]} />
           </h2>
         </div>
 
@@ -57,9 +58,9 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
           <SpotlightBorderCard variant="obsidian" className="p-7 lg:col-span-7">
             <div className="flex h-full flex-col justify-between gap-8">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-clinic-sage">Live Clinic Numbers</span>
+                <span className="text-xs font-semibold text-clinic-sage">{t('footerNumbers')}</span>
                 <span className="rounded-full border border-obsidian-hairline bg-white/5 px-3 py-1 text-xs font-medium text-emerald-300">
-                  Real-Time Sync
+                  {t('footerRealtime')}
                 </span>
               </div>
 
@@ -69,20 +70,20 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
                     value={meta?.total_specialists ?? 8}
                     className="text-4xl font-bold text-white"
                   />
-                  <p className="mt-1.5 text-xs text-white/70">Senior Specialists</p>
+                  <p className="mt-1.5 text-xs text-white/70">{t('footerDoctorsStat')}</p>
                 </div>
                 <div>
                   <AnimatedCounter
                     value={meta?.total_open_slots_today ?? 0}
                     className="text-4xl font-bold text-clinic-sage"
                   />
-                  <p className="mt-1.5 text-xs text-white/70">Open Slots Today</p>
+                  <p className="mt-1.5 text-xs text-white/70">{t('footerOpenStat')}</p>
                 </div>
                 <div>
                   <span className="font-mono text-4xl font-bold tabular-nums text-white">
                     &lt;15s
                   </span>
-                  <p className="mt-1.5 text-xs text-white/70">Average Booking Lock</p>
+                  <p className="mt-1.5 text-xs text-white/70">{t('footerSpeedStat')}</p>
                 </div>
               </div>
             </div>
@@ -90,7 +91,9 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
 
           <SpotlightBorderCard variant="obsidian" className="p-7 lg:col-span-5">
             <div className="flex h-full flex-col justify-between gap-6">
-              <span className="text-xs font-semibold text-clinic-sage">Visit &amp; Hotline</span>
+              <span className="text-xs font-semibold text-clinic-sage">
+                {t('footerVisitHotline')}
+              </span>
 
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
@@ -103,13 +106,13 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
                 <div className="flex items-center gap-3">
                   <Clock className="h-4 w-4 shrink-0 text-clinic-sage" />
                   <span className="font-mono text-xs tabular-nums text-white/80">
-                    Daily {meta?.hours || '08:00 – 20:00 MMT'}
+                    Daily 8:00 AM – 8:00 PM MMT
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
                   <PhoneCall className="h-4 w-4 shrink-0 text-clinic-terracotta" />
                   <div>
-                    <span className="block text-[11px] text-white/60">Urgent Reception Desk</span>
+                    <span className="block text-[11px] text-white/60">{t('footerUrgentDesk')}</span>
                     <span className="font-mono text-sm font-semibold tabular-nums text-white">
                       {meta?.reception_hotline || '+95 9 788 410 200'}
                     </span>
@@ -123,19 +126,17 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
             <div className="flex h-full flex-col justify-between gap-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-clinic-sage">
-                  Security &amp; Privacy Shield
+                  {t('footerPrivacyTag')}
                 </span>
                 <ShieldCheck className="h-5 w-5 text-clinic-sage" />
               </div>
 
               <div>
                 <h3 className="font-display text-2xl font-bold text-white">
-                  Protected Patient Data
+                  {t('footerPrivacyTitle')}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-white/75">
-                  Staff logins are shielded by 5-attempt lockout, DDoS rate limits, and token
-                  revocation. Patient phones stay masked in staff schedules until explicitly
-                  revealed and logged.
+                  {t('footerPrivacyDesc')}
                 </p>
               </div>
             </div>
@@ -144,18 +145,15 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
           <SpotlightBorderCard variant="obsidian" className="p-7 lg:col-span-7">
             <div className="flex h-full flex-col justify-between gap-6">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-clinic-sage">Departments</span>
+                <span className="text-xs font-semibold text-clinic-sage">{t('footerDeptTag')}</span>
                 <Video className="h-5 w-5 text-clinic-sage" />
               </div>
 
               <div>
                 <h3 className="font-display text-2xl font-bold text-white">
-                  In-Clinic Suites &amp; Video Consultations
+                  {t('footerDeptTitle')}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-white/75">
-                  Visit our Chanayethazan clinic suites in person or book an online Video
-                  Consultation across Upper Myanmar.
-                </p>
+                <p className="mt-3 text-sm leading-relaxed text-white/75">{t('footerDeptDesc')}</p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
                   {FOOTER_SPECIALTIES.map((spec) => (
@@ -165,7 +163,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
                       onClick={() => onSelectSpecialty(spec)}
                       className="min-h-[38px] rounded-full border border-obsidian-hairline bg-white/5 px-3.5 text-xs font-medium text-white/90 transition-colors hover:border-clinic-sage/50 hover:bg-white/10"
                     >
-                      {spec}
+                      {tSpecialty(spec)}
                     </button>
                   ))}
                 </div>
@@ -177,14 +175,12 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
         <div className="mt-20 border-t border-obsidian-hairline pt-14">
           <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
             <div>
-              <span className="text-xs font-semibold text-clinic-sage">Ready to visit?</span>
-              <h2 className="editorial-display mt-2 text-white">
-                Specialist care without the wait.
-              </h2>
+              <span className="text-xs font-semibold text-clinic-sage">{t('footerReady')}</span>
+              <h2 className="editorial-display mt-2 text-white">{t('footerClosing')}</h2>
             </div>
 
             <MagneticButton variant="obsidian" onClick={onScrollToBooking}>
-              Book Your Appointment
+              {t('footerBookBtn')}
             </MagneticButton>
           </div>
 
@@ -193,7 +189,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
             <div className="flex flex-wrap gap-6">
               <span>Asia/Yangon (MMT)</span>
               <span>Chanayethazan Township</span>
-              <span>Database: {(meta?.db_engine || 'sqlite').toUpperCase()}</span>
+              <span>Real-Time Slot Protection</span>
             </div>
           </div>
         </div>

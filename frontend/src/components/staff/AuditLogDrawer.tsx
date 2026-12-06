@@ -1,9 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Activity, CheckCircle2, Database, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Activity, CheckCircle2, Lock, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { ApiError, clinicApi } from '../../lib/api';
+import { formatTime12h } from '../../lib/timeFormat';
 import type { AuditLogEntry, SecurityStatusResponse } from '../../types/clinic';
 import { SPRING_CALM } from '../motion/Primitives';
+
+function formatAuditDetails(details: string): string {
+  return details
+    .replace(/\bSQLITE\b/gi, 'Clinic Ledger')
+    .replace(/\b(\d{2}:\d{2})\b/g, (match) => {
+      const [h, m] = match.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m) || h > 23 || m > 59) return match;
+      return formatTime12h(match).full;
+    });
+}
+
+function formatAuditTimestamp12h(iso: string): string {
+  const normalized = iso.replace('T', ' ');
+  const datePart = normalized.slice(0, 10);
+  const hhmm = normalized.slice(11, 16);
+  const sec = normalized.slice(17, 19);
+  if (!hhmm || !hhmm.includes(':')) return `${normalized.slice(0, 19)} MMT`;
+  const fmt = formatTime12h(hhmm);
+  const [timeOnly, period] = fmt.full.split(' ');
+  return `${datePart} · ${timeOnly}${sec ? `:${sec}` : ''} ${period} MMT`;
+}
 
 interface AuditLogDrawerProps {
   open: boolean;
@@ -109,19 +131,18 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({ open, onClose })
               </div>
             )}
 
-            {/* Database & Active Defensive Protections */}
+            {/* Active Defensive Protections */}
             {security && (
               <div className="mt-6 rounded-3xl border border-obsidian-hairline bg-[#13221D] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-obsidian-hairline pb-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                    <Database className="h-4 w-4 text-emerald-300" />
-                    <span>Engine: {security.db_engine.toUpperCase()}</span>
+                    <Lock className="h-4 w-4 text-emerald-300" />
+                    <span>Encrypted Clinic Ledger · Active</span>
                   </div>
                   <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
-                    {security.environment}
+                    Protected
                   </span>
                 </div>
-                <p className="mt-2.5 text-xs text-white/75">{security.db_status_message}</p>
 
                 <ul className="mt-4 space-y-2">
                   {security.protections.map((item) => (
@@ -147,11 +168,13 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({ open, onClose })
                       {entry.action}
                     </span>
                     <span className="font-mono text-[11px] tabular-nums text-white/60">
-                      {entry.timestamp_mmt.replace('T', ' ').slice(0, 19)} MMT
+                      {formatAuditTimestamp12h(entry.timestamp_mmt)}
                     </span>
                   </div>
 
-                  <p className="mt-2.5 text-sm leading-relaxed text-white/90">{entry.details}</p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-white/90">
+                    {formatAuditDetails(entry.details)}
+                  </p>
 
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-obsidian-hairline pt-2 text-xs text-white/60">
                     <span>

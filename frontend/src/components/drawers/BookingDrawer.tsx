@@ -10,12 +10,15 @@ import {
   X,
 } from 'lucide-react';
 import { ApiError, clinicApi, formatMmk, formatMmtDateChip } from '../../lib/api';
+import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
+import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type {
   AppointmentOut,
   SelectedSlotTarget,
   UserProfile,
   VisitMode,
 } from '../../types/clinic';
+import { DoctorAvatar } from '../DoctorAvatar';
 import { MagneticButton, SPRING_CALM } from '../motion/Primitives';
 import { DigitalPass3D } from './DigitalPass3D';
 
@@ -46,6 +49,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [confirmedAppointment, setConfirmedAppointment] = useState<AppointmentOut | null>(null);
+  const { t, tSpecialty } = useAppSettings();
 
   useEffect(() => {
     if (!target) {
@@ -131,16 +135,16 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={SPRING_CALM}
-            className="atelier-scroll relative z-10 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-hairline bg-white p-6 shadow-atelier-lg sm:p-8"
+            className="atelier-scroll relative z-10 flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-hairline bg-white p-6 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:p-8"
           >
-            <div className="flex items-center justify-between border-b border-hairline pb-5">
+            <div className="flex items-center justify-between border-b border-hairline pb-5 dark:border-white/10">
               <div>
-                <span className="text-xs font-semibold text-clinic-teal">
+                <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                   {confirmedAppointment ? 'Reservation Confirmed' : 'Appointment Details'}
                 </span>
                 <h2
                   id="booking-drawer-title"
-                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink"
+                  className="mt-1 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1]"
                 >
                   {confirmedAppointment ? 'Booking Complete' : 'Confirm Consultation'}
                 </h2>
@@ -150,7 +154,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close booking drawer"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline text-clinic-slate transition-colors hover:bg-clinic-canvas hover:text-clinic-ink"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hairline text-clinic-slate transition-colors hover:bg-clinic-canvas hover:text-clinic-ink dark:border-white/10 dark:text-[#9BB2A9] dark:hover:bg-[#192D26] dark:hover:text-[#EEF4F1]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -184,49 +188,65 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                     exit={{ opacity: 0 }}
                     className="space-y-6"
                   >
-                    <div className="rounded-3xl border border-hairline bg-clinic-canvas p-5">
+                    <div className="rounded-3xl border border-hairline bg-clinic-canvas p-5 dark:border-white/10 dark:bg-[#192D26]">
                       <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink">
-                            {target.doctor.specialty}
-                          </span>
-                          <h3 className="mt-2 font-display text-xl font-bold text-clinic-ink">
-                            {target.doctor.name}
-                          </h3>
-                          <p className="text-xs text-clinic-slate">{target.doctor.room_number}</p>
+                        <div className="flex items-center gap-3.5">
+                          <DoctorAvatar
+                            doctorId={target.doctor.id}
+                            name={target.doctor.name}
+                            specialty={target.doctor.specialty}
+                            size="md"
+                          />
+                          <div>
+                            <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                              {tSpecialty(target.doctor.specialty)}
+                            </span>
+                            <h3 className="mt-1.5 font-display text-xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
+                              {target.doctor.name}
+                            </h3>
+                            <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                              {target.doctor.room_number}
+                            </p>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className="block text-[11px] font-medium text-clinic-slate">
-                            Fee
+                        <div className="shrink-0 text-right">
+                          <span className="block text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                            {t('dirFee')}
                           </span>
-                          <span className="font-mono text-base font-semibold tabular-nums text-clinic-ink">
+                          <span className="font-mono text-base font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
                             {formatMmk(target.doctor.fee_mmk)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-hairline pt-4 font-mono text-xs tabular-nums text-clinic-ink">
+                      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-hairline pt-4 font-mono text-xs tabular-nums text-clinic-ink dark:border-white/10 dark:text-[#EEF4F1]">
                         <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-clinic-teal" />
+                          <Calendar className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                           {formatMmtDateChip(target.slotDate, todayIso).fullLabel}
                         </span>
                         <span className="inline-flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5 text-clinic-teal" />
-                          {target.slotTime} MMT
+                          <Clock className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                          <DaypartIcon
+                            daypart={formatTime12h(target.slotTime).daypart}
+                            className="h-3.5 w-3.5"
+                          />
+                          {formatTime12h(target.slotTime).full} MMT
                         </span>
                       </div>
                     </div>
 
                     <div>
-                      <span className="mb-2 block text-xs font-semibold text-clinic-ink">
+                      <span className="mb-2 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
                         Consultation Mode
                       </span>
-                      <div className="relative isolate grid grid-cols-2 gap-2 rounded-2xl border border-hairline bg-clinic-canvas p-1.5">
+                      <div className="relative isolate grid grid-cols-2 gap-2 rounded-2xl border border-hairline bg-clinic-canvas p-1.5 dark:border-white/10 dark:bg-[#0B1411]">
                         <button
                           type="button"
                           onClick={() => setVisitMode('IN_CLINIC')}
                           className={`relative flex min-h-[44px] items-center justify-center rounded-xl text-xs font-semibold transition-colors ${
-                            visitMode === 'IN_CLINIC' ? 'text-white' : 'text-clinic-slate'
+                            visitMode === 'IN_CLINIC'
+                              ? 'text-white'
+                              : 'text-clinic-slate dark:text-[#9BB2A9]'
                           }`}
                         >
                           {visitMode === 'IN_CLINIC' && (
@@ -247,7 +267,9 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                           disabled={!target.doctor.supports_video}
                           onClick={() => setVisitMode('VIDEO')}
                           className={`relative flex min-h-[44px] items-center justify-center rounded-xl text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                            visitMode === 'VIDEO' ? 'text-white' : 'text-clinic-slate'
+                            visitMode === 'VIDEO'
+                              ? 'text-white'
+                              : 'text-clinic-slate dark:text-[#9BB2A9]'
                           }`}
                         >
                           {visitMode === 'VIDEO' && target.doctor.supports_video && (
@@ -279,7 +301,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                       <div>
                         <label
                           htmlFor="booking-patient-name"
-                          className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                          className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                         >
                           Patient Full Name
                         </label>
@@ -290,7 +312,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                           value={patientName}
                           onChange={(e) => setPatientName(e.target.value)}
                           placeholder="e.g. Daw May Thu Kyaw"
-                          className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white"
+                          className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                         />
                       </div>
 
@@ -298,7 +320,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                         <div>
                           <label
                             htmlFor="booking-patient-phone"
-                            className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                            className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                           >
                             Myanmar Phone
                           </label>
@@ -309,14 +331,14 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                             value={patientPhone}
                             onChange={(e) => setPatientPhone(e.target.value)}
                             placeholder="09 788 410 200"
-                            className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 font-mono text-sm tabular-nums text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white"
+                            className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 font-mono text-sm tabular-nums text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                           />
                         </div>
 
                         <div>
                           <label
                             htmlFor="booking-patient-email"
-                            className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                            className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                           >
                             Email Address
                           </label>
@@ -327,7 +349,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                             value={patientEmail}
                             onChange={(e) => setPatientEmail(e.target.value)}
                             placeholder="name@example.mm"
-                            className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white"
+                            className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                           />
                         </div>
                       </div>
@@ -335,7 +357,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                       <div>
                         <label
                           htmlFor="booking-reason"
-                          className="mb-1.5 block text-xs font-semibold text-clinic-ink"
+                          className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                         >
                           Brief Reason for Visit
                         </label>
@@ -346,7 +368,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                           value={reason}
                           onChange={(e) => setReason(e.target.value)}
                           placeholder="Describe main symptoms, follow-up needs, or questions..."
-                          className="w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 p-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white"
+                          className="w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 p-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                         />
                       </div>
 
@@ -354,12 +376,12 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                         <MagneticButton type="submit" disabled={submitting} className="w-full">
                           {submitting
                             ? 'Locking your time slot...'
-                            : `Confirm & Book ${target.slotTime} MMT`}
+                            : `Confirm & Book ${formatTime12h(target.slotTime).full} MMT`}
                         </MagneticButton>
                       </div>
 
-                      <p className="flex items-center justify-center gap-1.5 text-xs text-clinic-slate">
-                        <Lock className="h-3.5 w-3.5 text-clinic-teal" />
+                      <p className="flex items-center justify-center gap-1.5 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                        <Lock className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                         Atomic slot protection · Free cancel up to 2 hours before
                       </p>
                     </form>
