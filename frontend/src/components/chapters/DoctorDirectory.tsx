@@ -438,12 +438,14 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                             {doctor.bio}
                           </p>
 
-                          {/* Clean Metadata & Next Available Chip */}
+                          {/* Clean Metadata & Consultation Modes */}
                           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 py-1 font-medium dark:border-white/10 dark:bg-[#192D26]">
-                              <Building2 className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                              {doctor.room_number}
-                            </span>
+                            {doctor.supports_in_clinic && (
+                              <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 py-1 font-medium dark:border-white/10 dark:bg-[#192D26]">
+                                <Building2 className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                                In-Clinic Visit
+                              </span>
+                            )}
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 py-1 font-medium dark:border-white/10 dark:bg-[#192D26]">
                               <Languages className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                               {doctor.languages.join(', ')}

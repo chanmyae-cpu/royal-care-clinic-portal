@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  BookOpen,
   CalendarCheck2,
   CheckCircle2,
-  HelpCircle,
+  Lock,
   Search,
+  ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useAppSettings } from '../contexts/AppSettingsContext';
@@ -19,11 +21,7 @@ interface TutorialOverlayProps {
   onClose: () => void;
 }
 
-export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
-  open,
-  mode,
-  onClose,
-}) => {
+export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, mode, onClose }) => {
   const { lang, t } = useAppSettings();
   const [step, setStep] = useState(0);
 
@@ -47,35 +45,35 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       ? [
           {
             icon: Search,
-            title: '၁။ အထူးကုဆရာဝန်နှင့် အချိန်ရွေးချယ်ပါ',
-            body: 'အထူးကုဌာန၊ ရက်စွဲနှင့် နံနက်/နေ့လယ်/ညနေ (AM/PM) အချိန်များဖြင့် ဆရာဝန်ကို အလွယ်တကူ ရှာဖွေနိုင်ပါသည်။',
+            title: '၁။ သင့်တော်သော အထူးကု နှင့် AM/PM အချိန် ရှာဖွေပါ',
+            body: 'ရောဂါလက္ခဏာ သို့မဟုတ် အထူးကုဌာနဖြင့် ရှာဖွေပြီး နံနက်၊ နေ့လယ်၊ ညနေ အချိန်လွတ်များကို ရွေးချယ်နိုင်ပါသည်။',
           },
           {
-            icon: Sparkles,
-            title: '၂။ ရက်ချိန်းယူပြီး 3D ဒစ်ဂျစ်တယ်ကတ် ရယူပါ',
-            body: 'အချိန်တစ်ခုကိုနှိပ်ပြီး အချက်အလက်ဖြည့်ပါက RCC-XXXX ကုဒ်ပါသော ဒစ်ဂျစ်တယ်ကတ် ချက်ချင်းထွက်လာပါမည်။',
+            icon: Lock,
+            title: '၂။ ဝန်ထမ်းစာရင်းတွင် လူနာနံပါတ် PT-XXXX ဖြင့်သာ သိမ်းဆည်းသည်',
+            body: 'သင်၏ အမည်အရင်းကို သင်၏ ဒစ်ဂျစ်တယ်ကတ်တွင်သာ ပြသမည်ဖြစ်ပြီး ဝန်ထမ်းများ ဘက်တွင် လူနာနံပါတ် PT-XXXX နှင့် ရက်ချိန်းအချက်အလက်ကိုသာ ကြည့်နိုင်ပါသည်။',
           },
           {
             icon: CalendarCheck2,
-            title: '၃။ အချိန်ပြောင်းခြင်းနှင့် ပယ်ဖျက်ခြင်း',
-            body: 'ကျွန်ုပ်၏ရက်ချိန်းများ မှတစ်ဆင့် ရက်ချိန်းမတိုင်မီ ၂ နာရီအထိ အချိန်ပြောင်းလဲခြင်း သို့မဟုတ် ပယ်ဖျက်ခြင်း ပြုလုပ်နိုင်ပါသည်။',
+            title: '၃။ ဒစ်ဂျစ်တယ်ကတ် နှင့် အွန်လိုင်း ပြင်ဆင်မှု',
+            body: 'ရက်ချိန်းယူပြီးသည်နှင့် ကူးယူခြင်းမှ ကာကွယ်ထားသော ဒစ်ဂျစ်တယ်ကတ် ရရှိမည်ဖြစ်ပြီး ၂ နာရီ ကြို၍ အွန်လိုင်းမှ ပြောင်းလဲ/ပယ်ဖျက်နိုင်ပါသည်။',
           },
         ]
       : [
           {
             icon: Search,
-            title: '1. Find Your Specialist & AM/PM Slot',
-            body: 'Search by department, doctor name, or symptom and pick any open Morning, Afternoon, or Evening time across 7 days.',
+            title: '1. Choose the Right Specialist for Your Symptoms',
+            body: 'Filter by department, search symptoms, and select any open Morning, Afternoon, or Evening AM/PM slot across the 7-day schedule.',
           },
           {
-            icon: Sparkles,
-            title: '2. Lock Your Slot & Receive a 3D Pass',
-            body: 'Choose In-Clinic or Video, confirm your visit details, and receive a unique RCC-XXXX digital pass instantly.',
+            icon: Lock,
+            title: '2. Privacy First: Saved to Staff UI Only as Patient No.',
+            body: 'Your real full name stays visible strictly to you. Staff and doctor desks record and display only your Patient Number (PT-XXXX) and visit slot.',
           },
           {
             icon: CalendarCheck2,
-            title: '3. Reschedule or Cancel Anytime Online',
-            body: 'Open My Bookings anytime to view your pass, reschedule to another open slot, or cancel up to 2 hours prior.',
+            title: '3. Manage, Reschedule, or Cancel Online Anytime',
+            body: 'Open My Bookings to inspect your Digital Clinic Pass, switch to a new slot, or cancel online up to 2 hours prior.',
           },
         ];
 
@@ -84,35 +82,35 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       ? [
           {
             icon: Stethoscope,
-            title: '၁။ Needs Action ဖြင့် လူနာစာရင်းကြည့်ပါ',
-            body: 'လာရောက်မည့်လူနာများကိုသာ ကြည့်ရန် Needs Action ခလုတ်ကို နှိပ်ပါ သို့မဟုတ် RCC ကုဒ်ဖြင့် ရှာပါ။',
+            title: '၁။ ဆရာဝန် နှင့် ဝန်ထမ်း ဝင်ရောက်ကြည့်ရှုခွင့် (RBAC)',
+            body: 'ဆရာဝန်များသည် မိမိ၏ လူနာနံပါတ်စာရင်း (PT-XXXX) ကိုသာ မြင်နိုင်ပြီး ဧည့်ကြိုဝန်ထမ်းသည် ဆရာဝန်အားလုံး၏ အချိန်ဇယားကို စီမံနိုင်သည်။',
           },
           {
             icon: CheckCircle2,
-            title: '၂။ Check In နှင့် Complete မှတ်တမ်း',
-            body: 'လူနာရောက်လာလျှင် Check In Patient နှိပ်ပါ။ စမ်းသပ်ပြီးလျှင် Complete & Note ဖြင့် မှတ်ချက်သိမ်းပါ။',
+            title: '၂။ Check In, Complete & Walk-In လုပ်ငန်းစဉ်',
+            body: 'PT-XXXX သို့မဟုတ် RCC ကုဒ်ဖြင့် ရှာပြီး Check In နှင့် Complete & Note များကို မှတ်တမ်းတင်နိုင်ပါသည်။ လူနာအမည်အရင်းကို မမြင်ရပါ။',
           },
           {
-            icon: ShieldCheck,
-            title: '၃။ ကိုယ်ရေးလုံခြုံမှုနှင့် Walk-In စာရင်း',
-            body: 'လူနာဖုန်းနံပါတ်ကို Show နှိပ်မှသာ မြင်နိုင်ပြီး မှတ်တမ်းတင်ထားပါသည်။ Walk-In လူနာများကိုလည်း ချက်ချင်းထည့်သွင်းနိုင်ပါသည်။',
+            icon: Trash2,
+            title: '၃။ လူနာ ဝင်ရောက်ခွင့် ဖျက်သိမ်းခြင်း နှင့် လုံခြုံရေး',
+            body: 'ဧည့်ကြိုဝန်ထမ်းသည် Patient Access စာရင်းမှတစ်ဆင့် လူနာဝင်ရောက်ခွင့်ကို ဖျက်သိမ်းနိုင်ပြီး ဖန်သားပြင်ရိုက်ကူးခြင်း နှင့် ကူးယူခြင်းမှ ကာကွယ်ထားပါသည်။',
           },
         ]
       : [
           {
             icon: Stethoscope,
-            title: '1. Focus on Incoming Visits Quickly',
-            body: 'Tap Needs Action to see waiting patients, switch between Cards and Table views, or search directly by patient name or RCC code.',
+            title: '1. What Doctors vs. Reception Staff Can Access',
+            body: 'Doctors access ONLY their own specialist queue & clinical notes. Reception Staff oversee all 8 queues, walk-ins, and slot holds. Neither role can see patients’ private real names.',
           },
           {
             icon: CheckCircle2,
-            title: '2. Check In & Record Clinical Notes',
-            body: 'Click Check In Patient when they arrive at reception, then Complete & Note after consultation to save follow-up guidance.',
+            title: '2. Daily Check-In, Clinical Notes & Walk-In Queue',
+            body: 'Search strictly by Patient No. (PT-XXXX) or RCC-XXXX booking code. Click Check In Patient on arrival and Complete & Note after consultation.',
           },
           {
-            icon: ShieldCheck,
-            title: '3. Protected Privacy & Slot Controls',
-            body: 'Tap Show to reveal masked patient phone numbers safely, add Walk-In patients in seconds, or Hold / Reopen open slots.',
+            icon: ShieldAlert,
+            title: '3. Deleting Patient Access & Copy / Capture Shield',
+            body: 'Reception Staff can open the Patient Access panel to revoke portal access or remove bookings by Patient No. Copy, cloning, and unfocused captures are automatically blocked.',
           },
         ];
 
@@ -144,30 +142,31 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={SPRING_CALM}
-            className="relative z-10 w-full max-w-lg overflow-hidden rounded-[2rem] border border-hairline bg-white p-7 shadow-atelier-lg dark:border-obsidian-hairline dark:bg-[#12211C] dark:text-[#EEF4F1]"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-[2rem] border border-hairline bg-white p-7 shadow-atelier-lg dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="inline-flex items-center gap-2 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-clinic-teal/20 dark:text-teal-200">
-                <HelpCircle className="h-3.5 w-3.5" />
+                <BookOpen className="h-3.5 w-3.5" />
                 <span>{mode === 'staff' ? t('tutStaffTag') : t('tutPatientTag')}</span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={t('tutSkip')}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline text-clinic-slate hover:text-clinic-ink dark:border-obsidian-hairline dark:text-white/70 dark:hover:text-white"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline text-clinic-slate hover:text-clinic-ink dark:border-white/15 dark:text-white/70 dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Clear Role Summary */}
-            <p className="mt-4 rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 text-xs leading-relaxed text-clinic-slate dark:border-obsidian-hairline dark:bg-[#0D1814] dark:text-white/75">
-              {mode === 'staff' ? t('tutStaffRoleSummary') : t('tutPatientRoleSummary')}
-            </p>
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 text-xs leading-relaxed text-clinic-slate dark:border-white/10 dark:bg-[#0B1411] dark:text-white/80">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
+              <p>{mode === 'staff' ? t('tutStaffRoleSummary') : t('tutPatientRoleSummary')}</p>
+            </div>
 
             {/* Animated Step Card */}
-            <div className="mt-5 min-h-[155px]">
+            <div className="mt-5 min-h-[160px]">
               <motion.div
                 key={`${mode}-${step}`}
                 initial={{ opacity: 0, x: 12 }}
@@ -186,7 +185,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
                     {active.title}
                   </h2>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-clinic-slate dark:text-white/80">
+                <p className="mt-3 text-sm leading-relaxed text-clinic-slate dark:text-white/85">
                   {active.body}
                 </p>
               </motion.div>
@@ -216,7 +215,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
                     key="tutorial-back-btn"
                     type="button"
                     onClick={() => setStep((s) => Math.max(0, s - 1))}
-                    className="min-h-[42px] rounded-full border border-hairline px-4 text-xs font-semibold text-clinic-slate hover:text-clinic-ink dark:border-obsidian-hairline dark:text-white/75 dark:hover:text-white"
+                    className="min-h-[42px] rounded-full border border-hairline px-4 text-xs font-semibold text-clinic-slate hover:text-clinic-ink dark:border-white/15 dark:text-white/75 dark:hover:text-white"
                   >
                     {t('tutBack')}
                   </button>

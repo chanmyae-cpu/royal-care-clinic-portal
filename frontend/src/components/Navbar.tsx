@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  BookOpen,
   CalendarCheck2,
-  HelpCircle,
   Languages,
   LogOut,
   Menu,
@@ -64,9 +64,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary clinic navigation"
-        className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-hairline bg-white/85 px-3 py-1.5 shadow-glass backdrop-blur-xl transition-colors dark:border-obsidian-hairline dark:bg-[#11201B]/85 sm:px-5"
+        className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-full border border-hairline bg-white/90 px-4 py-1.5 shadow-glass backdrop-blur-xl transition-colors dark:border-white/15 dark:bg-[#11201B]/90 sm:px-5"
       >
-        {/* Left: Brand Mark */}
+        {/* Left: Clean Brand Wordmark (No + box icon) */}
         <button
           type="button"
           onClick={() => {
@@ -74,21 +74,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             if (activeView === 'staff') onSwitchView('patient');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full pr-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal"
+          className="flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-full pr-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-clinic-teal text-white shadow-sm">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
-              <path
-                d="M12 5v14M5 12h14"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <span className="whitespace-nowrap font-display text-base font-bold tracking-tight text-clinic-ink dark:text-white sm:text-lg xl:text-xl">
+          <span className="whitespace-nowrap font-display text-base font-extrabold tracking-tight text-clinic-ink dark:text-white sm:text-lg xl:text-xl">
             {t('clinicName')}{' '}
-            <span className="hidden font-semibold text-clinic-teal dark:text-teal-400 sm:inline">
+            <span className="hidden font-semibold text-clinic-teal dark:text-emerald-400 sm:inline">
               {t('clinicSuffix')}
             </span>
           </span>
@@ -96,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Center (Desktop): Section Links for Patients OR View Switcher for Signed-In Staff */}
         {canAccessStaff ? (
-          <div className="relative isolate hidden shrink-0 items-center rounded-full border border-hairline bg-clinic-canvas p-1 dark:border-obsidian-hairline dark:bg-[#182B24] md:flex">
+          <div className="relative isolate hidden shrink-0 items-center rounded-full border border-hairline bg-clinic-canvas p-1 dark:border-white/10 dark:bg-[#182B24] md:flex">
             <button
               type="button"
               onClick={() => onSwitchView('patient')}
@@ -145,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onMouseEnter={() => setHoveredLink(item.id)}
                 onClick={() => onNavigateSection(item.id)}
-                className="relative isolate min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-clinic-ink transition-colors hover:text-clinic-teal dark:text-white/90 dark:hover:text-teal-300 xl:text-sm"
+                className="relative isolate min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-clinic-ink transition-colors hover:text-clinic-teal dark:text-white/90 dark:hover:text-emerald-300 xl:text-sm"
               >
                 {hoveredLink === item.id && (
                   <motion.span
@@ -167,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onReplayIntro}
             title={t('navIntro')}
             aria-label={t('navIntro')}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-slate transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-white/75 dark:hover:text-teal-300"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-slate transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-white/10 dark:bg-[#182B24] dark:text-white/75 dark:hover:text-emerald-300"
           >
             <PlayCircle className="h-4 w-4" />
           </button>
@@ -177,9 +167,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={onOpenTutorial}
             title={t('navGuide')}
             aria-label={t('navGuide')}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-slate transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-white/75 dark:hover:text-teal-300"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-2.5 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-white/10 dark:bg-[#182B24] dark:text-white dark:hover:text-emerald-300"
           >
-            <HelpCircle className="h-4 w-4" />
+            <BookOpen className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+            <span className="hidden xl:inline">{t('navGuide')}</span>
           </button>
 
           <button
@@ -187,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={toggleTheme}
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-ink transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-amber-300"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-ink transition-colors hover:border-clinic-teal/40 hover:text-clinic-teal dark:border-white/10 dark:bg-[#182B24] dark:text-amber-300"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -197,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={toggleLang}
             title="Switch language: English / မြန်မာ"
             aria-label="Switch language between English and Myanmar"
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-clinic-canvas px-2.5 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-white"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-clinic-canvas px-2.5 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/10 dark:bg-[#182B24] dark:text-white"
           >
             <Languages className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
             <span>{lang === 'en' ? 'EN' : 'MY'}</span>
@@ -207,9 +198,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenAppointments}
             aria-label={t('navMyBookings')}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/40 dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-white"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 hover:bg-clinic-sage/40 dark:border-white/10 dark:bg-[#182B24] dark:text-white"
           >
-            <CalendarCheck2 className="h-3.5 w-3.5 shrink-0 text-clinic-teal dark:text-teal-400" />
+            <CalendarCheck2 className="h-3.5 w-3.5 shrink-0 text-clinic-teal dark:text-emerald-400" />
             <span>{t('navMyBookings')}</span>
             <motion.span
               key={appointmentCount}
@@ -223,10 +214,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {user ? (
-            <div className="flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-white py-0.5 pl-2.5 pr-1 dark:border-obsidian-hairline dark:bg-[#182B24]">
-              <div className="hidden max-w-[110px] flex-col text-right lg:flex">
+            <div className="flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-white py-0.5 pl-2.5 pr-1 dark:border-white/10 dark:bg-[#182B24]">
+              <div className="hidden max-w-[115px] flex-col text-right lg:flex">
                 <span className="truncate whitespace-nowrap text-xs font-semibold leading-tight text-clinic-ink dark:text-white">
-                  {user.full_name}
+                  {user.patient_number && user.role === 'PATIENT'
+                    ? `${user.full_name} (${user.patient_number})`
+                    : user.full_name}
                 </span>
                 <span className="whitespace-nowrap text-[10px] font-medium text-clinic-slate dark:text-white/65">
                   {user.role === 'STAFF'
@@ -250,7 +243,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-ink/25 hover:bg-clinic-canvas dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-white"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-ink/25 hover:bg-clinic-canvas dark:border-white/10 dark:bg-[#182B24] dark:text-white"
             >
               <UserRound className="h-3.5 w-3.5 shrink-0 text-clinic-slate dark:text-white/70" />
               <span>{t('navSignIn')}</span>
@@ -259,7 +252,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {activeView === 'patient' && !canAccessStaff && (
             <div className="shrink-0">
-              <MagneticButton onClick={onBookNow} className="min-h-[38px] whitespace-nowrap px-4 py-1.5 text-xs">
+              <MagneticButton
+                onClick={onBookNow}
+                className="min-h-[38px] whitespace-nowrap px-4 py-1.5 text-xs"
+              >
                 {t('navBookVisit')}
               </MagneticButton>
             </div>
@@ -272,7 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-ink dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-amber-300"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-amber-300"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -281,9 +277,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={() => handleMobileAction(onOpenAppointments)}
             aria-label={t('navMyBookings')}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-2.5 text-xs font-semibold text-clinic-ink dark:border-obsidian-hairline dark:bg-[#182B24] dark:text-white"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-2.5 text-xs font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white"
           >
-            <CalendarCheck2 className="h-3.5 w-3.5 text-clinic-teal dark:text-teal-400" />
+            <CalendarCheck2 className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
             <span className="font-mono text-[11px] font-bold tabular-nums">{appointmentCount}</span>
           </button>
 
@@ -292,7 +288,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-ink text-white dark:border-obsidian-hairline dark:bg-clinic-teal"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-ink text-white dark:border-white/15 dark:bg-clinic-teal"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -307,11 +303,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-auto mx-auto mt-2 max-w-md rounded-3xl border border-hairline bg-white/95 p-4 shadow-atelier-lg backdrop-blur-xl dark:border-obsidian-hairline dark:bg-[#11201B]/95 md:hidden"
+            className="pointer-events-auto mx-auto mt-2 max-w-md rounded-3xl border border-hairline bg-white/95 p-4 shadow-atelier-lg backdrop-blur-xl dark:border-white/15 dark:bg-[#11201B]/95 md:hidden"
           >
             <div className="space-y-3">
               {canAccessStaff && (
-                <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-hairline bg-clinic-canvas p-1 dark:border-obsidian-hairline dark:bg-[#182B24]">
+                <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-hairline bg-clinic-canvas p-1 dark:border-white/10 dark:bg-[#182B24]">
                   <button
                     type="button"
                     onClick={() => handleMobileAction(() => onSwitchView('patient'))}
@@ -371,7 +367,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => handleMobileAction(onOpenTutorial)}
                   className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-2xl border border-hairline bg-clinic-canvas px-2 text-xs font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white"
                 >
-                  <HelpCircle className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                  <BookOpen className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                   <span>{t('navGuide')}</span>
                 </button>
                 <button
@@ -396,7 +392,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           ? t('roleStaff')
                           : user.role === 'DOCTOR'
                             ? t('roleDoctor')
-                            : t('rolePatient')}
+                            : `${t('rolePatient')} ${user.patient_number ?? ''}`}
                       </p>
                     </div>
                     <button

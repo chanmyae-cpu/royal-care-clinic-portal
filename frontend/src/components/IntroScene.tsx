@@ -1,6 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, X } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarClock,
+  CheckCircle2,
+  Languages,
+  Lock,
+  Moon,
+  Search,
+  ShieldCheck,
+  Stethoscope,
+  Sun,
+  UserCheck,
+  Users,
+  X,
+} from 'lucide-react';
 import { useAppSettings } from '../contexts/AppSettingsContext';
 import { SPRING_CALM } from './motion/Primitives';
 
@@ -8,64 +22,81 @@ interface IntroSceneProps {
   open: boolean;
   apiReady: boolean;
   onEnter: () => void;
+  onOpenAuth?: () => void;
 }
 
-interface DialogueTurn {
-  speaker: 'staff' | 'doctor';
-  labelEn: string;
-  labelMy: string;
-  lineEn: string;
-  lineMy: string;
+interface GuideSlide {
+  id: string;
+  roleLabelEn: string;
+  roleLabelMy: string;
+  titleEn: string;
+  titleMy: string;
+  descEn: string;
+  descMy: string;
 }
 
-const DIALOGUE_LOOP: DialogueTurn[] = [
+const GUIDE_SLIDES: GuideSlide[] = [
   {
-    speaker: 'staff',
-    labelEn: 'Reception Desk · Ma Aye',
-    labelMy: 'ဧည့်ကြိုဌာန · မအေး',
-    lineEn: 'Mingalaba Doctor! Today’s Mandalay schedule is synced and ready.',
-    lineMy: 'မင်္ဂလာပါဆရာ။ ယနေ့ မန္တလေးဆေးခန်းအချိန်ဇယား အားလုံးအသင့်ဖြစ်ပါပြီ။',
+    id: 'discover',
+    roleLabelEn: 'Step 1 · Patient Guide',
+    roleLabelMy: 'အဆင့် ၁ · လူနာ လမ်းညွှန်',
+    titleEn: 'Pick an appropriate specialist & AM/PM slot',
+    titleMy: 'သင့်တော်သော အထူးကုဆရာဝန် နှင့် AM/PM အချိန် ရွေးချယ်ပါ',
+    descEn:
+      'Filter by department or symptom, check fees, and select Morning, Afternoon, or Evening clinic slots.',
+    descMy:
+      'ဌာန သို့မဟုတ် ရောဂါလက္ခဏာဖြင့် ရှာဖွေပြီး နံနက်/နေ့လယ်/ညနေ အချိန်များမှ ရွေးချယ်ပါ။',
   },
   {
-    speaker: 'doctor',
-    labelEn: 'Dr. Kyaw Zin Htet',
-    labelMy: 'ဒေါက်တာကျော်ဇင်ထက်',
-    lineEn: 'Wonderful. Suite 201 and our video rooms are all set for patients.',
-    lineMy: 'ကောင်းပါပြီ။ အခန်း ၂၀၁ နှင့် Video ဆွေးနွေးခန်းများ အဆင်သင့်ဖြစ်နေပါပြီ။',
+    id: 'privacy',
+    roleLabelEn: 'Step 2 · Privacy First',
+    roleLabelMy: 'အဆင့် ၂ · ကိုယ်ရေးလုံခြုံမှု',
+    titleEn: 'Saved to clinic staff strictly as Patient No. PT-XXXX',
+    titleMy: 'ဝန်ထမ်းစာရင်းတွင် လူနာနံပါတ် PT-XXXX ဖြင့်သာ သိမ်းဆည်းသည်',
+    descEn:
+      'Only you see your full name on your booking pass. Staff desks display only your protected Patient Number.',
+    descMy:
+      'သင့်အမည်အရင်းကို သင်၏ကတ်တွင်သာ မြင်ရမည်ဖြစ်ပြီး ဝန်ထမ်းဘက်တွင် PT-XXXX နံပါတ်ဖြင့်သာ ပြသပါသည်။',
   },
   {
-    speaker: 'staff',
-    labelEn: 'Reception Desk · Ma Aye',
-    labelMy: 'ဧည့်ကြိုဌာန · မအေး',
-    lineEn: 'Atomic slot locks and patient privacy shields are active everywhere!',
-    lineMy: 'ရက်ချိန်းထပ်ခြင်းမရှိစေရန်နှင့် လူနာလုံခြုံရေးစနစ်များ စတင်လည်ပတ်နေပါပြီ။',
+    id: 'pass',
+    roleLabelEn: 'Step 3 · Digital Pass & Control',
+    roleLabelMy: 'အဆင့် ၃ · ဒစ်ဂျစ်တယ်ကတ် နှင့် ပြင်ဆင်မှု',
+    titleEn: 'Reschedule or cancel anytime up to 2h prior',
+    titleMy: 'ရက်ချိန်းမတိုင်မီ ၂ နာရီအထိ အချိန်ပြောင်း သို့မဟုတ် ပယ်ဖျက်နိုင်',
+    descEn:
+      'Every confirmed booking gets a copy-protected Digital Pass and atomic lock so slots never double-book.',
+    descMy:
+      'အတည်ပြုပြီးတိုင်း လုံခြုံသော ဒစ်ဂျစ်တယ်ကတ် ရရှိပြီး ရက်ချိန်းထပ်ခြင်း လုံးဝမရှိပါ။',
   },
   {
-    speaker: 'doctor',
-    labelEn: 'Dr. Kyaw Zin Htet',
-    labelMy: 'ဒေါက်တာကျော်ဇင်ထက်',
-    lineEn: 'Calm care with zero waiting lines. Ready whenever you are!',
-    lineMy: 'စောင့်ဆိုင်းရန်မလိုဘဲ အကောင်းဆုံးကုသမှုပေးရန် အသင့်ဖြစ်ပါပြီ။',
+    id: 'staff-roles',
+    roleLabelEn: 'Step 4 · Doctor & Staff Manual',
+    roleLabelMy: 'အဆင့် ၄ · ဆရာဝန် နှင့် ဝန်ထမ်း စနစ်',
+    titleEn: 'Strict role separation & patient access removal',
+    titleMy: 'ဆရာဝန် နှင့် ဧည့်ကြိုဝန်ထမ်း တာဝန်ခွဲခြားထားမှု',
+    descEn:
+      'Doctors see only their own queue by PT-XXXX. Reception staff manage check-ins, walk-ins, and can revoke patient access.',
+    descMy:
+      'ဆရာဝန်များသည် မိမိလူနာနံပါတ်စာရင်းကိုသာ ကြည့်နိုင်ပြီး ဧည့်ကြိုကသာ လူနာဝင်ခွင့် ဖျက်သိမ်းနိုင်သည်။',
   },
 ];
 
-const SUNLIT_MOTES = [
-  { left: '43%', top: '28%', delay: 0, dur: 4.2, size: 'h-1.5 w-1.5' },
-  { left: '51%', top: '22%', delay: 1.1, dur: 4.8, size: 'h-2 w-2' },
-  { left: '57%', top: '34%', delay: 0.6, dur: 3.9, size: 'h-1.5 w-1.5' },
-  { left: '47%', top: '44%', delay: 1.8, dur: 5.1, size: 'h-1 w-1' },
-];
-
-export const IntroScene: React.FC<IntroSceneProps> = ({ open, apiReady, onEnter }) => {
-  const { lang, toggleLang, t } = useAppSettings();
+export const IntroScene: React.FC<IntroSceneProps> = ({
+  open,
+  apiReady,
+  onEnter,
+  onOpenAuth,
+}) => {
+  const { theme, toggleTheme, lang, toggleLang, t } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
-  const [turnIdx, setTurnIdx] = useState(0);
+  const [slideIdx, setSlideIdx] = useState(0);
 
   useEffect(() => {
     if (!open) return;
     const timer = window.setInterval(() => {
-      setTurnIdx((prev) => (prev + 1) % DIALOGUE_LOOP.length);
-    }, 3400);
+      setSlideIdx((prev) => (prev + 1) % GUIDE_SLIDES.length);
+    }, 4200);
     return () => window.clearInterval(timer);
   }, [open]);
 
@@ -80,8 +111,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, apiReady, onEnter 
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onEnter]);
 
-  const currentTurn = DIALOGUE_LOOP[turnIdx];
-  const doctorTalking = currentTurn.speaker === 'doctor';
+  const current = GUIDE_SLIDES[slideIdx];
 
   return (
     <AnimatePresence>
@@ -89,77 +119,54 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, apiReady, onEnter 
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Royal Care Clinic welcome intro"
+          aria-label="Royal Care Clinic walkthrough guide"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, pointerEvents: 'none', scale: shouldReduceMotion ? 1 : 1.02 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-[#0E1E19] text-white"
+          exit={{ opacity: 0, pointerEvents: 'none', scale: shouldReduceMotion ? 1 : 1.015 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto overflow-x-hidden bg-clinic-canvas text-clinic-ink transition-colors duration-300 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
         >
-          {/* GTA-6-Inspired Golden Hour Mandalay Sky Backdrop */}
-          <motion.div
-            aria-hidden="true"
-            animate={
-              shouldReduceMotion ? undefined : { scale: [1, 1.04, 1], x: [0, -12, 0] }
-            }
-            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 78% 22%, rgba(244, 184, 134, 0.45) 0%, rgba(217, 93, 57, 0.25) 28%, rgba(15, 118, 110, 0.32) 58%, #0E1E19 92%)',
-            }}
-          />
-
-          {/* Stylized Mandalay Horizon Silhouette */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 420"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute bottom-0 left-0 right-0 h-64 w-full opacity-35"
-          >
-            <path
-              d="M0 320 Q240 240 480 300 T980 270 T1440 310 L1440 420 L0 420 Z"
-              fill="#0A1512"
-            />
-            <path
-              d="M110 295 C140 230, 185 205, 225 185 M145 260 C190 225, 235 220, 270 235 M130 275 C90 230, 60 225, 32 242"
-              stroke="#08120F"
-              strokeWidth="12"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M1260 305 C1240 235, 1200 210, 1165 190 M1245 270 C1285 230, 1320 228, 1358 242"
-              stroke="#08120F"
-              strokeWidth="10"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </svg>
-
-          {/* Top Bar */}
+          {/* Minimal Clean Top Controls (Zero corner badge, zero + symbol) */}
           <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-7">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 backdrop-blur-md">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              <span className="font-mono text-xs font-medium tracking-wider text-white/90">
-                MANDALAY · ROYAL CARE CLINIC
-              </span>
-            </div>
+            <span className="font-display text-lg font-bold tracking-tight text-clinic-ink dark:text-white">
+              {t('clinicName')}{' '}
+              <span className="text-clinic-teal dark:text-emerald-400">{t('clinicSuffix')}</span>
+            </span>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#12211C] dark:text-amber-300"
+              >
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Light</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Dark</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={toggleLang}
                 aria-label="Switch language between English and Myanmar"
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#12211C] dark:text-white"
               >
+                <Languages className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                 <span>{lang === 'en' ? 'EN · MY' : 'မြန်မာ · EN'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onEnter}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-4 text-xs font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-white/20"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-slate shadow-sm transition-colors hover:text-clinic-ink dark:border-white/15 dark:bg-[#12211C] dark:text-white/80 dark:hover:text-white"
               >
                 <span>{t('introSkip')}</span>
                 <X className="h-3.5 w-3.5" />
@@ -167,260 +174,253 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, apiReady, onEnter 
             </div>
           </div>
 
-          {/* Main Stage */}
+          {/* Center Welcome + Interactive Manual Showcase */}
           <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 py-6 sm:px-8 lg:grid-cols-12">
-            {/* Left Editorial Title Column */}
+            {/* Left Intro Narrative */}
             <div className="space-y-6 lg:col-span-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Royal Care · Mandalay</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-clinic-teal/25 bg-clinic-sage px-3.5 py-1.5 text-xs font-semibold text-clinic-sage-ink dark:border-emerald-400/25 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <span>
+                  {lang === 'my'
+                    ? 'လူနာအမည် လုံခြုံမှု · Patient ID ဖြင့်သာ မှတ်တမ်းတင်'
+                    : 'Private by Design · Saved as Patient ID Only'}
+                </span>
               </div>
 
               <div>
-                <h1 className="font-display text-5xl font-extrabold tracking-tight text-white sm:text-6xl">
-                  ROYAL{' '}
-                  <span className="bg-gradient-to-r from-amber-200 via-teal-200 to-emerald-300 bg-clip-text text-transparent">
-                    CARE
-                  </span>
-                </h1>
-                <p className="mt-2 font-display text-lg font-medium text-white/85 sm:text-xl">
+                <h1 className="editorial-display text-clinic-ink dark:text-white">
                   {t('introTitleSubtitle')}
+                </h1>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-clinic-slate dark:text-[#9BB2A9] sm:text-base">
+                  {t('introTagline')}
                 </p>
               </div>
 
-              <p className="max-w-md text-sm leading-relaxed text-white/75">{t('introTagline')}</p>
-
-              {/* Clean Clinical Readiness Bar */}
-              <div className="max-w-sm space-y-2.5">
-                <div className="flex items-center justify-between text-xs font-medium text-white/85">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-emerald-300" />
+              {/* Clean System Status Strip */}
+              <div className="max-w-sm rounded-2xl border border-hairline bg-white p-3.5 shadow-atelier dark:border-white/10 dark:bg-[#12211C]">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span className="inline-flex items-center gap-2 text-clinic-ink dark:text-white">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
                     {apiReady ? t('introReady') : t('introConnecting')}
                   </span>
-                  <span className="font-mono text-[11px] text-amber-200">MMT LIVE</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-white/15">
-                  <motion.div
-                    initial={{ x: '-65%' }}
-                    animate={shouldReduceMotion ? { x: '0%' } : { x: ['-65%', '100%'] }}
-                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="h-full w-2/3 rounded-full bg-gradient-to-r from-teal-400 via-emerald-300 to-amber-300"
-                  />
+                  <span className="font-mono text-[11px] text-clinic-teal dark:text-emerald-400">
+                    8:00 AM – 8:00 PM
+                  </span>
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={onEnter}
-                  className="group inline-flex min-h-[50px] items-center gap-3 rounded-full bg-white px-7 py-3 text-sm font-bold text-clinic-obsidian shadow-atelier-lg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                  className="group inline-flex min-h-[48px] items-center gap-3 rounded-full bg-clinic-teal px-7 py-3 text-sm font-semibold text-white shadow-atelier-lg transition-all hover:bg-clinic-teal-hover active:scale-[0.98]"
                 >
                   <span>{t('introEnter')}</span>
-                  <ArrowRight className="h-4 w-4 text-clinic-teal transition-transform group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </button>
+
+                {onOpenAuth && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onEnter();
+                      onOpenAuth();
+                    }}
+                    className="inline-flex min-h-[48px] items-center rounded-full border border-hairline-strong bg-white px-5 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#12211C] dark:text-white"
+                  >
+                    {lang === 'my'
+                      ? 'လူနာ / ဆရာဝန် / ဝန်ထမ်း ဝင်ရန်'
+                      : 'Sign In (Patient · Doctor · Staff)'}
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Right Animated Cartoon Stage (Pixar/Storybook Art + Layered Motion + Alternating Bubbles) */}
+            {/* Right Interactive Tutorial Preview Screenshot Stage */}
             <div className="lg:col-span-7">
-              <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-b from-white/12 to-white/5 p-4 shadow-atelier-lg backdrop-blur-xl sm:p-6">
-                {/* Directional Dialogue Strip (Alternates cleanly left=Doctor, right=Reception Staff) */}
-                <div className="mb-3 flex min-h-[96px] items-end">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${lang}-${turnIdx}`}
-                      initial={
-                        shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.97 }
-                      }
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={
-                        shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -8, scale: 0.97 }
-                      }
-                      transition={SPRING_CALM}
-                      className={`flex w-full ${doctorTalking ? 'justify-start' : 'justify-end'}`}
-                    >
-                      <div
-                        className={`relative max-w-[92%] rounded-2xl border px-4 py-3 shadow-atelier sm:max-w-[78%] ${
-                          doctorTalking
-                            ? 'rounded-bl-sm border-emerald-200/50 bg-white text-clinic-ink'
-                            : 'rounded-br-sm border-amber-200/50 bg-[#FFF8EE] text-clinic-ink'
+              <div className="rounded-[2rem] border border-hairline bg-white p-5 shadow-atelier-lg transition-colors dark:border-white/10 dark:bg-[#12211C] sm:p-7">
+                {/* Step Selector Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4 dark:border-white/10">
+                  <div>
+                    <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
+                      {lang === 'my' ? current.roleLabelMy : current.roleLabelEn}
+                    </span>
+                    <h2 className="mt-1 font-display text-xl font-bold text-clinic-ink dark:text-white">
+                      {lang === 'my' ? current.titleMy : current.titleEn}
+                    </h2>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {GUIDE_SLIDES.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSlideIdx(idx)}
+                        className={`h-8 rounded-full px-3 text-xs font-semibold transition-all ${
+                          slideIdx === idx
+                            ? 'bg-clinic-ink text-white dark:bg-clinic-teal'
+                            : 'bg-clinic-canvas text-clinic-slate hover:text-clinic-ink dark:bg-[#192D26] dark:text-[#9BB2A9]'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-clinic-teal">
-                            <MessageCircle className="h-3.5 w-3.5" />
-                            {lang === 'my' ? currentTurn.labelMy : currentTurn.labelEn}
-                          </span>
+                        {idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-                          {/* Animated talking voice bars */}
-                          <span className="flex h-3 items-center gap-0.5" aria-hidden="true">
-                            {[0, 1, 2, 3].map((bar) => (
-                              <motion.span
-                                key={bar}
-                                animate={
-                                  shouldReduceMotion
-                                    ? undefined
-                                    : { scaleY: [0.35, 1, 0.45, 0.9, 0.35] }
-                                }
-                                transition={{
-                                  duration: 0.9,
-                                  repeat: Infinity,
-                                  delay: bar * 0.14,
-                                  ease: 'easeInOut',
-                                }}
-                                className="h-3 w-0.5 origin-bottom rounded-full bg-clinic-teal"
-                              />
-                            ))}
-                          </span>
+                {/* Animated Interactive Visual Screenshot Card */}
+                <div className="mt-5 min-h-[260px]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`${current.id}-${lang}`}
+                      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
+                      transition={SPRING_CALM}
+                      className="rounded-2xl border border-hairline bg-clinic-canvas p-5 dark:border-white/10 dark:bg-[#0B1411]"
+                    >
+                      {slideIdx === 0 && (
+                        <div className="space-y-4">
+                          <div className="flex items-center gap-3 rounded-full border border-hairline bg-white px-4 py-2.5 text-xs text-clinic-slate dark:border-white/10 dark:bg-[#12211C] dark:text-[#9BB2A9]">
+                            <Search className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+                            <span>
+                              {lang === 'my'
+                                ? 'နှလုံး၊ အရေပြား သို့မဟုတ် ရောဂါလက္ခဏာ ရှာဖွေပါ ...'
+                                : 'Search department, specialist, or symptom...'}
+                            </span>
+                          </div>
+                          <div className="rounded-2xl border border-hairline bg-white p-4 dark:border-white/10 dark:bg-[#12211C]">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-[11px] font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                                  Cardiology
+                                </span>
+                                <p className="mt-1.5 text-sm font-bold text-clinic-ink dark:text-white">
+                                  Specialist Consultation
+                                </p>
+                              </div>
+                              <span className="font-mono text-xs font-semibold text-clinic-ink dark:text-white">
+                                45,000 MMK
+                              </span>
+                            </div>
+                            <div className="mt-3 flex flex-wrap gap-2 font-mono text-xs">
+                              <span className="inline-flex items-center gap-1 rounded-xl border border-clinic-teal bg-clinic-sage px-3 py-1.5 font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                                <Sun className="h-3 w-3 text-amber-500" />
+                                9:00 AM
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-xl border border-hairline bg-clinic-canvas px-3 py-1.5 text-clinic-ink dark:border-white/10 dark:bg-[#192D26] dark:text-white">
+                                2:30 PM
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-xl border border-hairline bg-clinic-canvas px-3 py-1.5 text-clinic-ink dark:border-white/10 dark:bg-[#192D26] dark:text-white">
+                                5:30 PM
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                        <p className="mt-1 text-sm font-medium leading-snug text-clinic-ink">
-                          {lang === 'my' ? currentTurn.lineMy : currentTurn.lineEn}
-                        </p>
+                      )}
 
-                        {/* Directional pointer triangle toward active character */}
-                        <span
-                          aria-hidden="true"
-                          className={`absolute -bottom-2 h-3 w-3 rotate-45 border-b border-r ${
-                            doctorTalking
-                              ? 'left-7 border-emerald-200/50 bg-white'
-                              : 'right-7 border-amber-200/50 bg-[#FFF8EE]'
-                          }`}
-                        />
-                      </div>
+                      {slideIdx === 1 && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="rounded-2xl border border-hairline bg-white p-4 dark:border-white/10 dark:bg-[#12211C]">
+                            <span className="text-[11px] font-semibold text-clinic-teal dark:text-emerald-400">
+                              {lang === 'my' ? 'လူနာ မြင်ကွင်း (သင်တစ်ဦးတည်း)' : 'Your View (Private)'}
+                            </span>
+                            <p className="mt-2 text-sm font-bold text-clinic-ink dark:text-white">
+                              {lang === 'my' ? 'သင့်အမည်အရင်း' : 'Your Real Full Name'}
+                            </p>
+                            <p className="mt-1 font-mono text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                              Patient ID: PT-1042
+                            </p>
+                          </div>
+                          <div className="rounded-2xl border border-clinic-teal/30 bg-clinic-obsidian p-4 text-white">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                              <Lock className="h-3.5 w-3.5" />
+                              {lang === 'my' ? 'ဝန်ထမ်းစာရင်း (အမည်ဖုံးကွယ်)' : 'Staff View (ID Only)'}
+                            </span>
+                            <p className="mt-2 font-mono text-sm font-bold text-white">
+                              Patient #PT-1042
+                            </p>
+                            <p className="mt-1 text-xs text-white/75">
+                              {lang === 'my'
+                                ? 'အမည်အရင်း နှင့် ဖုန်းနံပါတ် လုံခြုံစွာ ဖုံးကွယ်ထားသည်'
+                                : 'Real name hidden · Copy & capture shield active'}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {slideIdx === 2 && (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between rounded-2xl border border-hairline bg-white p-4 dark:border-white/10 dark:bg-[#12211C]">
+                            <div>
+                              <span className="font-mono text-xs font-bold text-clinic-teal dark:text-emerald-400">
+                                RCC-8421 · PT-1042
+                              </span>
+                              <p className="mt-1 text-sm font-bold text-clinic-ink dark:text-white">
+                                Today · 3:00 PM MMT
+                              </p>
+                            </div>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                              <CalendarClock className="h-3.5 w-3.5" />
+                              {lang === 'my' ? '၂ နာရီ ကြိုပြင်နိုင်' : '2h Free Reschedule'}
+                            </span>
+                          </div>
+                          <p className="text-xs leading-relaxed text-clinic-slate dark:text-[#9BB2A9]">
+                            {lang === 'my'
+                              ? 'သင့်ရက်ချိန်းကို My Bookings မှတစ်ဆင့် အလွယ်တကူ ပြန်လည်ပြင်ဆင် သို့မဟုတ် ပယ်ဖျက်နိုင်ပါသည်။'
+                              : 'Inspect your pass, pick a different open slot, or release your reservation online without calling reception.'}
+                          </p>
+                        </div>
+                      )}
+
+                      {slideIdx === 3 && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <div className="rounded-2xl border border-hairline bg-white p-4 dark:border-white/10 dark:bg-[#12211C]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-clinic-ink dark:text-white">
+                              <Stethoscope className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+                              {lang === 'my' ? 'ဆရာဝန် ဝင်ခွင့်' : 'Doctor Access'}
+                            </span>
+                            <ul className="mt-2 space-y-1.5 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                              <li className="flex items-center gap-1.5">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                                Own patient IDs (PT-XXXX) only
+                              </li>
+                              <li className="flex items-center gap-1.5">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                                Check-in &amp; clinical notes
+                              </li>
+                            </ul>
+                          </div>
+                          <div className="rounded-2xl border border-hairline bg-white p-4 dark:border-white/10 dark:bg-[#12211C]">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-clinic-ink dark:text-white">
+                              <Users className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+                              {lang === 'my' ? 'ဧည့်ကြို ဝန်ထမ်း ဝင်ခွင့်' : 'Reception Access'}
+                            </span>
+                            <ul className="mt-2 space-y-1.5 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                              <li className="flex items-center gap-1.5">
+                                <UserCheck className="h-3.5 w-3.5 text-emerald-500" />
+                                Walk-ins &amp; slot holds (PT-XXXX)
+                              </li>
+                              <li className="flex items-center gap-1.5">
+                                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                                Revoke / delete patient access
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      )}
                     </motion.div>
                   </AnimatePresence>
                 </div>
 
-                {/* Animated Widescreen Cartoon Scene */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-white/15 bg-[#0A1713] shadow-inner">
-                  {/* Subtle breathing camera motion */}
-                  <motion.img
-                    src="/intro/clinic-welcome.jpg"
-                    alt="Illustrated Royal Care Clinic doctor and receptionist talking warmly at golden hour"
-                    animate={
-                      shouldReduceMotion
-                        ? undefined
-                        : {
-                            scale: [1, 1.035, 1],
-                            x: doctorTalking ? '0.6%' : '-0.6%',
-                          }
-                    }
-                    transition={{
-                      scale: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
-                      x: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-                    }}
-                    className="h-full w-full object-cover object-center select-none"
-                  />
-
-                  {/* Moving Speaker Warm Spotlight Overlay */}
-                  <motion.div
-                    aria-hidden="true"
-                    animate={
-                      shouldReduceMotion
-                        ? { opacity: 0.18 }
-                        : {
-                            left: doctorTalking ? '6%' : '52%',
-                            opacity: [0.16, 0.28, 0.16],
-                          }
-                    }
-                    transition={{
-                      left: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
-                      opacity: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
-                    }}
-                    className="pointer-events-none absolute top-[12%] h-[78%] w-[42%] rounded-full blur-2xl"
-                    style={{
-                      background:
-                        'radial-gradient(circle, rgba(253, 224, 71, 0.48) 0%, rgba(45, 212, 191, 0.15) 55%, transparent 78%)',
-                    }}
-                  />
-
-                  {/* GTA-6 Sunset Rim Shimmer across central arch window */}
-                  <motion.div
-                    aria-hidden="true"
-                    animate={
-                      shouldReduceMotion ? undefined : { opacity: [0.12, 0.26, 0.12] }
-                    }
-                    transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                    className="pointer-events-none absolute inset-y-0 left-[32%] w-[36%] bg-gradient-to-b from-amber-200/25 via-rose-200/10 to-transparent mix-blend-screen"
-                  />
-
-                  {/* Animated Rising Coffee Cup Steam right above Receptionist's Mug (~59.5% X) */}
-                  {!shouldReduceMotion && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute bottom-[34%] left-[59.5%] h-10 w-6 -translate-x-1/2"
-                    >
-                      {[0, 1].map((wisp) => (
-                        <motion.div
-                          key={wisp}
-                          animate={{
-                            y: [6, -16],
-                            opacity: [0, 0.7, 0],
-                            x: wisp === 0 ? [-2, 2, -1] : [2, -2, 1],
-                          }}
-                          transition={{
-                            duration: 2.6,
-                            repeat: Infinity,
-                            delay: wisp * 1.2,
-                            ease: 'easeOut',
-                          }}
-                          className="absolute bottom-0 left-1/2 h-4 w-1 -translate-x-1/2 rounded-full bg-white/80 blur-[1.5px]"
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Floating Golden Sunlight Bokeh Particles */}
-                  {!shouldReduceMotion &&
-                    SUNLIT_MOTES.map((mote, i) => (
-                      <motion.span
-                        key={i}
-                        aria-hidden="true"
-                        style={{ left: mote.left, top: mote.top }}
-                        animate={{
-                          y: [0, -14, 0],
-                          opacity: [0.25, 0.85, 0.25],
-                          scale: [0.85, 1.2, 0.85],
-                        }}
-                        transition={{
-                          duration: mote.dur,
-                          repeat: Infinity,
-                          delay: mote.delay,
-                          ease: 'easeInOut',
-                        }}
-                        className={`pointer-events-none absolute ${mote.size} rounded-full bg-amber-100 shadow-[0_0_8px_rgba(253,224,71,0.8)]`}
-                      />
-                    ))}
-
-                  {/* Subtle Obsidian Vignette for seamless blending */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      boxShadow: 'inset 0 0 42px rgba(10, 23, 19, 0.65)',
-                    }}
-                  />
-                </div>
-
-                {/* Loop Progress Selector Dots */}
-                <div className="mt-3.5 flex items-center justify-center gap-2">
-                  {DIALOGUE_LOOP.map((item, idx) => (
-                    <button
-                      key={item.lineEn}
-                      type="button"
-                      onClick={() => setTurnIdx(idx)}
-                      aria-label={`Dialogue beat ${idx + 1}`}
-                      className={`h-2 rounded-full transition-all ${
-                        turnIdx === idx ? 'w-7 bg-white' : 'w-2 bg-white/30 hover:bg-white/55'
-                      }`}
-                    />
-                  ))}
-                </div>
+                <p className="mt-4 text-xs leading-relaxed text-clinic-slate dark:text-[#9BB2A9]">
+                  {lang === 'my' ? current.descMy : current.descEn}
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-5 text-xs text-white/60 sm:px-8 sm:pb-7">
+          <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-5 text-xs text-clinic-slate dark:text-white/55 sm:px-8 sm:pb-7">
             <span>{t('introHours')}</span>
             <span className="hidden sm:inline">{t('introHint')}</span>
           </div>

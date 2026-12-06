@@ -1,58 +1,50 @@
-# Royal Care Clinic (Mandalay) — Functional & Non-Functional Requirements
+# Royal Care Clinic — Functional & Non-Functional Requirements
 
-## 1. Role Separation: Patient View vs. Staff Desk
+## 1. Unified Portal & Role Separation
 
-| Surface | Intended Users | Core Purpose |
+| Role / Surface | Intended Users | Access & Privacy Scope |
 | --- | --- | --- |
-| **Patient View** | Patients & Clinic Guests | Discover Mandalay specialists, compare fees & consultation modes (In-Clinic / Video), reserve an available time slot atomically, view/print a 3D Digital Clinic Pass (`RCC-XXXX`), and reschedule or cancel online (up to 2 hours prior). |
-| **Staff Desk** | Receptionists (`STAFF`) & Attending Specialists (`DOCTOR`) | Monitor daily clinic KPIs, search patients by name or `RCC-XXXX` pass code, check in arriving patients, record follow-up clinical notes upon completion, register walk-in patients, hold/reopen slots, reveal masked phone numbers safely, and inspect the security/activity audit log. |
+| **Patient View** | Patients & Registered Guests | Discover specialists, view fees & AM/PM availability, book atomically (stored under assigned Patient ID `PT-XXXX`), view/print personal Digital Pass (`RCC-XXXX`), and reschedule/cancel online up to 2 hours before visit time. **Only the patient sees their full real name.** |
+| **Doctor Console** | Attending Specialists (`DOCTOR`) | Scoped strictly to their own appointments by **Patient Number (`PT-XXXX`)** only (`403 Forbidden` on cross-doctor access). May check in patients, record clinical notes, or mark no-show. Cannot view personal patient names, emails, or delete patient accounts. |
+| **Staff Desk** | Front Desk Reception (`STAFF`) | Oversee all specialist queues by **Patient Number (`PT-XXXX`)**, register walk-ins, hold/reopen slots, perform emergency audited callbacks, and **delete / revoke patient access** (`DELETE /api/staff/patients/{pt_no}/access` & booking removal). Real patient names remain redacted across staff views and audit logs. |
 
 ---
 
 ## 2. Functional Requirements
 
-### A. Patient View
-1. **Multilingual & Theme Preferences**: Switch seamlessly between **English (`EN`)** and **Myanmar (`မြန်မာ`)**, and toggle **Light Mode** / **Dark Mode** with persistence across visits.
-2. **Welcome Intro & First-Time Tutorial**:
-   - Looping animated Doctor & Staff welcome scene on initial load with a single-click **Enter Clinic** / **Skip** control and Navbar replay option.
-   - Interactive **First-Time Tutorial** guiding new patients through discovery, booking, and pass management (reopenable anytime via **Guide**).
-3. **Specialist Discovery & Filtering**:
-   - Display 8 verified Mandalay specialists with studio portraits, credentials, suite locations, spoken languages, and MMK consultation fees.
-   - Filter by keyword/symptom, medical specialty, open availability toggle, and 7-day `Asia/Yangon` (MMT) date strip.
-   - Display all schedules in **12-hour AM/PM format** grouped by **Morning**, **Afternoon**, **Evening**, and **Night** with clear visual time-of-day icons.
-4. **Atomic Booking & Digital Clinic Pass**:
-   - Prevent double-booking via database-level `SERIALIZABLE` / `BEGIN IMMEDIATE` locks and unique active-slot constraints.
-   - Generate a unique `RCC-XXXX` pass code with copy and print actions.
-5. **Self-Service Reschedule & Cancellation**:
-   - Allow authenticated patients and proof-verified guests (`cancel_token`) to reschedule or cancel `BOOKED` visits online up to **2 hours** before appointment time (`Asia/Yangon`), immediately freeing the slot.
-   - Within 2 hours of appointment time, gracefully block self-cancellation and display the reception desk hotline (`+95 9 788 410 200`).
+### A. Patient Flow & User Manual
+1. **Visual Clinic Guide & Onboarding Manual**:
+   - Interactive first-screen visual walkthrough showing how to pick a specialist, how `PT-XXXX` privacy protects personal names, and how each clinic role operates (with Light/Dark mode and `EN`/`မြန်မာ` toggles).
+2. **Multilingual & Theme Preferences**:
+   - Instant **English (`EN`)** and **Myanmar (`မြန်မာ`)** switching with proper Myanmar script phrase spacing (`data-lang="my"`).
+   - System-wide **Light Mode** and **Dark Mode** applied uniformly across Guide, Hero, Directory, Footer, Modals, Drawers, and Staff Desk.
+3. **Appointment Booking & Privacy-First Persistence**:
+   - Pick any open Morning / Afternoon / Evening slot (displayed in 12-hour AM/PM with daypart icons).
+   - Server assigns a permanent anonymized **Patient Number (`PT-XXXX`)**; appointments save to Staff/Doctor desks exclusively by Patient ID (`Patient #PT-XXXX`).
+4. **3D Spatial Tap Feedback**:
+   - Desktop fine mouse pointers render a smooth tracked Syringe cursor (`💉`) paired with **3D tilted concentric water-drop tap waves** on click. Touch/Android devices render **3D water-drop tap ripples** cleanly without stray hover cursors.
 
-### B. Staff Desk
-1. **Role-Based Access Control (RBAC)**:
-   - `DOCTOR` accounts see and manage only their own specialist schedule (`403 Forbidden` on cross-doctor queries).
-   - `STAFF` (Reception) accounts oversee all 8 doctors across the 7-day window.
-2. **Real-Time Queue & KPIs**:
-   - Display Total Booked, Waiting Now, Completed, and Open Slots.
-   - Filter by queue stage (`All`, `Needs Action`, `Completed`, `Open`, `Blocked`), search by patient name or `RCC-XXXX` code, and switch between **Cards** and **Table** layouts.
-3. **Visit Lifecycle Controls**:
-   - One-click **Check In Patient**, **Complete & Note** (with clinician summary note), **No-Show**, and **Cancel**.
-   - **Walk-In Registration** assigning walk-in patients directly into open slots.
-   - **Hold / Reopen Slots** with collision detection (`409` protection if a patient already holds the slot).
-4. **Privacy & Audit Ledger**:
-   - Mask patient phone numbers by default (`09 •••• 2380`); explicit **Show** toggle writes a `PHONE_REVEALED` entry to the append-only audit ledger.
+### B. Staff Desk & Doctor Console
+1. **All-in-One Authenticated Sign-In**:
+   - Single portal login supporting **Patients**, **Doctors**, and **Reception Staff**, plus Patient self-registration (`PATIENT` role locked server-side).
+   - Automatically displays the **Staff & Doctor Access Manual** on first staff sign-in (and via the **Access Manual** button).
+2. **Patient Access Revocation (`STAFF` Only)**:
+   - Reception Staff can view anonymized Patient IDs (`PT-XXXX`) via `Patient Access`, revoke portal logins immediately (`is_active = 0`, instant bearer token invalidation), scrub personal details, and free active slot locks.
+3. **Copy & Capture Deterrence (`PrivacyShieldSurface`)**:
+   - Blocks text selection, copy, cut, drag, and right-click cloning on sensitive bookings, passes, and clinic schedules.
+   - Blurs protected cards when the window loses focus (`blur`/`visibilitychange`/`PrintScreen`) and applies a non-interactive watermark plus print suppression on tables. *(Note: Browser-layer shields deter digital copying and casual capture, though no web application can physically block OS hardware cameras.)*
 
 ---
 
 ## 3. Non-Functional Requirements
 
-1. **Security & DDoS Protection**:
-   - Per-IP sliding-window rate limits (`120 req/min` API, `10 req/min` Auth, `15 req/min` Bookings) and `64 KB` request body limit (`HTTP 413`).
-   - Progressive **5-attempt account/IP lockout** (`15-minute` cooldown) and constant-time PBKDF2-HMAC-SHA256 verification against timing enumeration.
-   - Signed HMAC-SHA256 bearer tokens with server-side `jti` revocation on logout.
-   - Security response headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `CSP`, `no-store` on auth/staff endpoints) and parameterized SQL queries (zero SQL injection / angle-bracket XSS sanitization).
-2. **Data Integrity & Persistence**:
-   - Dual-engine support for **MySQL 8.0 (`InnoDB`, `utf8mb4`, `SERIALIZABLE`)** and local SQLite fallback (`WAL` + `BEGIN IMMEDIATE`) with zero-PII public directory endpoints.
-3. **Usability, Accessibility & Responsiveness**:
-   - WCAG 2.1 AA contrast across Light and Dark modes, minimum `44px` touch targets, keyboard `Escape`/`Enter` drawer controls, responsive mobile-to-desktop layouts, and `prefers-reduced-motion` support.
-4. **Performance**:
-   - GPU-composited `transform`/`opacity` animations at 60fps and automatic 10-second background schedule synchronization.
+1. **Security & Anti-Abuse Hardening**:
+   - Sliding-window per-IP rate limits (`120/min` API, `10/min` Auth, `15/min` Bookings) and `64 KB` request body cap (`HTTP 413`).
+   - 5-failure 15-minute progressive brute-force login lockout + constant-time PBKDF2-HMAC-SHA256 verification.
+   - Server-enforced `jti` token revocation AND real-time `is_active` validation on every authenticated request.
+   - Server-side PII redaction + search-oracle prevention (`Staff` search matches `PT-XXXX`/`RCC-XXXX` only, never hidden real names).
+   - Hardened security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, `CSP`, `no-store` on `/api/auth/` & `/api/staff/`).
+2. **Data Integrity & Concurrency**:
+   - Dual-engine support for MySQL 8.0 (`InnoDB`, `utf8mb4`, `SERIALIZABLE`) and SQLite (`WAL`, `BEGIN IMMEDIATE`) with unique active-slot lock constraints.
+3. **Usability & Zero Clutter**:
+   - Blank name placeholders, non-personal placeholder phones (`09123456789`), no artificial room numbers, and responsive layouts across `390px` mobile and `1280px+` desktop.

@@ -5,6 +5,7 @@ import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { AppointmentOut } from '../../types/clinic';
 import { MagneticButton, SpatialTiltCard } from '../motion/Primitives';
+import { PrivacyShieldSurface } from '../security/PrivacyShieldSurface';
 
 interface DigitalPass3DProps {
   appointment: AppointmentOut;
@@ -50,83 +51,88 @@ export const DigitalPass3D: React.FC<DigitalPass3DProps> = ({
       </div>
 
       <SpatialTiltCard maxTilt={8} sheenColor="rgba(230, 244, 241, 0.5)">
-        <div
-          id="printable-digital-pass"
-          className="relative overflow-hidden rounded-[2rem] border border-obsidian-hairline bg-clinic-obsidian text-clinic-canvas shadow-atelier-lg"
+        <PrivacyShieldSurface
+          watermarkText={`PROTECTED PASS · ${appointment.patient_number}`}
+          className="rounded-[2rem]"
         >
-          <div className="p-7 pb-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="text-xs font-medium text-clinic-sage">
-                  {t('footerBadge')}
+          <div
+            id="printable-digital-pass"
+            className="relative overflow-hidden rounded-[2rem] border border-obsidian-hairline bg-clinic-obsidian text-clinic-canvas shadow-atelier-lg"
+          >
+            <div className="p-7 pb-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-xs font-medium text-clinic-sage">
+                    Patient ID {appointment.patient_number} · Staff View Code
+                  </span>
+                  <p className="mt-1.5 font-mono text-3xl font-semibold tracking-wider text-white">
+                    {appointment.booking_code}
+                  </p>
+                </div>
+                <span className="rounded-full border border-obsidian-hairline bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                  Confirmed
                 </span>
-                <p className="mt-1.5 font-mono text-3xl font-semibold tracking-wider text-white">
-                  {appointment.booking_code}
+              </div>
+
+              <div className="mt-6">
+                <span className="block text-xs text-white/60">Specialist</span>
+                <p className="mt-1 font-display text-2xl font-bold text-white">
+                  {appointment.doctor_name}
+                </p>
+                <p className="mt-0.5 text-xs text-clinic-sage">
+                  {tSpecialty(appointment.doctor_specialty)} · {appointment.doctor_credentials}
                 </p>
               </div>
-              <span className="rounded-full border border-obsidian-hairline bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                Confirmed
-              </span>
             </div>
 
-            <div className="mt-6">
-              <span className="block text-xs text-white/60">Specialist</span>
-              <p className="mt-1 font-display text-2xl font-bold text-white">
-                {appointment.doctor_name}
-              </p>
-              <p className="mt-0.5 text-xs text-clinic-sage">
-                {tSpecialty(appointment.doctor_specialty)} · {appointment.doctor_credentials}
-              </p>
-            </div>
-          </div>
-
-          <div className="relative flex items-center justify-between px-4">
-            <span className="-ml-7 h-6 w-6 rounded-full bg-white dark:bg-[#12211C]" />
-            <div className="w-full border-t border-dashed border-white/20" />
-            <span className="-mr-7 h-6 w-6 rounded-full bg-white dark:bg-[#12211C]" />
-          </div>
-
-          <div className="grid grid-cols-2 gap-5 p-7 pt-6">
-            <div>
-              <span className="block text-xs text-white/60">Date &amp; Time (MMT)</span>
-              <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-white">
-                <DaypartIcon daypart={timeFmt.daypart} className="h-3.5 w-3.5" />
-                {dateChip.isToday ? t('heroToday') : dateChip.fullLabel} · {timeFmt.full}
-              </p>
+            <div className="relative flex items-center justify-between px-4">
+              <span className="-ml-7 h-6 w-6 rounded-full bg-white dark:bg-[#12211C]" />
+              <div className="w-full border-t border-dashed border-white/20" />
+              <span className="-mr-7 h-6 w-6 rounded-full bg-white dark:bg-[#12211C]" />
             </div>
 
-            <div>
-              <span className="block text-xs text-white/60">Consultation Fee</span>
-              <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-clinic-sage">
-                {formatMmk(appointment.fee_mmk)}
-              </p>
-            </div>
+            <div className="grid grid-cols-2 gap-5 p-7 pt-6">
+              <div>
+                <span className="block text-xs text-white/60">Date &amp; Time (MMT)</span>
+                <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-white">
+                  <DaypartIcon daypart={timeFmt.daypart} className="h-3.5 w-3.5" />
+                  {dateChip.isToday ? t('heroToday') : dateChip.fullLabel} · {timeFmt.full}
+                </p>
+              </div>
 
-            <div>
-              <span className="block text-xs text-white/60">Location / Mode</span>
-              <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-white">
-                {appointment.visit_mode === 'VIDEO' ? (
-                  <>
-                    <Video className="h-3.5 w-3.5 text-emerald-300" />
-                    Video Consultation
-                  </>
-                ) : (
-                  <>
-                    <MapPin className="h-3.5 w-3.5 text-emerald-300" />
-                    {appointment.room_number}
-                  </>
-                )}
-              </p>
-            </div>
+              <div>
+                <span className="block text-xs text-white/60">Consultation Fee</span>
+                <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-clinic-sage">
+                  {formatMmk(appointment.fee_mmk)}
+                </p>
+              </div>
 
-            <div>
-              <span className="block text-xs text-white/60">Patient</span>
-              <p className="mt-1 truncate text-xs font-medium text-white">
-                {appointment.patient_name}
-              </p>
+              <div>
+                <span className="block text-xs text-white/60">Consultation Mode</span>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-white">
+                  {appointment.visit_mode === 'VIDEO' ? (
+                    <>
+                      <Video className="h-3.5 w-3.5 text-emerald-300" />
+                      Video Consultation
+                    </>
+                  ) : (
+                    <>
+                      <MapPin className="h-3.5 w-3.5 text-emerald-300" />
+                      In-Clinic Consultation
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div>
+                <span className="block text-xs text-white/60">Your Private Name</span>
+                <p className="mt-1 truncate text-xs font-medium text-white">
+                  {appointment.patient_name}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </PrivacyShieldSurface>
       </SpatialTiltCard>
 
       <div className="flex flex-col gap-3 sm:flex-row">

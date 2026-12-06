@@ -63,7 +63,7 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
                   Dr. Kyaw Zin Htet
                 </p>
                 <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                  Suite 201 · Wing A · Burmese, English
+                  Cardiology Department · Burmese, English
                 </p>
               </div>
               <span className="font-mono text-xs font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
@@ -110,7 +110,7 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
               <div>
                 <span className="text-xs font-medium text-clinic-sage">Verified Clinic Pass</span>
                 <p className="mt-1 font-mono text-2xl font-semibold tracking-wider text-white">
-                  RCC-8421
+                  RCC-8421 · PT-1042
                 </p>
               </div>
               <CheckCircle2 className="h-7 w-7 text-emerald-400" />
@@ -179,9 +179,9 @@ const StageVignette: React.FC<{ beatIndex: number }> = ({ beatIndex }) => {
         </div>
 
         <div className="rounded-2xl border border-hairline bg-clinic-canvas px-4 py-3 text-xs text-clinic-slate dark:border-white/10 dark:bg-[#0B1411] dark:text-[#9BB2A9]">
-          Within 2 hours of visit time, online cancel safely guides you to Reception Desk{' '}
+          Within 2 hours of visit time, online cancel safely guides you to Clinic Front Desk{' '}
           <span className="font-mono font-semibold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
-            +95 9 788 410 200
+            +95 9 123 456 789
           </span>
           .
         </div>

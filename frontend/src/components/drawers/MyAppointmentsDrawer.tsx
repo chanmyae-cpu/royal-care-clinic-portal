@@ -16,6 +16,7 @@ import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { AppointmentOut, DoctorOut } from '../../types/clinic';
 import { DoctorAvatar } from '../DoctorAvatar';
 import { SPRING_CALM } from '../motion/Primitives';
+import { PrivacyShieldSurface } from '../security/PrivacyShieldSurface';
 import { DigitalPass3D } from './DigitalPass3D';
 
 interface MyAppointmentsDrawerProps {
@@ -292,6 +293,10 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                 )}
 
                 <div className="mt-6 space-y-4">
+                  <PrivacyShieldSurface
+                    watermarkText="MY PROTECTED BOOKINGS · ROYAL CARE"
+                    className="space-y-4 rounded-3xl"
+                  >
                   {loading && appointments.length === 0 ? (
                     <div className="h-36 animate-pulse rounded-3xl border border-hairline bg-white p-6 dark:border-white/10 dark:bg-[#12211C]" />
                   ) : visibleList.length === 0 ? (
@@ -336,6 +341,9 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                     <span className="font-mono text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                                       {appt.booking_code}
                                     </span>
+                                    <span className="rounded-full bg-clinic-canvas px-2 py-0.5 font-mono text-[11px] font-semibold text-clinic-slate dark:bg-[#192D26] dark:text-[#9BB2A9]">
+                                      ID: {appt.patient_number}
+                                    </span>
                                     <span
                                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                         appt.status === 'COMPLETED'
@@ -352,7 +360,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                     {appt.doctor_name}
                                   </h3>
                                   <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                                    {tSpecialty(appt.doctor_specialty)} · {appt.room_number}
+                                    {tSpecialty(appt.doctor_specialty)} · {appt.patient_name}
                                   </p>
                                 </div>
                               </div>
@@ -635,6 +643,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                       })}
                     </AnimatePresence>
                   )}
+                  </PrivacyShieldSurface>
                 </div>
               </>
             )}

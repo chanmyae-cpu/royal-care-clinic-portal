@@ -241,7 +241,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     required
                     value={patientName}
                     onChange={(e) => setPatientName(e.target.value)}
-                    placeholder="U Kyaw Swar"
+                    placeholder=""
                     className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                   />
                 </div>
@@ -258,7 +258,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     required
                     value={patientPhone}
                     onChange={(e) => setPatientPhone(e.target.value)}
-                    placeholder="09 798 112 450"
+                    placeholder="09123456789"
                     className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 font-mono text-sm tabular-nums text-clinic-ink outline-none focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                   />
                 </div>
@@ -332,6 +332,9 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
               >
                 {submitting ? 'Booking walk-in...' : 'Confirm Walk-In Slot'}
               </MagneticButton>
+              <p className="text-center text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                Saved in clinic schedule strictly under an anonymized Patient No. (PT-XXXX).
+              </p>
             </form>
           </motion.div>
         </motion.div>

@@ -51,6 +51,9 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    document.body?.classList.toggle('dark', theme === 'dark');
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -59,7 +62,9 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [theme]);
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'my' ? 'my' : 'en';
+    const root = document.documentElement;
+    root.lang = lang === 'my' ? 'my' : 'en';
+    root.dataset.lang = lang;
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {

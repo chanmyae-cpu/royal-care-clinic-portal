@@ -101,6 +101,7 @@ class UserProfile(BaseModel):
     phone: str
     role: RoleType
     doctor_id: Optional[str] = None
+    patient_number: Optional[str] = None
 
 
 class AuthResponse(BaseModel):
@@ -138,7 +139,7 @@ class CreateAppointmentRequest(BaseModel):
         cleaned = _sanitize_clean_text(value, "Phone")
         digits = [ch for ch in cleaned if ch.isdigit()]
         if len(digits) < 7:
-            raise ValueError("Please enter a valid Myanmar phone number (e.g., 09 788 410 200)")
+            raise ValueError("Please enter a valid Myanmar phone number (e.g., 09123456789)")
         return cleaned
 
 
@@ -149,6 +150,7 @@ class WalkInAppointmentRequest(CreateAppointmentRequest):
 class AppointmentOut(BaseModel):
     id: int
     booking_code: str
+    patient_number: str
     doctor_id: str
     doctor_name: str
     doctor_specialty: str
@@ -259,6 +261,15 @@ class AuditLogEntry(BaseModel):
     action: str
     target_ref: str
     details: str
+
+
+class PatientAccessSummary(BaseModel):
+    patient_number: str
+    account_active: bool
+    has_account: bool
+    total_bookings: int
+    active_bookings: int
+    last_visit_date: Optional[str] = None
 
 
 class SecurityStatusResponse(BaseModel):

@@ -205,7 +205,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                               {target.doctor.name}
                             </h3>
                             <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                              {target.doctor.room_number}
+                              {target.doctor.credentials}
                             </p>
                           </div>
                         </div>
@@ -311,7 +311,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                           required
                           value={patientName}
                           onChange={(e) => setPatientName(e.target.value)}
-                          placeholder="e.g. Daw May Thu Kyaw"
+                          placeholder=""
                           className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                         />
                       </div>
@@ -330,7 +330,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                             required
                             value={patientPhone}
                             onChange={(e) => setPatientPhone(e.target.value)}
-                            placeholder="09 788 410 200"
+                            placeholder="09123456789"
                             className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 font-mono text-sm tabular-nums text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                           />
                         </div>
@@ -348,7 +348,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                             required
                             value={patientEmail}
                             onChange={(e) => setPatientEmail(e.target.value)}
-                            placeholder="name@example.mm"
+                            placeholder=""
                             className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/40 px-4 text-sm text-clinic-ink outline-none transition-colors focus:border-clinic-teal focus:bg-white dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1] dark:focus:bg-[#0B1411]"
                           />
                         </div>
@@ -380,9 +380,11 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                         </MagneticButton>
                       </div>
 
-                      <p className="flex items-center justify-center gap-1.5 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                        <Lock className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                        Atomic slot protection · Free cancel up to 2 hours before
+                      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                        <Lock className="h-3.5 w-3.5 shrink-0 text-clinic-teal dark:text-emerald-400" />
+                        <span>
+                          Your full name stays private to you; clinic staff see only your assigned Patient ID.
+                        </span>
                       </p>
                     </form>
                   </motion.div>

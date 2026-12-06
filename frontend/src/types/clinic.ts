@@ -60,6 +60,7 @@ export interface UserProfile {
   phone: string;
   role: RoleType;
   doctor_id: string | null;
+  patient_number?: string | null;
 }
 
 export interface AuthResponse {
@@ -71,6 +72,7 @@ export interface AuthResponse {
 export interface AppointmentOut {
   id: number;
   booking_code: string;
+  patient_number: string;
   doctor_id: string;
   doctor_name: string;
   doctor_specialty: string;
@@ -155,6 +157,15 @@ export interface AuditLogEntry {
   action: string;
   target_ref: string;
   details: string;
+}
+
+export interface PatientAccessSummary {
+  patient_number: string;
+  account_active: boolean;
+  has_account: boolean;
+  total_bookings: number;
+  active_bookings: number;
+  last_visit_date: string | null;
 }
 
 export interface SecurityStatusResponse {

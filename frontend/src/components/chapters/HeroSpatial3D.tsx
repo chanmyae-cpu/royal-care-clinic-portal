@@ -229,6 +229,10 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               ·
             </span>
             <span>{t('heroFreeCancel')}</span>
+            <span aria-hidden="true" className="text-clinic-ink/20 dark:text-white/20">
+              ·
+            </span>
+            <span>Name Private (Patient ID Only)</span>
           </motion.div>
         </div>
 
@@ -329,7 +333,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                           {nextDoctor.doctor.name}
                         </h2>
                         <p className="mt-0.5 text-xs font-semibold text-clinic-teal dark:text-emerald-400 sm:text-sm">
-                          {tSpecialty(nextDoctor.doctor.specialty)} · {nextDoctor.doctor.room_number}
+                          {tSpecialty(nextDoctor.doctor.specialty)} · {nextDoctor.doctor.credentials}
                         </p>
                       </div>
                     </div>

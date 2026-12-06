@@ -28,25 +28,28 @@ DEMO_ACCOUNTS = [
         "email": "patient@royalcare.mm",
         "password": "RoyalPatient2026!",
         "full_name": "Daw May Thu Kyaw",
-        "phone": "09794512380",
+        "phone": "09123456789",
         "role": "PATIENT",
         "doctor_id": None,
+        "patient_number": "PT-1001",
     },
     {
         "email": "kyawzin@royalcare.mm",
         "password": "RoyalDoctor2026!",
         "full_name": "Dr. Kyaw Zin Htet",
-        "phone": "09401288910",
+        "phone": "09123456701",
         "role": "DOCTOR",
         "doctor_id": "doc-1",
+        "patient_number": None,
     },
     {
         "email": "reception@royalcare.mm",
         "password": "RoyalStaff2026!",
-        "full_name": "Ma Aye Chan Mon",
-        "phone": "09788410200",
+        "full_name": "Clinic Reception Desk",
+        "phone": "09123456702",
         "role": "STAFF",
         "doctor_id": None,
+        "patient_number": None,
     },
 ]
 
@@ -185,6 +188,71 @@ def generate_booking_code(db: DbSession) -> str:
     raise RuntimeError("Failed to allocate unique booking code")
 
 
+def generate_patient_number(db: DbSession) -> str:
+    """Allocate a unique anonymized Patient ID such as PT-4821."""
+    for _ in range(30):
+        num = 1000 + secrets.randbelow(8999)
+        code = f"PT-{num}"
+        u_exists = db.fetchone("SELECT 1 AS found FROM users WHERE patient_number = ?", (code,))
+        a_exists = db.fetchone("SELECT 1 AS found FROM appointments WHERE patient_number = ?", (code,))
+        if not u_exists and not a_exists:
+            return code
+    raise RuntimeError("Failed to allocate unique patient number")
+
+
+def _table_has_column(db: DbSession, table: str, column: str) -> bool:
+    if db.engine == "mysql":
+        row = db.fetchone(
+            """
+            SELECT 1 AS found FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?
+            """,
+            (table, column),
+        )
+        return row is not None
+    rows = db.fetchall(f"PRAGMA table_info({table})")
+    return any(str(r.get("name")) == column for r in rows)
+
+
+def _ensure_schema_columns(db: DbSession) -> None:
+    """Upgrade existing MySQL/SQLite tables safely with anonymized patient_number & is_active."""
+    if not _table_has_column(db, "users", "patient_number"):
+        db.execute(
+            "ALTER TABLE users ADD COLUMN patient_number VARCHAR(24) NULL"
+            if db.engine == "mysql"
+            else "ALTER TABLE users ADD COLUMN patient_number TEXT"
+        )
+    if not _table_has_column(db, "users", "is_active"):
+        db.execute(
+            "ALTER TABLE users ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1"
+            if db.engine == "mysql"
+            else "ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1"
+        )
+    if not _table_has_column(db, "appointments", "patient_number"):
+        db.execute(
+            "ALTER TABLE appointments ADD COLUMN patient_number VARCHAR(24) NOT NULL DEFAULT 'PT-1000'"
+            if db.engine == "mysql"
+            else "ALTER TABLE appointments ADD COLUMN patient_number TEXT NOT NULL DEFAULT 'PT-1000'"
+        )
+
+    # Backfill deterministic patient_number on legacy rows
+    legacy_users = db.fetchall("SELECT id, role FROM users WHERE role = 'PATIENT' AND (patient_number IS NULL OR patient_number = '')")
+    for u in legacy_users:
+        pno = generate_patient_number(db)
+        db.execute("UPDATE users SET patient_number = ? WHERE id = ?", (pno, u["id"]))
+
+    legacy_appts = db.fetchall("SELECT id, patient_user_id FROM appointments WHERE patient_number IS NULL OR patient_number = '' OR patient_number = 'PT-1000'")
+    for a in legacy_appts:
+        pno = None
+        if a.get("patient_user_id"):
+            ur = db.fetchone("SELECT patient_number FROM users WHERE id = ?", (a["patient_user_id"],))
+            if ur and ur.get("patient_number"):
+                pno = str(ur["patient_number"])
+        if not pno:
+            pno = f"PT-{1100 + int(a['id'])}"
+        db.execute("UPDATE appointments SET patient_number = ? WHERE id = ?", (pno, a["id"]))
+
+
 def append_audit_log(
     db: DbSession,
     *,
@@ -261,7 +329,9 @@ def _create_mysql_schema(db_params: dict[str, Any]) -> None:
                 full_name VARCHAR(120) NOT NULL,
                 phone VARCHAR(40) NOT NULL,
                 role ENUM('PATIENT', 'DOCTOR', 'STAFF') NOT NULL,
-                doctor_id VARCHAR(32) NULL
+                doctor_id VARCHAR(32) NULL,
+                patient_number VARCHAR(24) NULL,
+                is_active TINYINT(1) NOT NULL DEFAULT 1
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             """
         )
@@ -277,6 +347,7 @@ def _create_mysql_schema(db_params: dict[str, Any]) -> None:
                 status ENUM('BOOKED', 'CHECKED_IN', 'COMPLETED', 'NO_SHOW', 'CANCELLED') NOT NULL,
                 active_slot_lock TINYINT NULL,
                 patient_user_id INT NULL,
+                patient_number VARCHAR(24) NOT NULL DEFAULT 'PT-1000',
                 patient_name VARCHAR(120) NOT NULL,
                 patient_phone VARCHAR(40) NOT NULL,
                 patient_email VARCHAR(160) NOT NULL,
@@ -345,7 +416,9 @@ def _create_sqlite_schema() -> None:
                 full_name TEXT NOT NULL,
                 phone TEXT NOT NULL,
                 role TEXT NOT NULL CHECK(role IN ('PATIENT', 'DOCTOR', 'STAFF')),
-                doctor_id TEXT
+                doctor_id TEXT,
+                patient_number TEXT,
+                is_active INTEGER NOT NULL DEFAULT 1
             )
             """
         )
@@ -361,6 +434,7 @@ def _create_sqlite_schema() -> None:
                 status TEXT NOT NULL CHECK(status IN ('BOOKED', 'CHECKED_IN', 'COMPLETED', 'NO_SHOW', 'CANCELLED')),
                 active_slot_lock INTEGER,
                 patient_user_id INTEGER,
+                patient_number TEXT NOT NULL DEFAULT 'PT-1000',
                 patient_name TEXT NOT NULL,
                 patient_phone TEXT NOT NULL,
                 patient_email TEXT NOT NULL,
@@ -440,13 +514,14 @@ def init_db(force_seed: bool = False) -> None:
         _create_sqlite_schema()
 
     with get_connection(immediate=True) as db:
+        _ensure_schema_columns(db)
         for account in DEMO_ACCOUNTS:
             existing = db.fetchone("SELECT id FROM users WHERE email = ?", (account["email"],))
             if not existing:
                 db.execute(
                     """
-                    INSERT INTO users (email, password_hash, full_name, phone, role, doctor_id)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO users (email, password_hash, full_name, phone, role, doctor_id, patient_number, is_active)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 1)
                     """,
                     (
                         account["email"],
@@ -455,7 +530,13 @@ def init_db(force_seed: bool = False) -> None:
                         account["phone"],
                         account["role"],
                         account["doctor_id"],
+                        account.get("patient_number"),
                     ),
+                )
+            elif account.get("patient_number"):
+                db.execute(
+                    "UPDATE users SET patient_number = COALESCE(NULLIF(patient_number, ''), ?) WHERE id = ?",
+                    (account["patient_number"], existing["id"]),
                 )
 
         row_count = db.fetchone("SELECT COUNT(*) AS c FROM appointments")
@@ -489,6 +570,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
     seed_appointments = [
         {
             "booking_code": "RCC-4102",
+            "patient_number": "PT-1001",
             "doctor_id": "doc-3",
             "slot_date": today,
             "slot_time": "09:30",
@@ -496,15 +578,16 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
             "status": "COMPLETED",
             "patient_user_id": patient_id,
             "patient_name": "Daw May Thu Kyaw",
-            "patient_phone": "09794512380",
+            "patient_phone": "09123456789",
             "patient_email": "patient@royalcare.mm",
-            "reason": "Pediatric seasonal cough & wellness check for son",
+            "reason": "Pediatric seasonal cough & wellness check",
             "clinical_note": "Lungs clear on auscultation. Continue hydration and monitor temperature for 48 hours.",
             "cancel_reason": "",
             "is_walk_in": 0,
         },
         {
             "booking_code": "RCC-7824",
+            "patient_number": "PT-1001",
             "doctor_id": "doc-6",
             "slot_date": today,
             "slot_time": near_slot,
@@ -512,7 +595,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
             "status": "BOOKED",
             "patient_user_id": patient_id,
             "patient_name": "Daw May Thu Kyaw",
-            "patient_phone": "09794512380",
+            "patient_phone": "09123456789",
             "patient_email": "patient@royalcare.mm",
             "reason": "Blood pressure medication review and lab follow-up",
             "clinical_note": "",
@@ -521,6 +604,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         },
         {
             "booking_code": "RCC-9031",
+            "patient_number": "PT-1001",
             "doctor_id": "doc-1",
             "slot_date": tomorrow,
             "slot_time": "10:00",
@@ -528,7 +612,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
             "status": "BOOKED",
             "patient_user_id": patient_id,
             "patient_name": "Daw May Thu Kyaw",
-            "patient_phone": "09794512380",
+            "patient_phone": "09123456789",
             "patient_email": "patient@royalcare.mm",
             "reason": "Routine ECG and cardiology consultation",
             "clinical_note": "",
@@ -537,6 +621,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         },
         {
             "booking_code": "RCC-3319",
+            "patient_number": "PT-1001",
             "doctor_id": "doc-5",
             "slot_date": day_after,
             "slot_time": "14:30",
@@ -544,7 +629,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
             "status": "CANCELLED",
             "patient_user_id": patient_id,
             "patient_name": "Daw May Thu Kyaw",
-            "patient_phone": "09794512380",
+            "patient_phone": "09123456789",
             "patient_email": "patient@royalcare.mm",
             "reason": "Persistent afternoon migraine consultation",
             "clinical_note": "",
@@ -553,47 +638,50 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         },
         {
             "booking_code": "RCC-5120",
+            "patient_number": "PT-1002",
             "doctor_id": "doc-1",
             "slot_date": today,
             "slot_time": "09:00",
             "visit_mode": "IN_CLINIC",
             "status": "COMPLETED",
             "patient_user_id": None,
-            "patient_name": "U Tun Lin Aung",
-            "patient_phone": "09402194412",
-            "patient_email": "tunlin.mdy@example.mm",
+            "patient_name": "Registered Patient PT-1002",
+            "patient_phone": "09123456703",
+            "patient_email": "pt1002@example.mm",
             "reason": "Annual hypertension & lipid screening",
-            "clinical_note": "BP 128/82 mmHg. Maintain Amlodipine 5mg daily; repeat lipid panel in 3 months.",
+            "clinical_note": "BP 128/82 mmHg. Repeat lipid panel in 3 months.",
             "cancel_reason": "",
             "is_walk_in": 0,
         },
         {
             "booking_code": "RCC-6408",
+            "patient_number": "PT-1003",
             "doctor_id": "doc-1",
             "slot_date": today,
             "slot_time": "15:00",
             "visit_mode": "IN_CLINIC",
             "status": "CHECKED_IN",
             "patient_user_id": None,
-            "patient_name": "Daw Khin Mar Yee",
-            "patient_phone": "09778113904",
-            "patient_email": "khinmaryee@example.mm",
-            "reason": "Mild palpitations after climbing stairs",
+            "patient_name": "Registered Patient PT-1003",
+            "patient_phone": "09123456704",
+            "patient_email": "pt1003@example.mm",
+            "reason": "Mild palpitations checkup",
             "clinical_note": "",
             "cancel_reason": "",
             "is_walk_in": 0,
         },
         {
             "booking_code": "RCC-6412",
+            "patient_number": "PT-1004",
             "doctor_id": "doc-1",
             "slot_date": today,
             "slot_time": "16:30",
             "visit_mode": "VIDEO",
             "status": "BOOKED",
             "patient_user_id": None,
-            "patient_name": "Ko Zaw Min Oo",
-            "patient_phone": "09250198831",
-            "patient_email": "zawminoo@example.mm",
+            "patient_name": "Registered Patient PT-1004",
+            "patient_phone": "09123456705",
+            "patient_email": "pt1004@example.mm",
             "reason": "Home BP monitor log interpretation",
             "clinical_note": "",
             "cancel_reason": "",
@@ -601,15 +689,16 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         },
         {
             "booking_code": "RCC-7190",
+            "patient_number": "PT-1005",
             "doctor_id": "doc-2",
             "slot_date": today,
             "slot_time": "16:00",
             "visit_mode": "IN_CLINIC",
             "status": "BOOKED",
             "patient_user_id": None,
-            "patient_name": "Ma Hsu Myat San",
-            "patient_phone": "09964201178",
-            "patient_email": "hsumyat@example.mm",
+            "patient_name": "Walk-In Patient PT-1005",
+            "patient_phone": "09123456706",
+            "patient_email": "pt1005@example.mm",
             "reason": "Recurring forearm eczema flare",
             "clinical_note": "",
             "cancel_reason": "",
@@ -617,16 +706,17 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         },
         {
             "booking_code": "RCC-8205",
+            "patient_number": "PT-1006",
             "doctor_id": "doc-4",
             "slot_date": today,
             "slot_time": "17:30",
             "visit_mode": "IN_CLINIC",
             "status": "BOOKED",
             "patient_user_id": None,
-            "patient_name": "Ko Thura Hlaing",
-            "patient_phone": "09451092234",
-            "patient_email": "thurahlaing@example.mm",
-            "reason": "Right knee sprain after futsal match",
+            "patient_name": "Registered Patient PT-1006",
+            "patient_phone": "09123456707",
+            "patient_email": "pt1006@example.mm",
+            "reason": "Right knee sprain after exercise",
             "clinical_note": "",
             "cancel_reason": "",
             "is_walk_in": 0,
@@ -645,13 +735,14 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         db.execute(
             """
             INSERT INTO appointments (
-                booking_code, doctor_id, slot_date, slot_time, visit_mode, status,
+                booking_code, patient_number, doctor_id, slot_date, slot_time, visit_mode, status,
                 active_slot_lock, patient_user_id, patient_name, patient_phone, patient_email, reason,
                 clinical_note, cancel_reason, is_walk_in, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 appt["booking_code"],
+                appt["patient_number"],
                 appt["doctor_id"],
                 appt["slot_date"],
                 appt["slot_time"],
@@ -672,7 +763,7 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         )
 
     blocked_seeds = [
-        ("doc-1", today, "14:00", "Cardiac Cath Lab conference"),
+        ("doc-1", today, "14:00", "Cardiac review hold"),
         ("doc-2", today, "14:30", "Clinical procedure block"),
         ("doc-5", today, "15:30", "Inpatient neurology consults"),
     ]
@@ -696,22 +787,22 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
             db.execute(
                 """
                 INSERT INTO appointments (
-                    booking_code, doctor_id, slot_date, slot_time, visit_mode, status,
+                    booking_code, patient_number, doctor_id, slot_date, slot_time, visit_mode, status,
                     active_slot_lock, patient_user_id, patient_name, patient_phone, patient_email, reason,
                     clinical_note, cancel_reason, is_walk_in, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, '', '', 0, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, 'BOOKED', 1, ?, ?, ?, ?, ?, '', '', 0, ?, ?)
                 """,
                 (
                     f"RCC-770{idx+1}",
+                    f"PT-101{idx+1}",
                     doc_id,
                     f_date,
                     f_time,
                     "IN_CLINIC",
-                    "BOOKED",
                     None,
-                    f"Daw Nwe Ni {idx+1}",
-                    f"0979110220{idx+1}",
-                    f"patient{idx+1}@example.mm",
+                    f"Registered Patient PT-101{idx+1}",
+                    f"0912345678{idx+1}",
+                    f"pt101{idx+1}@example.mm",
                     "Echocardiography follow-up",
                     created_ts,
                     created_ts,
@@ -721,20 +812,20 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
     append_audit_log(
         db,
         actor_email="system@royalcare.mm",
-        actor_name="Royal Care Scheduler",
+        actor_name="Clinic Scheduler",
         actor_role="STAFF",
         action="CLINIC_DAY_INITIALIZED",
         target_ref=today,
-        details=f"Initialized {len(DOCTORS_CATALOG)} Mandalay specialist schedules ({ACTIVE_DB_ENGINE.upper()})",
+        details=f"Initialized {len(DOCTORS_CATALOG)} specialist clinic schedules",
     )
     append_audit_log(
         db,
         actor_email="reception@royalcare.mm",
-        actor_name="Ma Aye Chan Mon",
+        actor_name="Clinic Reception Desk",
         actor_role="STAFF",
         action="PATIENT_CHECKED_IN",
         target_ref="RCC-6408",
-        details="Checked in Daw Khin Mar Yee for Dr. Kyaw Zin Htet (15:00 MMT)",
+        details="Checked in Patient PT-1003 for Cardiology (3:00 PM MMT)",
     )
     append_audit_log(
         db,
@@ -743,5 +834,5 @@ def _seed_realistic_clinic_state(db: DbSession) -> None:
         actor_role="DOCTOR",
         action="VISIT_COMPLETED",
         target_ref="RCC-5120",
-        details="Completed Suite 201 consultation for U Tun Lin Aung",
+        details="Completed Cardiology consultation for Patient PT-1002",
     )

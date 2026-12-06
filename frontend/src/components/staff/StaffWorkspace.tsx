@@ -4,19 +4,23 @@ import {
   Activity,
   AlertTriangle,
   Ban,
+  BookOpen,
   Check,
   CheckCircle2,
   Eye,
   EyeOff,
   Info,
   LayoutList,
+  Lock,
   LockOpen,
   MapPin,
   RefreshCw,
   Search,
   ShieldCheck,
   Table2,
+  Trash2,
   UserPlus,
+  Users,
   Video,
   XCircle,
 } from 'lucide-react';
@@ -38,6 +42,8 @@ import {
   SpotlightBorderCard,
 } from '../motion/Primitives';
 import { AuditLogDrawer } from './AuditLogDrawer';
+import { PatientAccessDrawer } from './PatientAccessDrawer';
+import { PrivacyShieldSurface } from '../security/PrivacyShieldSurface';
 import { WalkInModal } from './WalkInModal';
 
 interface StaffWorkspaceProps {
@@ -45,6 +51,7 @@ interface StaffWorkspaceProps {
   meta: ClinicMeta | null;
   doctors: DoctorOut[];
   onDirectoryMutated: () => void;
+  onOpenManual: () => void;
 }
 
 type QueueFilter = 'ALL' | 'ACTION' | 'COMPLETED' | 'OPEN' | 'BLOCKED';
@@ -84,6 +91,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
   meta,
   doctors,
   onDirectoryMutated,
+  onOpenManual,
 }) => {
   const dates = meta?.available_dates ?? [];
   const [selectedDate, setSelectedDate] = useState<string>(dates[0] ?? '');
@@ -110,6 +118,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     slotTime?: string;
   }>({});
   const [auditOpen, setAuditOpen] = useState(false);
+  const [patientAccessOpen, setPatientAccessOpen] = useState(false);
   const { t, tSpecialty, tDaypart } = useAppSettings();
 
   useEffect(() => {
@@ -225,6 +234,20 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     }
   };
 
+  const handleDeleteAppointment = async (appointmentId: number) => {
+    setAlertError(null);
+    setBusyKey(`delete-${appointmentId}`);
+    try {
+      await clinicApi.deleteStaffAppointment(appointmentId);
+      await fetchSchedule();
+      onDirectoryMutated();
+    } catch (err) {
+      setAlertError(err instanceof ApiError ? err.message : 'Unable to remove appointment.');
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
   const handleBlockSlot = async (row: StaffScheduleRow, reasonText: string) => {
     setAlertError(null);
     setBusyKey(`block-${row.slot_key}`);
@@ -331,11 +354,31 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpenManual}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
+          >
+            <BookOpen className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+            Access Manual
+          </button>
+
+          {user.role === 'STAFF' && (
+            <button
+              type="button"
+              onClick={() => setPatientAccessOpen(true)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
+            >
+              <Users className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+              Patient Access
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setAuditOpen(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-5 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-4 text-xs font-semibold text-clinic-ink shadow-atelier transition-colors hover:bg-clinic-sage/40 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
           >
             <ShieldCheck className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
             {t('staffSecBtn')}
@@ -612,11 +655,15 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Schedule Content */}
-      <div className="mt-6 overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/95">
+      {/* Schedule Content (Protected against Copy / Clone / Unfocused Capture) */}
+      <PrivacyShieldSurface
+        watermarkText={`PROTECTED QUEUE · ${user.role} CONSOLE`}
+        className="mt-6 rounded-3xl"
+      >
+      <div className="overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/95">
         <div className="flex items-center justify-between border-b border-hairline px-6 py-4 dark:border-white/10">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-            Showing {filteredRows.length} slot{filteredRows.length === 1 ? '' : 's'}
+            Showing {filteredRows.length} slot{filteredRows.length === 1 ? '' : 's'} · Patient names redacted (PT-ID only)
           </span>
           <span className="font-mono text-xs font-semibold tabular-nums text-clinic-teal dark:text-emerald-400">
             {selectedDate ? formatMmtDateChip(selectedDate, meta?.current_date_mmt).fullLabel : ''}
@@ -634,8 +681,8 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                 <tr>
                   <th className="px-5 py-3.5">Time</th>
                   <th className="px-5 py-3.5">Specialist</th>
-                  <th className="px-5 py-3.5">Patient / Status</th>
-                  <th className="px-5 py-3.5">Contact</th>
+                  <th className="px-5 py-3.5">Patient ID / Status</th>
+                  <th className="px-5 py-3.5">Privacy / Contact</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -666,15 +713,15 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           {row.doctor_name}
                         </div>
                         <div className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                          {tSpecialty(row.doctor_specialty)} · {row.room_number}
+                          {tSpecialty(row.doctor_specialty)}
                         </div>
                       </td>
                       <td className="px-5 py-4">
                         {appt ? (
                           <div>
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-                                {appt.patient_name}
+                              <span className="font-mono font-bold text-clinic-ink dark:text-[#EEF4F1]">
+                                Patient #{appt.patient_number}
                               </span>
                               <span className="font-mono text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                                 {appt.booking_code}
@@ -699,23 +746,30 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                       </td>
                       <td className="px-5 py-4">
                         {appt ? (
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleRevealPhone(appt.id)}
-                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 font-mono text-xs tabular-nums text-clinic-ink hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
-                          >
-                            {revealedPhone ? (
-                              <>
-                                <EyeOff className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                                {revealedPhone}
-                              </>
-                            ) : (
-                              <>
-                                <Eye className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
-                                {appt.patient_phone}
-                              </>
-                            )}
-                          </button>
+                          user.role === 'STAFF' ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleRevealPhone(appt.id)}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-white px-3 font-mono text-xs tabular-nums text-clinic-ink hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
+                            >
+                              {revealedPhone ? (
+                                <>
+                                  <EyeOff className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                                  {revealedPhone}
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
+                                  {appt.patient_phone}
+                                </>
+                              )}
+                            </button>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-2.5 py-1 text-[11px] font-medium text-clinic-slate dark:border-white/10 dark:bg-[#192D26] dark:text-[#9BB2A9]">
+                              <Lock className="h-3 w-3 text-clinic-teal dark:text-emerald-400" />
+                              ID Only
+                            </span>
+                          )
                         ) : (
                           <span className="text-xs text-clinic-slate dark:text-[#9BB2A9]">—</span>
                         )}
@@ -826,7 +880,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               {row.doctor_name}
                             </span>
                             <span className="rounded-full border border-hairline bg-clinic-canvas px-2.5 py-0.5 text-xs font-medium text-clinic-slate dark:border-white/10 dark:bg-[#192D26] dark:text-[#9BB2A9]">
-                              {tSpecialty(row.doctor_specialty)} · {row.room_number}
+                              {tSpecialty(row.doctor_specialty)}
                             </span>
 
                             <span
@@ -858,32 +912,32 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
                           {appt && (
                             <div className="space-y-2 pt-1">
-                              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                                <span className="font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-                                  {appt.patient_name}
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                                <span className="inline-flex items-center gap-1.5 font-mono font-bold text-clinic-ink dark:text-[#EEF4F1]">
+                                  <Lock className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                                  Patient #{appt.patient_number}
                                 </span>
 
-                                <button
-                                  type="button"
-                                  disabled={busyKey === `phone-${appt.id}`}
-                                  onClick={() => void handleToggleRevealPhone(appt.id)}
-                                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 font-mono text-xs tabular-nums text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
-                                >
-                                  {revealedPhone ? (
-                                    <>
-                                      <EyeOff className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                                      <span>{revealedPhone}</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Eye className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
-                                      <span>{appt.patient_phone}</span>
-                                      <span className="font-sans text-[11px] font-semibold text-clinic-teal dark:text-emerald-400">
-                                        {t('staffShowPhone')}
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
+                                {user.role === 'STAFF' && (
+                                  <button
+                                    type="button"
+                                    disabled={busyKey === `phone-${appt.id}`}
+                                    onClick={() => void handleToggleRevealPhone(appt.id)}
+                                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 font-mono text-xs tabular-nums text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
+                                  >
+                                    {revealedPhone ? (
+                                      <>
+                                        <EyeOff className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                                        <span>{revealedPhone}</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Eye className="h-3.5 w-3.5 text-clinic-slate dark:text-[#9BB2A9]" />
+                                        <span>Emergency Callback</span>
+                                      </>
+                                    )}
+                                  </button>
+                                )}
 
                                 <span className="font-mono text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                                   {appt.booking_code}
@@ -1024,6 +1078,19 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 {t('staffCancel')}
                               </button>
                             )}
+
+                            {user.role === 'STAFF' && (
+                              <button
+                                type="button"
+                                disabled={busyKey === `delete-${appt.id}`}
+                                onClick={() => void handleDeleteAppointment(appt.id)}
+                                title="Delete record & free slot"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-terracotta/30 bg-white px-3.5 text-xs font-semibold text-clinic-terracotta transition-colors hover:bg-clinic-terracotta hover:text-white dark:bg-[#192D26]"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                Delete
+                              </button>
+                            )}
                           </>
                         )}
                       </div>
@@ -1097,7 +1164,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               htmlFor={`complete-note-${appt.id}`}
                               className="block text-xs font-semibold text-clinic-sage-ink dark:text-emerald-300"
                             >
-                              Consultation / Follow-up Note for {appt.patient_name}
+                              Consultation / Follow-up Note for Patient #{appt.patient_number}
                             </label>
                             <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
                               <input
@@ -1137,6 +1204,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           </div>
         )}
       </div>
+      </PrivacyShieldSurface>
 
       <WalkInModal
         open={walkInOpen}
@@ -1154,6 +1222,17 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       />
 
       <AuditLogDrawer open={auditOpen} onClose={() => setAuditOpen(false)} />
+
+      {user.role === 'STAFF' && (
+        <PatientAccessDrawer
+          open={patientAccessOpen}
+          onClose={() => setPatientAccessOpen(false)}
+          onMutated={() => {
+            void fetchSchedule();
+            onDirectoryMutated();
+          }}
+        />
+      )}
     </main>
   );
 };

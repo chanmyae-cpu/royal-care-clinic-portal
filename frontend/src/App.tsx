@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { AuthModal } from './components/AuthModal';
 import { CareJourneyStory } from './components/chapters/CareJourneyStory';
 import { DoctorDirectory } from './components/chapters/DoctorDirectory';
@@ -8,6 +8,7 @@ import { TrustFooter } from './components/chapters/TrustFooter';
 import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
 import { IntroScene } from './components/IntroScene';
+import { PointerEffects } from './components/motion/PointerEffects';
 import { Navbar } from './components/Navbar';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
 import { TutorialOverlay } from './components/TutorialOverlay';
@@ -228,22 +229,18 @@ export const App: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink transition-colors dark:bg-[#0B1411] dark:text-[#EEF4F1]">
-        {/* Soft daylight radial depth wash for glassmorphic surfaces */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10"
-          style={{
-            background:
-              'radial-gradient(circle at 15% 12%, rgba(15, 118, 110, 0.065) 0%, transparent 42%), radial-gradient(circle at 86% 24%, rgba(217, 93, 57, 0.04) 0%, transparent 38%)',
-          }}
-        />
+      <div className="relative min-h-screen bg-clinic-canvas text-clinic-ink transition-colors duration-300 dark:bg-[#0B1411] dark:text-[#EEF4F1]">
+        {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
+        <PointerEffects />
+
+        {/* Single calm surface grain (zero duplicate radial gradient washes) */}
         <div aria-hidden="true" className="atelier-noise-overlay" />
 
         <IntroScene
           open={introOpen}
           apiReady={!directoryLoading && meta !== null}
           onEnter={handleExitIntro}
+          onOpenAuth={() => setAuthOpen(true)}
         />
 
         <Navbar
@@ -267,57 +264,77 @@ export const App: React.FC = () => {
           onNavigateSection={scrollToSection}
         />
 
-        {activeView === 'staff' && (user?.role === 'DOCTOR' || user?.role === 'STAFF') ? (
-          <StaffWorkspace
-            user={user}
-            meta={meta}
-            doctors={allDoctors.length > 0 ? allDoctors : doctors}
-            onDirectoryMutated={() => {
-              void fetchDirectory(true);
-              void fetchMyAppointments();
-            }}
-          />
-        ) : (
-          <main>
-            <HeroSpatial3D
-              meta={meta}
-              doctors={allDoctors.length > 0 ? allDoctors : doctors}
-              selectedSpecialty={selectedSpecialty}
-              selectedDate={selectedDate}
-              onQuickSearch={handleQuickSearch}
-              onReserveSlot={(target) => setBookingTarget(target)}
-            />
+        <AnimatePresence mode="wait">
+          {activeView === 'staff' && (user?.role === 'DOCTOR' || user?.role === 'STAFF') ? (
+            <motion.div
+              key="view-staff"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <StaffWorkspace
+                user={user}
+                meta={meta}
+                doctors={allDoctors.length > 0 ? allDoctors : doctors}
+                onDirectoryMutated={() => {
+                  void fetchDirectory(true);
+                  void fetchMyAppointments();
+                }}
+                onOpenManual={() => {
+                  setTutorialMode('staff');
+                  setTutorialOpen(true);
+                }}
+              />
+            </motion.div>
+          ) : (
+            <motion.main
+              key="view-patient"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <HeroSpatial3D
+                meta={meta}
+                doctors={allDoctors.length > 0 ? allDoctors : doctors}
+                selectedSpecialty={selectedSpecialty}
+                selectedDate={selectedDate}
+                onQuickSearch={handleQuickSearch}
+                onReserveSlot={(target) => setBookingTarget(target)}
+              />
 
-            <DoctorDirectory
-              meta={meta}
-              doctors={doctors}
-              loading={directoryLoading}
-              error={directoryError}
-              searchQuery={searchQuery}
-              onSearchQueryChange={setSearchQuery}
-              selectedSpecialty={selectedSpecialty}
-              onSpecialtyChange={setSelectedSpecialty}
-              selectedDate={selectedDate}
-              onDateChange={setSelectedDate}
-              availableOnly={availableOnly}
-              onAvailableOnlyChange={setAvailableOnly}
-              onSelectSlot={(target) => setBookingTarget(target)}
-              onRetry={() => void fetchDirectory(false)}
-              lastSyncedLabel={lastSyncedLabel}
-            />
+              <DoctorDirectory
+                meta={meta}
+                doctors={doctors}
+                loading={directoryLoading}
+                error={directoryError}
+                searchQuery={searchQuery}
+                onSearchQueryChange={setSearchQuery}
+                selectedSpecialty={selectedSpecialty}
+                onSpecialtyChange={setSelectedSpecialty}
+                selectedDate={selectedDate}
+                onDateChange={setSelectedDate}
+                availableOnly={availableOnly}
+                onAvailableOnlyChange={setAvailableOnly}
+                onSelectSlot={(target) => setBookingTarget(target)}
+                onRetry={() => void fetchDirectory(false)}
+                lastSyncedLabel={lastSyncedLabel}
+              />
 
-            <CareJourneyStory />
+              <CareJourneyStory />
 
-            <TrustFooter
-              meta={meta}
-              onScrollToBooking={() => scrollToSection('chapter-directory')}
-              onSelectSpecialty={(spec) => {
-                setSelectedSpecialty(spec);
-                scrollToSection('chapter-directory');
-              }}
-            />
-          </main>
-        )}
+              <TrustFooter
+                meta={meta}
+                onScrollToBooking={() => scrollToSection('chapter-directory')}
+                onSelectSpecialty={(spec) => {
+                  setSelectedSpecialty(spec);
+                  scrollToSection('chapter-directory');
+                }}
+              />
+            </motion.main>
+          )}
+        </AnimatePresence>
 
         <BookingDrawer
           target={bookingTarget}

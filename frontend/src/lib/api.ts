@@ -4,6 +4,7 @@ import type {
   AuthResponse,
   CreateAppointmentPayload,
   DoctorsDirectoryResponse,
+  PatientAccessSummary,
   RevealPhoneResponse,
   RoleType,
   SecurityStatusResponse,
@@ -320,6 +321,24 @@ export const clinicApi = {
 
   listAuditLogs(limit = 60): Promise<AuditLogEntry[]> {
     return requestJson<AuditLogEntry[]>(`/api/staff/audit-logs?limit=${limit}`);
+  },
+
+  listPatientAccess(): Promise<PatientAccessSummary[]> {
+    return requestJson<PatientAccessSummary[]>('/api/staff/patients');
+  },
+
+  revokePatientAccess(patientNumber: string): Promise<{ status: string; patient_number: string }> {
+    return requestJson<{ status: string; patient_number: string }>(
+      `/api/staff/patients/${encodeURIComponent(patientNumber)}/access`,
+      { method: 'DELETE' }
+    );
+  },
+
+  deleteStaffAppointment(appointmentId: number): Promise<{ status: string; booking_code: string }> {
+    return requestJson<{ status: string; booking_code: string }>(
+      `/api/staff/appointments/${appointmentId}`,
+      { method: 'DELETE' }
+    );
   },
 
   getSecurityStatus(): Promise<SecurityStatusResponse> {

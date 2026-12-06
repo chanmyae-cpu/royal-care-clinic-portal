@@ -100,15 +100,23 @@ def decode_access_token(token: str) -> dict[str, object]:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session expired, please sign in again")
 
     jti = str(claims.get("jti", ""))
-    if jti:
-        from .db import get_connection
+    sub = str(claims.get("sub", ""))
+    from .db import get_connection
 
-        with get_connection() as db:
+    with get_connection() as db:
+        if jti:
             revoked = db.fetchone("SELECT jti FROM revoked_tokens WHERE jti = ?", (jti,))
             if revoked:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Session was signed out or revoked. Please sign in again.",
+                )
+        if sub.isdigit():
+            user_row = db.fetchone("SELECT is_active FROM users WHERE id = ?", (int(sub),))
+            if not user_row or int(user_row.get("is_active", 1)) != 1:
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Account access has been deactivated. Contact clinic reception.",
                 )
     return claims
 

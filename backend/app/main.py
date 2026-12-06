@@ -23,6 +23,7 @@ from .db import (
     WRITE_LOCK,
     append_audit_log,
     generate_booking_code,
+    generate_patient_number,
     get_connection,
     init_db,
     is_integrity_error,
@@ -41,6 +42,7 @@ from .schemas import (
     DoctorOut,
     DoctorsDirectoryResponse,
     LoginRequest,
+    PatientAccessSummary,
     RegisterRequest,
     RescheduleAppointmentRequest,
     RevealPhoneResponse,
@@ -100,7 +102,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_cors_origins(),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -146,7 +148,8 @@ async def security_shield_middleware(request: Request, call_next):
     # 3. Hardened Security Headers
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     response.headers["X-XSS-Protection"] = "0"
     response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
@@ -160,6 +163,7 @@ async def security_shield_middleware(request: Request, call_next):
 def _row_to_appointment(
     row: dict[str, Any],
     *,
+    viewer_role: str = "PATIENT",
     mask_patient_phone: bool = False,
     include_cancel_token: bool = False,
 ) -> AppointmentOut:
@@ -167,15 +171,28 @@ def _row_to_appointment(
     current = now_mmt()
     slot_dt = slot_start_mmt(str(row["slot_date"]), str(row["slot_time"]))
     can_self_cancel = row["status"] == "BOOKED" and (slot_dt - current) >= timedelta(hours=2)
-    phone_val = mask_phone(str(row["patient_phone"])) if mask_patient_phone else str(row["patient_phone"])
+    patient_no = str(row.get("patient_number") or f"PT-{1000 + int(row['id'])}")
+    is_clinical_viewer = viewer_role in {"DOCTOR", "STAFF"}
+
+    # Strict Patient Privacy: staff and doctors see Patient Number only; only the patient sees their real name.
+    display_name = f"Patient #{patient_no}" if is_clinical_viewer else str(row["patient_name"])
+    email_val = "Private" if is_clinical_viewer else str(row["patient_email"])
+    if is_clinical_viewer:
+        phone_val = "ID-Only Privacy"
+    elif mask_patient_phone:
+        phone_val = mask_phone(str(row["patient_phone"]))
+    else:
+        phone_val = str(row["patient_phone"])
+
     c_token = (
         create_guest_cancel_token(str(row["booking_code"]), str(row["patient_email"]))
-        if include_cancel_token
+        if include_cancel_token and not is_clinical_viewer
         else None
     )
     return AppointmentOut(
         id=int(row["id"]),
         booking_code=str(row["booking_code"]),
+        patient_number=patient_no,
         doctor_id=str(row["doctor_id"]),
         doctor_name=str(doc["name"]),
         doctor_specialty=str(doc["specialty"]),
@@ -186,9 +203,9 @@ def _row_to_appointment(
         slot_time=str(row["slot_time"]),
         visit_mode=row["visit_mode"],
         status=row["status"],
-        patient_name=str(row["patient_name"]),
+        patient_name=display_name,
         patient_phone=phone_val,
-        patient_email=str(row["patient_email"]),
+        patient_email=email_val,
         reason=str(row["reason"]),
         clinical_note=str(row["clinical_note"] or ""),
         cancel_reason=str(row["cancel_reason"] or ""),
@@ -411,6 +428,21 @@ def login(request: Request, payload: LoginRequest) -> AuthResponse:
                 detail="Invalid email or password",
             )
 
+        if int(user_row.get("is_active", 1)) != 1:
+            append_audit_log(
+                db,
+                actor_email=email,
+                actor_name="Revoked Account",
+                actor_role=str(user_row["role"]),
+                action="REVOKED_LOGIN_BLOCKED",
+                target_ref=str(user_row.get("patient_number") or email),
+                details=f"Blocked sign-in from deactivated account ({client_ip})",
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Your clinic portal access was removed by reception desk.",
+            )
+
         login_guard.clear(email, client_ip)
         token = create_access_token(
             user_id=int(user_row["id"]),
@@ -422,10 +454,10 @@ def login(request: Request, payload: LoginRequest) -> AuthResponse:
         append_audit_log(
             db,
             actor_email=str(user_row["email"]),
-            actor_name=str(user_row["full_name"]),
+            actor_name=str(user_row.get("patient_number") or user_row["full_name"]),
             actor_role=str(user_row["role"]),
             action="USER_LOGIN",
-            target_ref=str(user_row["email"]),
+            target_ref=str(user_row.get("patient_number") or user_row["email"]),
             details=f"Signed in as {user_row['role']} from {client_ip}",
         )
 
@@ -438,6 +470,7 @@ def login(request: Request, payload: LoginRequest) -> AuthResponse:
             phone=str(user_row["phone"]),
             role=user_row["role"],
             doctor_id=user_row["doctor_id"],
+            patient_number=user_row.get("patient_number"),
         ),
     )
 
@@ -453,11 +486,11 @@ def demo_login(request: Request, payload: DemoLoginRequest) -> AuthResponse:
 
     with get_connection(immediate=True) as db:
         user_row = db.fetchone(
-            "SELECT * FROM users WHERE role = ? ORDER BY id ASC LIMIT 1",
+            "SELECT * FROM users WHERE role = ? AND is_active = 1 ORDER BY id ASC LIMIT 1",
             (payload.role,),
         )
         if not user_row:
-            raise HTTPException(status_code=404, detail=f"No seeded {payload.role} account found")
+            raise HTTPException(status_code=404, detail=f"No active {payload.role} account found")
         token = create_access_token(
             user_id=int(user_row["id"]),
             email=str(user_row["email"]),
@@ -468,11 +501,11 @@ def demo_login(request: Request, payload: DemoLoginRequest) -> AuthResponse:
         append_audit_log(
             db,
             actor_email=str(user_row["email"]),
-            actor_name=str(user_row["full_name"]),
+            actor_name=str(user_row.get("patient_number") or user_row["role"]),
             actor_role=str(user_row["role"]),
             action="USER_LOGIN",
-            target_ref=str(user_row["email"]),
-            details=f"Local prototype sign-in ({user_row['role']})",
+            target_ref=str(user_row.get("patient_number") or user_row["email"]),
+            details=f"Portal sign-in ({user_row['role']})",
         )
     return AuthResponse(
         access_token=token,
@@ -483,6 +516,7 @@ def demo_login(request: Request, payload: DemoLoginRequest) -> AuthResponse:
             phone=str(user_row["phone"]),
             role=user_row["role"],
             doctor_id=user_row["doctor_id"],
+            patient_number=user_row.get("patient_number"),
         ),
     )
 
@@ -534,12 +568,13 @@ def register(request: Request, payload: RegisterRequest) -> AuthResponse:
         existing = db.fetchone("SELECT id FROM users WHERE LOWER(email) = ?", (email,))
         if existing:
             raise HTTPException(status_code=409, detail="An account with this email already exists")
+        patient_no = generate_patient_number(db)
         user_id = db.execute(
             """
-            INSERT INTO users (email, password_hash, full_name, phone, role, doctor_id)
-            VALUES (?, ?, ?, ?, 'PATIENT', NULL)
+            INSERT INTO users (email, password_hash, full_name, phone, role, doctor_id, patient_number, is_active)
+            VALUES (?, ?, ?, ?, 'PATIENT', NULL, ?, 1)
             """,
-            (email, hash_password(payload.password), payload.full_name.strip(), payload.phone.strip()),
+            (email, hash_password(payload.password), payload.full_name.strip(), payload.phone.strip(), patient_no),
         )
         token = create_access_token(
             user_id=user_id,
@@ -557,6 +592,7 @@ def register(request: Request, payload: RegisterRequest) -> AuthResponse:
             phone=payload.phone.strip(),
             role="PATIENT",
             doctor_id=None,
+            patient_number=patient_no,
         ),
     )
 
@@ -565,8 +601,8 @@ def register(request: Request, payload: RegisterRequest) -> AuthResponse:
 def get_me(user: dict[str, object] = Depends(get_current_user)) -> UserProfile:
     with get_connection() as db:
         row = db.fetchone("SELECT * FROM users WHERE id = ?", (int(str(user["sub"])),))
-        if not row:
-            raise HTTPException(status_code=401, detail="User account no longer exists")
+        if not row or int(row.get("is_active", 1)) != 1:
+            raise HTTPException(status_code=401, detail="User account no longer active")
         return UserProfile(
             id=int(row["id"]),
             email=str(row["email"]),
@@ -574,6 +610,7 @@ def get_me(user: dict[str, object] = Depends(get_current_user)) -> UserProfile:
             phone=str(row["phone"]),
             role=row["role"],
             doctor_id=row["doctor_id"],
+            patient_number=row.get("patient_number"),
         )
 
 
@@ -593,7 +630,7 @@ async def _atomic_create_appointment(
     if payload.visit_mode == "VIDEO" and not doc["supports_video"]:
         raise HTTPException(
             status_code=400,
-            detail=f"{doc['name']} only sees patients in-clinic at {doc['room_number']}.",
+            detail=f"{doc['name']} sees patients in-clinic only.",
         )
 
     valid_dates = next_seven_mmt_dates()
@@ -637,19 +674,36 @@ async def _atomic_create_appointment(
                     detail="Another patient just reserved this slot moments ago. Your schedule has been refreshed.",
                 )
 
+            patient_no: Optional[str] = None
+            clean_email = payload.patient_email.strip().lower()
+            if patient_user_id is not None:
+                ur = db.fetchone("SELECT patient_number FROM users WHERE id = ?", (patient_user_id,))
+                if ur and ur.get("patient_number"):
+                    patient_no = str(ur["patient_number"])
+            if not patient_no and clean_email and not clean_email.startswith("walkin"):
+                prior = db.fetchone(
+                    "SELECT patient_number FROM appointments WHERE LOWER(patient_email) = ? AND patient_number IS NOT NULL LIMIT 1",
+                    (clean_email,),
+                )
+                if prior and prior.get("patient_number"):
+                    patient_no = str(prior["patient_number"])
+            if not patient_no:
+                patient_no = generate_patient_number(db)
+
             booking_code = generate_booking_code(db)
             ts = now_mmt().isoformat(timespec="seconds")
             try:
                 new_id = db.execute(
                     """
                     INSERT INTO appointments (
-                        booking_code, doctor_id, slot_date, slot_time, visit_mode, status,
+                        booking_code, patient_number, doctor_id, slot_date, slot_time, visit_mode, status,
                         active_slot_lock, patient_user_id, patient_name, patient_phone, patient_email, reason,
                         clinical_note, cancel_reason, is_walk_in, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, 'BOOKED', 1, ?, ?, ?, ?, ?, '', '', ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, 'BOOKED', 1, ?, ?, ?, ?, ?, '', '', ?, ?, ?)
                     """,
                     (
                         booking_code,
+                        patient_no,
                         payload.doctor_id,
                         payload.slot_date,
                         payload.slot_time,
@@ -657,7 +711,7 @@ async def _atomic_create_appointment(
                         patient_user_id,
                         payload.patient_name.strip(),
                         payload.patient_phone.strip(),
-                        payload.patient_email.strip().lower(),
+                        clean_email,
                         payload.reason.strip(),
                         1 if is_walk_in else 0,
                         ts,
@@ -678,17 +732,18 @@ async def _atomic_create_appointment(
             append_audit_log(
                 db,
                 actor_email=actor_email,
-                actor_name=actor_name,
+                actor_name=patient_no if not is_walk_in else actor_name,
                 actor_role=actor_role,
                 action="WALK_IN_CREATED" if is_walk_in else "BOOKING_CREATED",
                 target_ref=booking_code,
                 details=(
                     f"Locked {doc['name']} · {payload.slot_date} {payload.slot_time} MMT "
-                    f"({payload.visit_mode}) for {payload.patient_name.strip()}"
+                    f"({payload.visit_mode}) for Patient {patient_no}"
                 ),
             )
             return _row_to_appointment(
                 appt_row,
+                viewer_role="STAFF" if is_walk_in else "PATIENT",
                 mask_patient_phone=False,
                 include_cancel_token=not is_walk_in,
             )
@@ -848,13 +903,17 @@ async def cancel_appointment(
             append_audit_log(
                 db,
                 actor_email=str(user["email"]) if user else str(row["patient_email"]),
-                actor_name=str(user["name"]) if user else str(row["patient_name"]),
+                actor_name=str(user["name"]) if (user and role in {"DOCTOR", "STAFF"}) else str(row.get("patient_number") or "Patient"),
                 actor_role=role,
                 action="BOOKING_CANCELLED",
                 target_ref=code,
-                details=f"Cancelled {row['slot_date']} {row['slot_time']} MMT · Reason: {reason_clean}",
+                details=f"Cancelled {row['slot_date']} {row['slot_time']} MMT · Patient {row.get('patient_number') or ''} · Reason: {reason_clean}",
             )
-            return _row_to_appointment(updated, mask_patient_phone=(role in {"DOCTOR", "STAFF"}))
+            return _row_to_appointment(
+                updated,
+                viewer_role=role,
+                mask_patient_phone=(role in {"DOCTOR", "STAFF"}),
+            )
 
 
 @app.post("/api/appointments/{booking_code}/reschedule", response_model=AppointmentOut)
@@ -950,14 +1009,15 @@ async def reschedule_appointment(
             append_audit_log(
                 db,
                 actor_email=str(user["email"]) if user else str(row["patient_email"]),
-                actor_name=str(user["name"]) if user else str(row["patient_name"]),
+                actor_name=str(user["name"]) if (user and role in {"DOCTOR", "STAFF"}) else str(row.get("patient_number") or "Patient"),
                 actor_role=role,
                 action="BOOKING_RESCHEDULED",
                 target_ref=code,
-                details=f"Moved from {row['slot_date']} {row['slot_time']} to {payload.slot_date} {payload.slot_time} MMT",
+                details=f"Patient {row.get('patient_number') or ''} moved from {row['slot_date']} {row['slot_time']} to {payload.slot_date} {payload.slot_time} MMT",
             )
             return _row_to_appointment(
                 updated,
+                viewer_role=role,
                 mask_patient_phone=(role in {"DOCTOR", "STAFF"}),
                 include_cancel_token=(role == "PATIENT"),
             )
@@ -1014,7 +1074,11 @@ def get_staff_schedule(
                 slot_key = f"{doc_id}:{target_date}:{slot_t}"
                 if slot_t in appt_by_time:
                     appt_row = appt_by_time[slot_t]
-                    appt_out = _row_to_appointment(appt_row, mask_patient_phone=True)
+                    appt_out = _row_to_appointment(
+                        appt_row,
+                        viewer_role=str(user.get("role", "STAFF")),
+                        mask_patient_phone=True,
+                    )
                     st = appt_out.status
                     total_bookings += 1
                     if st in {"BOOKED", "CHECKED_IN"}:
@@ -1078,7 +1142,7 @@ def get_staff_schedule(
                 or (
                     r.appointment is not None
                     and (
-                        needle in r.appointment.patient_name.lower()
+                        needle in r.appointment.patient_number.lower()
                         or needle in r.appointment.booking_code.lower()
                         or needle in r.appointment.reason.lower()
                     )
@@ -1113,7 +1177,6 @@ async def create_walk_in(
         actor_role=str(user["role"]),
         is_walk_in=True,
     )
-    appt.patient_phone = mask_phone(appt.patient_phone)
     return appt
 
 
@@ -1137,6 +1200,7 @@ async def check_in_appointment(
             )
             updated = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
             assert updated is not None
+            pno = str(row.get("patient_number") or "PT-1000")
             append_audit_log(
                 db,
                 actor_email=str(user["email"]),
@@ -1144,9 +1208,13 @@ async def check_in_appointment(
                 actor_role=str(user["role"]),
                 action="PATIENT_CHECKED_IN",
                 target_ref=str(row["booking_code"]),
-                details=f"Checked in {row['patient_name']} for {row['slot_time']} MMT",
+                details=f"Checked in Patient {pno} ({row['slot_time']} MMT)",
             )
-            return _row_to_appointment(updated, mask_patient_phone=True)
+            return _row_to_appointment(
+                updated,
+                viewer_role=str(user.get("role", "STAFF")),
+                mask_patient_phone=True,
+            )
 
 
 @app.post("/api/staff/appointments/{appointment_id}/complete", response_model=AppointmentOut)
@@ -1171,6 +1239,7 @@ async def complete_appointment(
             )
             updated = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
             assert updated is not None
+            pno = str(row.get("patient_number") or "PT-1000")
             append_audit_log(
                 db,
                 actor_email=str(user["email"]),
@@ -1178,9 +1247,13 @@ async def complete_appointment(
                 actor_role=str(user["role"]),
                 action="VISIT_COMPLETED",
                 target_ref=str(row["booking_code"]),
-                details=f"Completed consultation for {row['patient_name']}" + (" · Note recorded" if note else ""),
+                details=f"Completed consultation for Patient {pno}" + (" · Note recorded" if note else ""),
             )
-            return _row_to_appointment(updated, mask_patient_phone=True)
+            return _row_to_appointment(
+                updated,
+                viewer_role=str(user.get("role", "STAFF")),
+                mask_patient_phone=True,
+            )
 
 
 @app.post("/api/staff/appointments/{appointment_id}/no-show", response_model=AppointmentOut)
@@ -1203,6 +1276,7 @@ async def mark_no_show(
             )
             updated = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
             assert updated is not None
+            pno = str(row.get("patient_number") or "PT-1000")
             append_audit_log(
                 db,
                 actor_email=str(user["email"]),
@@ -1210,9 +1284,13 @@ async def mark_no_show(
                 actor_role=str(user["role"]),
                 action="MARKED_NO_SHOW",
                 target_ref=str(row["booking_code"]),
-                details=f"Marked {row['patient_name']} as no-show ({row['slot_time']} MMT)",
+                details=f"Marked Patient {pno} as no-show ({row['slot_time']} MMT)",
             )
-            return _row_to_appointment(updated, mask_patient_phone=True)
+            return _row_to_appointment(
+                updated,
+                viewer_role=str(user.get("role", "STAFF")),
+                mask_patient_phone=True,
+            )
 
 
 @app.post("/api/staff/appointments/{appointment_id}/reveal-phone", response_model=RevealPhoneResponse)
@@ -1220,12 +1298,17 @@ async def reveal_patient_phone(
     appointment_id: int,
     user: dict[str, object] = Depends(require_staff_or_doctor),
 ) -> RevealPhoneResponse:
+    if user.get("role") != "STAFF":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Emergency contact lookup is restricted to authorized Reception Staff only.",
+        )
     async with WRITE_LOCK:
         with get_connection(immediate=True) as db:
             row = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
             if not row:
                 raise HTTPException(status_code=404, detail="Appointment not found")
-            _enforce_doctor_scope(user, str(row["doctor_id"]), db)
+            pno = str(row.get("patient_number") or "PT-1000")
             append_audit_log(
                 db,
                 actor_email=str(user["email"]),
@@ -1233,13 +1316,150 @@ async def reveal_patient_phone(
                 actor_role=str(user["role"]),
                 action="PHONE_REVEALED",
                 target_ref=str(row["booking_code"]),
-                details=f"Revealed patient contact number for {row['patient_name']}",
+                details=f"Emergency callback lookup logged for Patient {pno}",
             )
             return RevealPhoneResponse(
                 appointment_id=int(row["id"]),
                 booking_code=str(row["booking_code"]),
                 patient_phone=str(row["patient_phone"]),
             )
+
+
+@app.get("/api/staff/patients", response_model=list[PatientAccessSummary])
+def list_patient_access(
+    user: dict[str, object] = Depends(require_staff_or_doctor),
+) -> list[PatientAccessSummary]:
+    """List anonymized Patient Numbers (PT-XXXX) and access state for Front Desk management."""
+    if user.get("role") != "STAFF":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Patient access management is restricted to Reception Staff.",
+        )
+
+    with get_connection() as db:
+        user_rows = db.fetchall(
+            "SELECT patient_number, is_active FROM users WHERE role = 'PATIENT' AND patient_number IS NOT NULL"
+        )
+        appt_rows = db.fetchall(
+            "SELECT patient_number, status, slot_date FROM appointments WHERE patient_number IS NOT NULL"
+        )
+
+    summary_map: dict[str, dict[str, Any]] = {}
+    for ur in user_rows:
+        pno = str(ur["patient_number"])
+        summary_map[pno] = {
+            "patient_number": pno,
+            "account_active": int(ur.get("is_active", 1)) == 1,
+            "has_account": True,
+            "total_bookings": 0,
+            "active_bookings": 0,
+            "last_visit_date": None,
+        }
+
+    for ar in appt_rows:
+        pno = str(ar["patient_number"])
+        entry = summary_map.setdefault(
+            pno,
+            {
+                "patient_number": pno,
+                "account_active": True,
+                "has_account": False,
+                "total_bookings": 0,
+                "active_bookings": 0,
+                "last_visit_date": None,
+            },
+        )
+        entry["total_bookings"] += 1
+        if ar["status"] in {"BOOKED", "CHECKED_IN"}:
+            entry["active_bookings"] += 1
+        s_date = str(ar["slot_date"])
+        if entry["last_visit_date"] is None or s_date > str(entry["last_visit_date"]):
+            entry["last_visit_date"] = s_date
+
+    ordered = sorted(summary_map.values(), key=lambda x: str(x["patient_number"]))
+    return [PatientAccessSummary(**item) for item in ordered]
+
+
+@app.delete("/api/staff/patients/{patient_number}/access")
+async def revoke_patient_access(
+    patient_number: str,
+    user: dict[str, object] = Depends(require_staff_or_doctor),
+) -> dict[str, str]:
+    """Reception-only control: deactivate patient access, scrub personal details, and free active slot locks."""
+    if user.get("role") != "STAFF":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Reception Staff can delete patient access.",
+        )
+
+    pno = patient_number.strip().upper()
+    async with WRITE_LOCK:
+        with get_connection(immediate=True) as db:
+            u_match = db.fetchone("SELECT id FROM users WHERE patient_number = ? AND role = 'PATIENT'", (pno,))
+            a_matches = db.fetchall("SELECT id, status FROM appointments WHERE patient_number = ?", (pno,))
+            if not u_match and not a_matches:
+                raise HTTPException(status_code=404, detail="Patient number not found")
+
+            ts = now_mmt().isoformat(timespec="seconds")
+            if u_match:
+                db.execute("UPDATE users SET is_active = 0 WHERE id = ?", (u_match["id"],))
+
+            db.execute(
+                """
+                UPDATE appointments
+                SET status = CASE WHEN status IN ('BOOKED', 'CHECKED_IN') THEN 'CANCELLED' ELSE status END,
+                    active_slot_lock = NULL,
+                    patient_name = 'Access Removed',
+                    patient_phone = '0000000000',
+                    patient_email = ?,
+                    cancel_reason = CASE WHEN status IN ('BOOKED', 'CHECKED_IN') THEN 'Access removed by clinic staff' ELSE cancel_reason END,
+                    updated_at = ?
+                WHERE patient_number = ?
+                """,
+                (f"{pno.lower()}@removed.invalid", ts, pno),
+            )
+            append_audit_log(
+                db,
+                actor_email=str(user["email"]),
+                actor_name=str(user["name"]),
+                actor_role="STAFF",
+                action="PATIENT_ACCESS_REVOKED",
+                target_ref=pno,
+                details=f"Reception removed portal access and active holds for Patient {pno}",
+            )
+    return {"status": "revoked", "patient_number": pno}
+
+
+@app.delete("/api/staff/appointments/{appointment_id}")
+async def delete_staff_appointment(
+    appointment_id: int,
+    user: dict[str, object] = Depends(require_staff_or_doctor),
+) -> dict[str, str]:
+    """Reception-only control to remove an appointment record cleanly and release its slot."""
+    if user.get("role") != "STAFF":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only Reception Staff may remove clinic appointments.",
+        )
+
+    async with WRITE_LOCK:
+        with get_connection(immediate=True) as db:
+            row = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
+            if not row:
+                raise HTTPException(status_code=404, detail="Appointment not found")
+            bcode = str(row["booking_code"])
+            pno = str(row.get("patient_number") or "PT-1000")
+            db.execute("DELETE FROM appointments WHERE id = ?", (appointment_id,))
+            append_audit_log(
+                db,
+                actor_email=str(user["email"]),
+                actor_name=str(user["name"]),
+                actor_role="STAFF",
+                action="APPOINTMENT_REMOVED",
+                target_ref=bcode,
+                details=f"Removed booking {bcode} for Patient {pno} and released slot",
+            )
+    return {"status": "removed", "booking_code": bcode}
 
 
 @app.post("/api/staff/slots/block", status_code=status.HTTP_201_CREATED)
@@ -1256,22 +1476,23 @@ async def block_slot(
             _enforce_doctor_scope(user, payload.doctor_id, db)
             active = db.fetchone(
                 """
-                SELECT booking_code, patient_name, status FROM appointments
+                SELECT booking_code, patient_number, status FROM appointments
                 WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?
                   AND status IN ('BOOKED', 'CHECKED_IN')
                 """,
                 (payload.doctor_id, payload.slot_date, payload.slot_time),
             )
             if active:
+                pno = str(active.get("patient_number") or "PT-1000")
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail={
                         "code": "SLOT_ALREADY_BOOKED",
                         "message": (
-                            f"Cannot block {payload.slot_time} MMT — {active['patient_name']} "
+                            f"Cannot block {payload.slot_time} MMT — Patient #{pno} "
                             f"({active['booking_code']}) currently holds this slot. Cancel or reschedule first."
                         ),
-                        "affected_patient": active["patient_name"],
+                        "affected_patient": f"Patient #{pno}",
                         "booking_code": active["booking_code"],
                     },
                 )
