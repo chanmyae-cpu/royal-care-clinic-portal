@@ -498,7 +498,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                             <span className="text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
                               {lang === 'my'
                                 ? 'အချိန်အားလုံး ကြည့်ရန်'
-                                : 'Browse all visit times'}
+                                : 'Browse all daily slots'}
                             </span>
                             <motion.button
                               type="button"

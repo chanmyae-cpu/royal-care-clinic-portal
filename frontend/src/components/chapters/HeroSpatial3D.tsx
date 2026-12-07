@@ -182,7 +182,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
               {lang === 'my'
                 ? 'အဆင့် ၃ ဆင့်ဖြင့် မြန်ဆန်လုံခြုံစွာ ရက်ချိန်းယူနိုင်ပါသည်'
-                : 'Ready in 3 calm steps · 20-min confirmed visit'}
+                : 'Ready in 3 calm steps · 20-min guaranteed slot'}
             </span>
           </motion.div>
         </div>

@@ -379,7 +379,7 @@ export const BookingDrawer: React.FC<BookingDrawerProps> = ({
                       <div className="pt-2">
                         <MagneticButton type="submit" disabled={submitting} className="w-full">
                           {submitting
-                            ? 'Confirming your appointment...'
+                            ? 'Locking your time slot...'
                             : `Confirm & Book ${formatTime12h(target.slotTime).full} MMT`}
                         </MagneticButton>
                       </div>

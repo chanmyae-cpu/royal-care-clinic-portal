@@ -137,7 +137,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         break_end: breakEnd || null,
         working_days: [0, 1, 2, 3, 4, 5, 6],
       });
-      setScheduleSavedMsg('Working hours & break window updated (20-min times regenerated).');
+      setScheduleSavedMsg('Working hours & break window updated (20-min slots regenerated).');
       window.setTimeout(() => setScheduleSavedMsg(null), 3500);
       await fetchSchedule();
       onDirectoryMutated();
@@ -325,7 +325,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       await fetchSchedule();
       onDirectoryMutated();
     } catch (err) {
-      setAlertError(err instanceof ApiError ? err.message : 'Unable to hold time.');
+      setAlertError(err instanceof ApiError ? err.message : 'Unable to block slot.');
     } finally {
       setBusyKey(null);
     }
@@ -343,7 +343,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       await fetchSchedule();
       onDirectoryMutated();
     } catch (err) {
-      setAlertError(err instanceof ApiError ? err.message : 'Unable to reopen time.');
+      setAlertError(err instanceof ApiError ? err.message : 'Unable to unblock slot.');
     } finally {
       setBusyKey(null);
     }
@@ -515,7 +515,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         <div className="mt-6 grid grid-cols-1 gap-5 rounded-3xl border border-hairline bg-white p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C] lg:grid-cols-2">
           <form onSubmit={handleSaveDoctorHours} className="space-y-3">
             <h2 className="font-display text-lg font-bold text-clinic-ink dark:text-[#EEF4F1]">
-              Working Hours &amp; Daily Break (20-Min Visits)
+              Working Hours &amp; Daily Break (20-Min Slots)
             </h2>
             {scheduleSavedMsg && (
               <p className="rounded-xl bg-clinic-sage px-3 py-2 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -814,7 +814,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       <div className="overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/95">
         <div className="flex items-center justify-between border-b border-hairline px-6 py-4 dark:border-white/10">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-            Showing {filteredRows.length} time{filteredRows.length === 1 ? '' : 's'} · Patient names redacted (PT-ID only)
+            Showing {filteredRows.length} slot{filteredRows.length === 1 ? '' : 's'} · Patient names redacted (PT-ID only)
           </span>
           <span className="font-mono text-xs font-semibold tabular-nums text-clinic-teal dark:text-emerald-400">
             {selectedDate ? formatMmtDateChip(selectedDate, meta?.current_date_mmt).fullLabel : ''}
@@ -823,7 +823,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
         {filteredRows.length === 0 ? (
           <div className="p-10 text-center text-sm text-clinic-slate dark:text-[#9BB2A9]">
-            No appointments match this view. Clear search or switch to <strong>{t('staffTabAll')}</strong>.
+            No slots match this view. Clear search or switch to <strong>{t('staffTabAll')}</strong>.
           </div>
         ) : viewMode === 'table' ? (
           <div className="overflow-x-auto">
@@ -891,7 +891,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           </span>
                         ) : (
                           <span className="inline-flex rounded-full border border-hairline px-2.5 py-0.5 text-xs font-medium text-clinic-slate dark:border-white/15 dark:text-[#9BB2A9]">
-                            Open Time
+                            Open Slot
                           </span>
                         )}
                       </td>
@@ -1076,7 +1076,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               }`}
                             >
                               {row.state === 'AVAILABLE'
-                                ? 'Open Time'
+                                ? 'Open Slot'
                                 : row.state === 'CHECKED_IN'
                                   ? 'Checked In'
                                   : row.state === 'NO_SHOW'
@@ -1277,7 +1277,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                                 type="button"
                                 disabled={busyKey === `delete-${appt.id}`}
                                 onClick={() => void handleDeleteAppointment(appt.id)}
-                                title="Delete record & reopen time"
+                                title="Delete record & free slot"
                                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-terracotta/30 bg-white px-3.5 text-xs font-semibold text-clinic-terracotta transition-colors hover:bg-clinic-terracotta hover:text-white dark:bg-[#192D26]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1316,7 +1316,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                             </div>
                             <input
                               type="text"
-                              aria-label="Reason for holding time"
+                              aria-label="Reason for holding slot"
                               value={blockReasonDraft}
                               onChange={(e) => setBlockReasonDraft(e.target.value)}
                               placeholder="Reason for holding this time..."

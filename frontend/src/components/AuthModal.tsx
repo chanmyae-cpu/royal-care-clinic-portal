@@ -25,7 +25,7 @@ const ROLE_GUIDE: Record<RoleType, { title: string; scope: string }> = {
   PATIENT: {
     title: 'Patient Portal',
     scope:
-      'View your personal confirmation pass, book 20-minute AM/PM appointments under a private Patient ID (PT-XXXX), check your calendar, and manage date reminders.',
+      'View your personal confirmation pass, reserve 20-minute AM/PM slots under a private Patient ID (PT-XXXX), check your calendar, and manage date reminders.',
   },
   DOCTOR: {
     title: 'Attending Doctor Console',
@@ -35,7 +35,7 @@ const ROLE_GUIDE: Record<RoleType, { title: string; scope: string }> = {
   STAFF: {
     title: 'Clinic Front Desk (Reception)',
     scope:
-      'Coordinate clinic queues, check-ins, walk-in appointments, schedule holds, and revoke patient access while keeping patient names private (PT-XXXX only).',
+      'Coordinate clinic queues, check-ins, walk-in bookings, slot holds, and revoke patient access while keeping patient names private (PT-XXXX only).',
   },
   ADMIN: {
     title: 'Clinic Administrator Console',

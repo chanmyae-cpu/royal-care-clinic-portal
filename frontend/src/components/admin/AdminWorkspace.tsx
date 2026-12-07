@@ -820,7 +820,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               />
             </label>
             <label className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-              Visit Length (min)
+              Slot Length (min)
               <input
                 type="number"
                 min={15}

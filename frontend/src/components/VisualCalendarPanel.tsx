@@ -481,7 +481,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                         <span>
                           {lang === 'my'
                             ? `ဤရက်တွင် မိနစ် ၂၀ စမ်းသပ်ချိန် ${selectedDay.open_slots_count} ခု လွတ်နေပါသည် — စောင့်ဆိုင်းရန်မလိုဘဲ ကြိုတင်ယူနိုင်ပါသည်။`
-                            : `${selectedDay.open_slots_count} open 20-min appointment times ready — skip the waiting room.`}
+                            : `${selectedDay.open_slots_count} open 20-min specialist slots ready — skip the waiting room.`}
                         </span>
                       </div>
                     )}
