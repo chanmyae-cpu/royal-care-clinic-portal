@@ -174,6 +174,27 @@ class WalkInAppointmentRequest(CreateAppointmentRequest):
     pass
 
 
+class StaffCreateAppointmentRequest(CreateAppointmentRequest):
+    is_walk_in: bool = False
+
+
+class StaffUpdateAppointmentRequest(BaseModel):
+    doctor_id: Optional[str] = None
+    slot_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    slot_time: Optional[str] = Field(default=None, pattern=r"^\d{2}:\d{2}$")
+    visit_mode: Optional[VisitMode] = None
+    reason: Optional[str] = Field(default=None, min_length=2, max_length=400)
+    clinical_note: Optional[str] = Field(default=None, max_length=600)
+    status: Optional[Literal["BOOKED", "CHECKED_IN", "COMPLETED", "NO_SHOW"]] = None
+
+    @field_validator("reason", "clinical_note")
+    @classmethod
+    def check_staff_update_text(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return _sanitize_clean_text(v, "Appointment field")
+
+
 class AppointmentOut(BaseModel):
     id: int
     booking_code: str

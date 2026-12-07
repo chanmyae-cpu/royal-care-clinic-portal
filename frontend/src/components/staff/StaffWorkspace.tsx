@@ -14,6 +14,7 @@ import {
   Lock,
   LockOpen,
   MapPin,
+  Pencil,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -28,6 +29,7 @@ import { ApiError, clinicApi, formatMmtDateChip } from '../../lib/api';
 import { DaypartIcon, formatSlotRange12h, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type {
+  AppointmentOut,
   ClinicMeta,
   DoctorHolidayOut,
   DoctorOut,
@@ -91,6 +93,9 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     doctorId?: string;
     slotTime?: string;
   }>({});
+  const [editingAppt, setEditingAppt] = useState<AppointmentOut | null>(null);
+  const [cancellingCode, setCancellingCode] = useState<string | null>(null);
+  const [cancelReasonDraft, setCancelReasonDraft] = useState('Patient requested cancellation');
   const [auditOpen, setAuditOpen] = useState(false);
   const [patientAccessOpen, setPatientAccessOpen] = useState(false);
   const [hoursOpen, setHoursOpen] = useState(false);
@@ -273,11 +278,15 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
     }
   };
 
-  const handleStaffCancel = async (bookingCode: string) => {
+  const handleStaffCancel = async (bookingCode: string, reasonText?: string) => {
     setAlertError(null);
     setBusyKey(`cancel-${bookingCode}`);
     try {
-      await clinicApi.cancelAppointment(bookingCode, 'Cancelled by clinic desk');
+      await clinicApi.cancelAppointment(
+        bookingCode,
+        (reasonText || cancelReasonDraft).trim() || 'Cancelled by clinic desk'
+      );
+      setCancellingCode(null);
       await fetchSchedule();
       onDirectoryMutated();
     } catch (err) {
@@ -451,6 +460,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
           <MagneticButton
             onClick={() => {
+              setEditingAppt(null);
               setWalkInPrefill({});
               setWalkInOpen(true);
             }}
@@ -917,6 +927,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                             <button
                               type="button"
                               onClick={() => {
+                                setEditingAppt(null);
                                 setWalkInPrefill({
                                   doctorId: row.doctor_id,
                                   slotTime: row.slot_time,
@@ -943,21 +954,46 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               onClick={() => void handleCheckIn(appt.id)}
                               className="min-h-[36px] rounded-full bg-clinic-ink px-3.5 text-xs font-semibold text-white dark:bg-[#234338]"
                             >
-                              Check In
+                              {t('staffCheckIn')}
                             </button>
                           )}
-                          {appt && (appt.status === 'BOOKED' || appt.status === 'CHECKED_IN') && (
+                          {appt && appt.status !== 'CANCELLED' && (
                             <button
                               type="button"
                               onClick={() => {
-                                setViewMode('cards');
-                                setCompletingApptId(appt.id);
-                                setClinicalNoteDraft(appt.clinical_note || '');
+                                setEditingAppt(appt);
+                                setWalkInOpen(true);
                               }}
-                              className="min-h-[36px] rounded-full bg-clinic-teal px-3.5 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
+                              className="min-h-[36px] rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink hover:border-clinic-teal dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
                             >
-                              Complete
+                              {t('staffEdit')}
                             </button>
+                          )}
+                          {appt && (appt.status === 'BOOKED' || appt.status === 'CHECKED_IN') && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setViewMode('cards');
+                                  setCompletingApptId(appt.id);
+                                  setClinicalNoteDraft(appt.clinical_note || '');
+                                }}
+                                className="min-h-[36px] rounded-full bg-clinic-teal px-3.5 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
+                              >
+                                {t('staffCompleteNote')}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setViewMode('cards');
+                                  setCancellingCode(appt.booking_code);
+                                  setCancelReasonDraft('Patient requested cancellation');
+                                }}
+                                className="min-h-[36px] rounded-full border border-clinic-terracotta/30 px-3 text-xs font-semibold text-clinic-terracotta hover:bg-clinic-terracotta/10"
+                              >
+                                {t('staffCancel')}
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -1129,6 +1165,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                             <button
                               type="button"
                               onClick={() => {
+                                setEditingAppt(null);
                                 setWalkInPrefill({
                                   doctorId: row.doctor_id,
                                   slotTime: row.slot_time,
@@ -1167,6 +1204,20 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                           </button>
                         )}
 
+                        {appt && appt.status !== 'CANCELLED' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingAppt(appt);
+                              setWalkInOpen(true);
+                            }}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hairline-strong bg-white px-3.5 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
+                          >
+                            <Pencil className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                            {t('staffEdit')}
+                          </button>
+                        )}
+
                         {appt && (appt.status === 'BOOKED' || appt.status === 'CHECKED_IN') && (
                           <>
                             {appt.status === 'BOOKED' && (
@@ -1202,17 +1253,20 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                               {t('staffNoShow')}
                             </button>
 
-                            {appt.status === 'BOOKED' && (
-                              <button
-                                type="button"
-                                disabled={busyKey === `cancel-${appt.booking_code}`}
-                                onClick={() => void handleStaffCancel(appt.booking_code)}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-terracotta/30 bg-white px-3.5 text-xs font-semibold text-clinic-terracotta transition-colors hover:bg-clinic-terracotta/10 dark:bg-[#192D26]"
-                              >
-                                <XCircle className="h-3.5 w-3.5" />
-                                {t('staffCancel')}
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              disabled={busyKey === `cancel-${appt.booking_code}`}
+                              onClick={() => {
+                                setCancellingCode(
+                                  cancellingCode === appt.booking_code ? null : appt.booking_code
+                                );
+                                setCancelReasonDraft('Patient requested cancellation');
+                              }}
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-clinic-terracotta/30 bg-white px-3.5 text-xs font-semibold text-clinic-terracotta transition-colors hover:bg-clinic-terracotta/10 dark:bg-[#192D26]"
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              {t('staffCancel')}
+                            </button>
 
                             {isStaffOrAdmin && (
                               <button
@@ -1287,6 +1341,70 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
                     </AnimatePresence>
 
                     <AnimatePresence>
+                      {appt && cancellingCode === appt.booking_code && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-clinic-terracotta/30 bg-clinic-terracotta/10 p-4 sm:flex-row sm:items-center">
+                            <div className="flex flex-wrap gap-1.5">
+                              {[
+                                'Patient requested cancellation',
+                                'Doctor schedule changed',
+                                'Patient rescheduled',
+                              ].map((preset) => (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  onClick={() => setCancelReasonDraft(preset)}
+                                  className={`min-h-[34px] rounded-full px-3 text-xs font-medium ${
+                                    cancelReasonDraft === preset
+                                      ? 'bg-clinic-terracotta text-white'
+                                      : 'border border-hairline bg-white text-clinic-ink dark:border-white/10 dark:bg-[#192D26] dark:text-[#EEF4F1]'
+                                  }`}
+                                >
+                                  {preset}
+                                </button>
+                              ))}
+                            </div>
+                            <input
+                              type="text"
+                              aria-label="Cancellation reason"
+                              value={cancelReasonDraft}
+                              onChange={(e) => setCancelReasonDraft(e.target.value)}
+                              placeholder="Enter cancellation reason..."
+                              className="min-h-[40px] flex-1 rounded-xl border border-hairline bg-white px-3 text-xs text-clinic-ink outline-none focus:border-clinic-terracotta dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
+                            />
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setCancellingCode(null)}
+                                className="min-h-[40px] px-3 text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]"
+                              >
+                                Back
+                              </button>
+                              <button
+                                type="button"
+                                disabled={
+                                  !cancelReasonDraft.trim() ||
+                                  busyKey === `cancel-${appt.booking_code}`
+                                }
+                                onClick={() =>
+                                  void handleStaffCancel(appt.booking_code, cancelReasonDraft)
+                                }
+                                className="min-h-[40px] rounded-full bg-clinic-terracotta px-4 text-xs font-semibold text-white"
+                              >
+                                Confirm Cancel
+                              </button>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <AnimatePresence>
                       {isCompleting && appt && (
                         <motion.div
                           initial={{ opacity: 0, height: 0 }}
@@ -1346,10 +1464,16 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         doctors={visibleDoctors}
         openRows={rows}
         selectedDate={selectedDate}
+        availableDates={dates}
         todayIso={meta?.current_date_mmt}
+        canSwitchDoctor={isStaffOrAdmin}
         initialDoctorId={walkInPrefill.doctorId}
         initialSlotTime={walkInPrefill.slotTime}
-        onClose={() => setWalkInOpen(false)}
+        editingAppointment={editingAppt}
+        onClose={() => {
+          setWalkInOpen(false);
+          setEditingAppt(null);
+        }}
         onSuccess={() => {
           void fetchSchedule();
           onDirectoryMutated();

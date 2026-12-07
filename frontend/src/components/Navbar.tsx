@@ -5,11 +5,14 @@ import {
   BookOpen,
   Calendar,
   CalendarCheck2,
+  ClipboardList,
   Languages,
   LogOut,
   Menu,
   Moon,
   Scale,
+  Shield,
+  Stethoscope,
   Sun,
   UserRound,
   X,
@@ -68,7 +71,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary navigation"
         className="pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border border-hairline bg-white/90 px-3 py-1.5 shadow-glass backdrop-blur-xl transition-colors dark:border-white/15 dark:bg-[#11201B]/90 sm:gap-2 sm:px-5 sm:py-2"
@@ -212,45 +216,25 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* Right (Mobile < lg): Quick Icons & Menu */}
+        {/* Right (Mobile < lg): Clean Quick Preferences & Auth/Menu */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:hidden">
           <button
             type="button"
-            onClick={() => handleMobileAction(() => onSwitchView('calendar'))}
-            aria-label={t('navCalendar')}
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${
-              activeView === 'calendar'
-                ? 'border-clinic-teal bg-clinic-teal text-white'
-                : 'border-hairline bg-clinic-canvas text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white'
-            }`}
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-amber-300 sm:h-9 sm:w-9"
           >
-            <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
           </button>
 
           <button
             type="button"
-            onClick={() => handleMobileAction(() => onSwitchView('notifications'))}
-            aria-label={t('navNotifications')}
-            className={`relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${
-              activeView === 'notifications'
-                ? 'border-clinic-teal bg-clinic-teal text-white'
-                : 'border-hairline bg-clinic-canvas text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white'
-            }`}
+            onClick={toggleLang}
+            aria-label="Switch language between English and Myanmar"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-hairline bg-clinic-canvas px-2 text-[11px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white sm:h-9 sm:px-2.5"
           >
-            <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            {unreadNotifications > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-clinic-terracotta" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleMobileAction(onOpenAppointments)}
-            aria-label={t('navMyBookings')}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-hairline bg-white px-2 text-xs font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white sm:h-9 sm:px-2.5"
-          >
-            <CalendarCheck2 className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-            <span className="font-mono text-[11px] font-bold">{appointmentCount}</span>
+            <Languages className="h-3 w-3 text-clinic-teal dark:text-emerald-400" />
+            <span>{lang === 'en' ? 'EN' : 'MY'}</span>
           </button>
 
           <button
@@ -356,5 +340,99 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
       </AnimatePresence>
     </header>
+
+    {/* Android / Mobile Thumb-Zone Bottom Dock (< lg) */}
+    <nav
+      aria-label="Mobile quick dock"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white/95 px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 shadow-atelier-lg backdrop-blur-xl dark:border-white/15 dark:bg-[#11201B]/95 lg:hidden"
+    >
+      <div className="mx-auto flex max-w-md items-center justify-around gap-1">
+        <button
+          type="button"
+          onClick={() => handleMobileAction(() => onSwitchView('patient'))}
+          className={`flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+            activeView === 'patient'
+              ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+              : 'text-clinic-slate dark:text-[#9BB2A9]'
+          }`}
+        >
+          <Stethoscope className="h-4 w-4" />
+          <span className="max-w-full truncate">{t('navDoctors')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleMobileAction(() => onSwitchView('calendar'))}
+          className={`flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+            activeView === 'calendar'
+              ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+              : 'text-clinic-slate dark:text-[#9BB2A9]'
+          }`}
+        >
+          <Calendar className="h-4 w-4" />
+          <span className="max-w-full truncate">{t('navCalendar')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleMobileAction(() => onSwitchView('notifications'))}
+          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+            activeView === 'notifications'
+              ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+              : 'text-clinic-slate dark:text-[#9BB2A9]'
+          }`}
+        >
+          <span className="relative">
+            <Bell className="h-4 w-4" />
+            {unreadNotifications > 0 && (
+              <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-clinic-terracotta" />
+            )}
+          </span>
+          <span className="max-w-full truncate">{t('navNotifications')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleMobileAction(onOpenAppointments)}
+          className="relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold text-clinic-slate transition-colors hover:text-clinic-ink dark:text-[#9BB2A9] dark:hover:text-white"
+        >
+          <span className="relative flex items-center gap-0.5">
+            <CalendarCheck2 className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+            {appointmentCount > 0 && (
+              <span className="rounded-full bg-clinic-teal px-1 font-mono text-[9px] font-bold text-white">
+                {appointmentCount}
+              </span>
+            )}
+          </span>
+          <span className="max-w-full truncate">{t('navMyBookings')}</span>
+        </button>
+
+        {canAccessStaff && (
+          <button
+            type="button"
+            onClick={() =>
+              handleMobileAction(() =>
+                onSwitchView(canAccessAdmin && activeView !== 'staff' ? 'admin' : 'staff')
+              )
+            }
+            className={`flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+              activeView === 'staff' || activeView === 'admin'
+                ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+                : 'text-clinic-slate dark:text-[#9BB2A9]'
+            }`}
+          >
+            {canAccessAdmin ? (
+              <Shield className="h-4 w-4" />
+            ) : (
+              <ClipboardList className="h-4 w-4" />
+            )}
+            <span className="max-w-full truncate">
+              {canAccessAdmin ? t('navAdminDesk') : t('navStaffDesk')}
+            </span>
+          </button>
+        )}
+      </div>
+    </nav>
+    </>
   );
 };

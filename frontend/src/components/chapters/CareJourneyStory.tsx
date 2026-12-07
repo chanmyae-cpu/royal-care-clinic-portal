@@ -10,21 +10,21 @@ export const CareJourneyStory: React.FC = () => {
 
   const steps = [
     {
-      num: '01',
+      num: '1',
       icon: CalendarCheck2,
       tag: t('journeyStep1Tag'),
       title: t('journeyStep1Title'),
       desc: t('journeyStep1Desc'),
     },
     {
-      num: '02',
+      num: '2',
       icon: ShieldCheck,
       tag: t('journeyStep2Tag'),
       title: t('journeyStep2Title'),
       desc: t('journeyStep2Desc'),
     },
     {
-      num: '03',
+      num: '3',
       icon: SlidersHorizontal,
       tag: t('journeyStep3Tag'),
       title: t('journeyStep3Title'),

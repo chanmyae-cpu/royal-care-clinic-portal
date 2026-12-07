@@ -123,6 +123,20 @@ export interface CreateAppointmentPayload {
   reason: string;
 }
 
+export interface StaffCreateAppointmentPayload extends CreateAppointmentPayload {
+  is_walk_in?: boolean;
+}
+
+export interface StaffUpdateAppointmentPayload {
+  doctor_id?: string;
+  slot_date?: string;
+  slot_time?: string;
+  visit_mode?: VisitMode;
+  reason?: string;
+  clinical_note?: string;
+  status?: Exclude<AppointmentStatus, 'CANCELLED'>;
+}
+
 export interface StaffKPIs {
   total_bookings: number;
   remaining_queue: number;

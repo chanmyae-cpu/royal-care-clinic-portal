@@ -72,9 +72,11 @@ from .schemas import (
     SecurityStatusResponse,
     SlotOut,
     SpecialtyOut,
+    StaffCreateAppointmentRequest,
     StaffKPIs,
     StaffScheduleResponse,
     StaffScheduleRow,
+    StaffUpdateAppointmentRequest,
     UnblockSlotRequest,
     UpdateClinicSettingsRequest,
     UpdateMyProfileRequest,
@@ -730,6 +732,106 @@ def update_my_profile(
         )
 
 
+def _validate_slot_target(
+    db: db_mod.DbSession,
+    *,
+    doctor_id: str,
+    slot_date: str,
+    slot_time: str,
+    visit_mode: str,
+    allow_past: bool = False,
+    exclude_appointment_id: Optional[int] = None,
+) -> tuple[dict[str, Any], dict[str, Any], int, int]:
+    """Validate scheduling rules, holidays, clinic holds, and atomic slot availability."""
+    current = now_mmt()
+    today_iso = current.strftime("%Y-%m-%d")
+    max_iso = (current + timedelta(days=60)).strftime("%Y-%m-%d")
+    if slot_date < today_iso or slot_date > max_iso:
+        raise HTTPException(
+            status_code=400,
+            detail="Selected date must be within the next 60 days in Mandalay (MMT).",
+        )
+
+    slot_dt = slot_start_mmt(slot_date, slot_time)
+    if not allow_past and slot_dt <= current:
+        raise HTTPException(status_code=400, detail="This time slot has already passed in Mandalay (MMT).")
+
+    settings = get_clinic_settings(db)
+    duration_min = int(settings.get("slot_duration_minutes", 20))
+    cutoff_hours = int(settings.get("cancel_cutoff_hours", 2))
+    doc = load_doctor_by_id(db, doctor_id)
+    if not doc or not doc.get("is_active", True):
+        raise HTTPException(status_code=404, detail="Selected specialist is currently unavailable")
+
+    if visit_mode == "VIDEO" and not doc["supports_video"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"{doc['name']} sees patients in-clinic only.",
+        )
+
+    weekday_idx = datetime.strptime(slot_date, "%Y-%m-%d").weekday()
+    if weekday_idx not in list(doc.get("working_days", [0, 1, 2, 3, 4, 5, 6])):
+        raise HTTPException(
+            status_code=400,
+            detail=f"{doc['name']} is not scheduled to work on this day.",
+        )
+
+    hol = db.fetchone(
+        "SELECT reason FROM doctor_holidays WHERE doctor_id = ? AND holiday_date = ?",
+        (doctor_id, slot_date),
+    )
+    if hol:
+        raise HTTPException(
+            status_code=409,
+            detail=f"{doc['name']} is unavailable on {slot_date} ({hol['reason']}).",
+        )
+
+    if slot_time not in doc["daily_slots"]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Selected time is not part of this specialist's {duration_min}-minute schedule.",
+        )
+
+    blocked = db.fetchone(
+        """
+        SELECT reason FROM blocked_slots
+        WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?
+        """,
+        (doctor_id, slot_date, slot_time),
+    )
+    if blocked:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"This slot was just held by clinic reception ({blocked['reason']}). Please choose another time.",
+        )
+
+    if exclude_appointment_id is not None:
+        existing = db.fetchone(
+            """
+            SELECT booking_code FROM appointments
+            WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?
+              AND active_slot_lock = 1 AND id != ?
+            """,
+            (doctor_id, slot_date, slot_time, exclude_appointment_id),
+        )
+    else:
+        existing = db.fetchone(
+            """
+            SELECT booking_code FROM appointments
+            WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?
+              AND active_slot_lock = 1
+            """,
+            (doctor_id, slot_date, slot_time),
+        )
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another patient just reserved this slot moments ago. Your schedule has been refreshed.",
+        )
+
+    return doc, settings, duration_min, cutoff_hours
+
+
 async def _atomic_create_appointment(
     *,
     payload: CreateAppointmentRequest,
@@ -739,87 +841,30 @@ async def _atomic_create_appointment(
     actor_role: str,
     is_walk_in: bool,
 ) -> AppointmentOut:
-    current = now_mmt()
-    today_iso = current.strftime("%Y-%m-%d")
-    max_iso = (current + timedelta(days=60)).strftime("%Y-%m-%d")
-    if payload.slot_date < today_iso or payload.slot_date > max_iso:
-        raise HTTPException(
-            status_code=400,
-            detail="Selected date must be within the next 60 days in Mandalay (MMT).",
-        )
-
-    slot_dt = slot_start_mmt(payload.slot_date, payload.slot_time)
-    if not is_walk_in and slot_dt <= current:
-        raise HTTPException(status_code=400, detail="This time slot has already passed in Mandalay (MMT).")
-
     async with WRITE_LOCK:
         with get_connection(immediate=True) as db:
-            settings = get_clinic_settings(db)
-            duration_min = int(settings.get("slot_duration_minutes", 20))
-            cutoff_hours = int(settings.get("cancel_cutoff_hours", 2))
-            doc = load_doctor_by_id(db, payload.doctor_id)
-            if not doc or not doc.get("is_active", True):
-                raise HTTPException(status_code=404, detail="Selected specialist is currently unavailable")
-
-            if payload.visit_mode == "VIDEO" and not doc["supports_video"]:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"{doc['name']} sees patients in-clinic only.",
-                )
-
-            weekday_idx = datetime.strptime(payload.slot_date, "%Y-%m-%d").weekday()
-            if weekday_idx not in list(doc.get("working_days", [0, 1, 2, 3, 4, 5, 6])):
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"{doc['name']} is not scheduled to work on this day.",
-                )
-
-            hol = db.fetchone(
-                "SELECT reason FROM doctor_holidays WHERE doctor_id = ? AND holiday_date = ?",
-                (payload.doctor_id, payload.slot_date),
+            doc, _settings, duration_min, cutoff_hours = _validate_slot_target(
+                db,
+                doctor_id=payload.doctor_id,
+                slot_date=payload.slot_date,
+                slot_time=payload.slot_time,
+                visit_mode=payload.visit_mode,
+                allow_past=is_walk_in,
             )
-            if hol:
-                raise HTTPException(
-                    status_code=409,
-                    detail=f"{doc['name']} is unavailable on {payload.slot_date} ({hol['reason']}).",
-                )
-
-            if payload.slot_time not in doc["daily_slots"]:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Selected time is not part of this specialist's {duration_min}-minute schedule.",
-                )
-
-            blocked = db.fetchone(
-                """
-                SELECT reason FROM blocked_slots
-                WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?
-                """,
-                (payload.doctor_id, payload.slot_date, payload.slot_time),
-            )
-            if blocked:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=f"This slot was just held by clinic reception ({blocked['reason']}). Please choose another time.",
-                )
-
-            existing = db.fetchone(
-                """
-                SELECT booking_code FROM appointments
-                WHERE doctor_id = ? AND slot_date = ? AND slot_time = ?
-                  AND active_slot_lock = 1
-                """,
-                (payload.doctor_id, payload.slot_date, payload.slot_time),
-            )
-            if existing:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="Another patient just reserved this slot moments ago. Your schedule has been refreshed.",
-                )
 
             patient_no: Optional[str] = None
             clean_email = payload.patient_email.strip().lower()
-            if patient_user_id is not None:
+            is_clinical_actor = actor_role in {"DOCTOR", "STAFF", "ADMIN"}
+            if patient_user_id is None and is_clinical_actor and clean_email and not clean_email.startswith("walkin"):
+                matched_user = db.fetchone(
+                    "SELECT id, patient_number FROM users WHERE LOWER(email) = ? AND role = 'PATIENT' AND is_active = 1 LIMIT 1",
+                    (clean_email,),
+                )
+                if matched_user:
+                    patient_user_id = int(matched_user["id"])
+                    if matched_user.get("patient_number"):
+                        patient_no = str(matched_user["patient_number"])
+            if patient_user_id is not None and not patient_no:
                 ur = db.fetchone("SELECT patient_number FROM users WHERE id = ?", (patient_user_id,))
                 if ur and ur.get("patient_number"):
                     patient_no = str(ur["patient_number"])
@@ -902,9 +947,9 @@ async def _atomic_create_appointment(
             append_audit_log(
                 db,
                 actor_email=actor_email,
-                actor_name=patient_no if not is_walk_in else actor_name,
+                actor_name=patient_no if not is_clinical_actor else actor_name,
                 actor_role=actor_role,
-                action="WALK_IN_CREATED" if is_walk_in else "BOOKING_CREATED",
+                action="WALK_IN_CREATED" if is_walk_in else ("STAFF_BOOKING_CREATED" if is_clinical_actor else "BOOKING_CREATED"),
                 target_ref=booking_code,
                 details=(
                     f"Locked {doc['name']} · {payload.slot_date} {payload.slot_time} MMT ({duration_min}m) "
@@ -914,9 +959,9 @@ async def _atomic_create_appointment(
             doc_map = {str(d["id"]): d for d in load_doctors_list(db, include_inactive=True)}
             return _row_to_appointment(
                 appt_row,
-                viewer_role="STAFF" if is_walk_in else "PATIENT",
-                mask_patient_phone=False,
-                include_cancel_token=not is_walk_in,
+                viewer_role="STAFF" if is_clinical_actor else "PATIENT",
+                mask_patient_phone=is_clinical_actor,
+                include_cancel_token=not is_clinical_actor,
                 doctor_lookup=doc_map,
                 cutoff_hours=cutoff_hours,
             )
@@ -1024,7 +1069,9 @@ async def cancel_appointment(
             if not row:
                 raise HTTPException(status_code=404, detail="Appointment not found")
 
-            if row["status"] != "BOOKED":
+            role = str(user["role"]) if user else "PATIENT"
+            allowed_cancel_states = {"BOOKED", "CHECKED_IN"} if role in {"DOCTOR", "STAFF", "ADMIN"} else {"BOOKED"}
+            if row["status"] not in allowed_cancel_states:
                 raise HTTPException(
                     status_code=409,
                     detail=f"Cannot cancel an appointment in '{row['status']}' state.",
@@ -1034,7 +1081,6 @@ async def cancel_appointment(
             cutoff_hours = int(settings.get("cancel_cutoff_hours", 2))
             doc_map = {str(d["id"]): d for d in load_doctors_list(db, include_inactive=True)}
 
-            role = str(user["role"]) if user else "PATIENT"
             if role in {"DOCTOR", "STAFF", "ADMIN"}:
                 if user:
                     _enforce_doctor_scope(user, str(row["doctor_id"]), db)
@@ -1436,6 +1482,25 @@ def get_staff_schedule(
     )
 
 
+@app.post("/api/staff/appointments", response_model=AppointmentOut, status_code=status.HTTP_201_CREATED)
+async def create_staff_appointment(
+    payload: StaffCreateAppointmentRequest,
+    user: dict[str, object] = Depends(require_staff_or_doctor),
+) -> AppointmentOut:
+    """Create a scheduled advance booking or immediate walk-in on a patient's behalf."""
+    with get_connection() as db:
+        _enforce_doctor_scope(user, payload.doctor_id, db)
+
+    return await _atomic_create_appointment(
+        payload=payload,
+        patient_user_id=None,
+        actor_email=str(user["email"]),
+        actor_name=str(user["name"]),
+        actor_role=str(user["role"]),
+        is_walk_in=payload.is_walk_in,
+    )
+
+
 @app.post("/api/staff/walk-in", response_model=AppointmentOut, status_code=status.HTTP_201_CREATED)
 async def create_walk_in(
     payload: WalkInAppointmentRequest,
@@ -1444,7 +1509,7 @@ async def create_walk_in(
     with get_connection() as db:
         _enforce_doctor_scope(user, payload.doctor_id, db)
 
-    appt = await _atomic_create_appointment(
+    return await _atomic_create_appointment(
         payload=payload,
         patient_user_id=None,
         actor_email=str(user["email"]),
@@ -1452,7 +1517,136 @@ async def create_walk_in(
         actor_role=str(user["role"]),
         is_walk_in=True,
     )
-    return appt
+
+
+@app.patch("/api/staff/appointments/{appointment_id}", response_model=AppointmentOut)
+async def update_staff_appointment(
+    appointment_id: int,
+    payload: StaffUpdateAppointmentRequest,
+    user: dict[str, object] = Depends(require_staff_or_doctor),
+) -> AppointmentOut:
+    """Update specialist, date, 20-min slot, visit mode, reason, note, or workflow status."""
+    async with WRITE_LOCK:
+        with get_connection(immediate=True) as db:
+            row = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
+            if not row:
+                raise HTTPException(status_code=404, detail="Appointment not found")
+
+            _enforce_doctor_scope(user, str(row["doctor_id"]), db)
+            if row["status"] == "CANCELLED":
+                raise HTTPException(status_code=409, detail="Cancelled appointments cannot be edited.")
+
+            target_doctor_id = (payload.doctor_id or str(row["doctor_id"])).strip()
+            _enforce_doctor_scope(user, target_doctor_id, db)
+
+            target_date = payload.slot_date or str(row["slot_date"])
+            target_time = payload.slot_time or str(row["slot_time"])
+            target_mode = payload.visit_mode or str(row["visit_mode"])
+            target_reason = (payload.reason if payload.reason is not None else str(row["reason"])).strip()
+            target_note = (
+                payload.clinical_note
+                if payload.clinical_note is not None
+                else str(row.get("clinical_note") or "")
+            ).strip()
+            target_status = payload.status or str(row["status"])
+
+            schedule_changed = (
+                target_doctor_id != str(row["doctor_id"])
+                or target_date != str(row["slot_date"])
+                or target_time != str(row["slot_time"])
+            )
+            needs_slot_lock = target_status in {"BOOKED", "CHECKED_IN"}
+
+            if schedule_changed or (needs_slot_lock and row.get("active_slot_lock") != 1):
+                doc, _settings, duration_min, cutoff_hours = _validate_slot_target(
+                    db,
+                    doctor_id=target_doctor_id,
+                    slot_date=target_date,
+                    slot_time=target_time,
+                    visit_mode=target_mode,
+                    allow_past=not schedule_changed,
+                    exclude_appointment_id=appointment_id,
+                )
+            else:
+                settings = get_clinic_settings(db)
+                duration_min = int(row.get("duration_minutes") or settings.get("slot_duration_minutes", 20))
+                cutoff_hours = int(settings.get("cancel_cutoff_hours", 2))
+                doc = load_doctor_by_id(db, target_doctor_id)
+                if not doc:
+                    raise HTTPException(status_code=404, detail="Selected specialist not found")
+                if target_mode == "VIDEO" and not doc["supports_video"]:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"{doc['name']} sees patients in-clinic only.",
+                    )
+
+            ts = now_mmt().isoformat(timespec="seconds")
+            next_lock = 1 if target_status in {"BOOKED", "CHECKED_IN"} else None
+            try:
+                db.execute(
+                    """
+                    UPDATE appointments
+                    SET doctor_id = ?, slot_date = ?, slot_time = ?, duration_minutes = ?,
+                        visit_mode = ?, reason = ?, clinical_note = ?, status = ?,
+                        active_slot_lock = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        target_doctor_id,
+                        target_date,
+                        target_time,
+                        duration_min,
+                        target_mode,
+                        target_reason,
+                        target_note,
+                        target_status,
+                        next_lock,
+                        ts,
+                        appointment_id,
+                    ),
+                )
+            except Exception as exc:
+                if is_integrity_error(exc):
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="Target slot was just booked by another request.",
+                    ) from exc
+                raise
+
+            updated = db.fetchone("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
+            assert updated is not None
+            bcode = str(row["booking_code"])
+            pno = str(row.get("patient_number") or "PT-1000")
+            if schedule_changed and row.get("patient_user_id"):
+                create_user_notification(
+                    db,
+                    user_id=int(row["patient_user_id"]),
+                    target_date=target_date,
+                    booking_code=bcode,
+                    title=f"Appointment Updated ({bcode})",
+                    message=f"Updated to {doc['name']} on {target_date} at {target_time} MMT ({target_mode}).",
+                    kind="RESCHEDULE",
+                )
+            append_audit_log(
+                db,
+                actor_email=str(user["email"]),
+                actor_name=str(user["name"]),
+                actor_role=str(user["role"]),
+                action="APPOINTMENT_UPDATED",
+                target_ref=bcode,
+                details=(
+                    f"Updated Patient {pno} ({bcode}): {doc['name']} · {target_date} {target_time} MMT · "
+                    f"{target_mode} · Status {target_status}"
+                ),
+            )
+            doc_map = {str(d["id"]): d for d in load_doctors_list(db, include_inactive=True)}
+            return _row_to_appointment(
+                updated,
+                viewer_role=str(user.get("role", "STAFF")),
+                mask_patient_phone=True,
+                doctor_lookup=doc_map,
+                cutoff_hours=cutoff_hours,
+            )
 
 
 @app.post("/api/staff/appointments/{appointment_id}/check-in", response_model=AppointmentOut)

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
+  ChevronDown,
   Clock,
   RefreshCw,
   Search,
@@ -78,7 +79,12 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
   lastSyncedLabel,
 }) => {
   const dates = meta?.available_dates ?? (selectedDate ? [selectedDate] : []);
-  const { t, tSpecialty, tDaypart } = useAppSettings();
+  const { lang, t, tSpecialty, tDaypart } = useAppSettings();
+  const [expandedDoctors, setExpandedDoctors] = useState<Record<string, boolean>>({});
+
+  const toggleDoctorSlots = (doctorId: string) => {
+    setExpandedDoctors((prev) => ({ ...prev, [doctorId]: !prev[doctorId] }));
+  };
 
   const renderSlotButton = (doctor: DoctorOut, slot: SlotOut) => {
     const isAvailable = slot.status === 'AVAILABLE';
@@ -460,7 +466,38 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                             )}
                           </div>
 
-                          <div className="space-y-3">
+                          <div className="mb-3 flex items-center justify-between md:hidden">
+                            <span className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+                              {t('dirAvailableTimes')}
+                            </span>
+                            <button
+                              type="button"
+                              aria-expanded={Boolean(expandedDoctors[doctor.id])}
+                              onClick={() => toggleDoctorSlots(doctor.id)}
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
+                            >
+                              <span>
+                                {expandedDoctors[doctor.id]
+                                  ? lang === 'my'
+                                    ? 'အချိန်များ ဖုံးထားမည်'
+                                    : 'Hide Times'
+                                  : lang === 'my'
+                                    ? `အချိန်အားလုံး (${doctor.open_slots_count})`
+                                    : `All Times (${doctor.open_slots_count})`}
+                              </span>
+                              <ChevronDown
+                                className={`h-3.5 w-3.5 transition-transform ${
+                                  expandedDoctors[doctor.id] ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </button>
+                          </div>
+
+                          <div
+                            className={`space-y-3 ${
+                              expandedDoctors[doctor.id] ? 'block' : 'hidden md:block'
+                            }`}
+                          >
                             {slotGroups.map((group) => (
                               <div key={group.daypart}>
                                 <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">

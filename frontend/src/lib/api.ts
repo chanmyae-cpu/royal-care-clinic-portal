@@ -16,7 +16,9 @@ import type {
   RoleType,
   SecurityStatusResponse,
   SpecialtyOut,
+  StaffCreateAppointmentPayload,
   StaffScheduleResponse,
+  StaffUpdateAppointmentPayload,
   UserProfile,
 } from '../types/clinic';
 
@@ -287,6 +289,23 @@ export const clinicApi = {
   createWalkIn(payload: CreateAppointmentPayload): Promise<AppointmentOut> {
     return requestJson<AppointmentOut>('/api/staff/walk-in', {
       method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  createStaffAppointment(payload: StaffCreateAppointmentPayload): Promise<AppointmentOut> {
+    return requestJson<AppointmentOut>('/api/staff/appointments', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateStaffAppointment(
+    appointmentId: number,
+    payload: StaffUpdateAppointmentPayload
+  ): Promise<AppointmentOut> {
+    return requestJson<AppointmentOut>(`/api/staff/appointments/${appointmentId}`, {
+      method: 'PATCH',
       body: JSON.stringify(payload),
     });
   },
