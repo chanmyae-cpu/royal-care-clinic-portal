@@ -21,8 +21,8 @@ interface AppSettingsContextValue {
   tDaypart: (daypart: DaypartKey) => string;
 }
 
-const THEME_STORAGE_KEY = 'rcc_theme_v1';
-const LANG_STORAGE_KEY = 'rcc_lang_v1';
+const THEME_STORAGE_KEY = 'rcc_theme_v2';
+const LANG_STORAGE_KEY = 'rcc_lang_v2';
 
 const AppSettingsContext = createContext<AppSettingsContextValue | null>(null);
 
@@ -31,7 +31,6 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === 'dark' || saved === 'light') return saved;
-      if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark';
     } catch {
       // Ignore
     }
