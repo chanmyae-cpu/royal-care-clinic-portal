@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
   BellOff,
@@ -8,6 +8,8 @@ import {
   ChevronRight,
   Clock,
   Lock,
+  Sparkles,
+  Users,
 } from 'lucide-react';
 import { ApiError, clinicApi, formatMmtDateChip, type StoredGuestBooking } from '../lib/api';
 import { DaypartIcon, formatSlotRange12h, formatTime12h } from '../lib/timeFormat';
@@ -19,6 +21,7 @@ import type {
   UserProfile,
 } from '../types/clinic';
 import { SPRING_CALM } from './motion/Primitives';
+import { AnimatedSelect } from './ui/AnimatedSelect';
 
 interface VisualCalendarPanelProps {
   user: UserProfile | null;
@@ -149,9 +152,9 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
   return (
     <section
       id="section-visual-calendar"
-      className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-10"
+      className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-20"
     >
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
             {t('calEyebrow')}
@@ -164,43 +167,68 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
           </p>
         </div>
 
-        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:shrink-0">
           {doctors.length > 0 && user?.role !== 'DOCTOR' && (
-            <select
-              aria-label="Filter calendar by specialist"
+            <AnimatedSelect
+              ariaLabel="Filter calendar by specialist"
               value={filterDoctorId}
-              onChange={(e) => setFilterDoctorId(e.target.value)}
-              className="min-h-[42px] w-full max-w-full rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] sm:w-auto"
-            >
-              <option value="ALL">{t('staffAllDoctors')}</option>
-              {doctors.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name} · {tSpecialty(d.specialty)}
-                </option>
-              ))}
-            </select>
+              onChange={setFilterDoctorId}
+              variant="pill"
+              className="sm:w-64"
+              menuClassName="min-w-[260px]"
+              icon={<Users className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />}
+              options={[
+                {
+                  value: 'ALL',
+                  label: t('staffAllDoctors'),
+                  sublabel: `${doctors.length} specialists`,
+                },
+                ...doctors.map((d) => ({
+                  value: d.id,
+                  label: d.name,
+                  sublabel: tSpecialty(d.specialty),
+                })),
+              ]}
+            />
           )}
 
-          <div className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white p-1 shadow-sm dark:border-white/15 dark:bg-[#12211C]">
-            <button
+          <div className="inline-flex min-h-[46px] w-full items-center justify-between gap-1 rounded-full border border-hairline bg-white px-1.5 py-1 shadow-sm dark:border-white/15 dark:bg-[#12211C] sm:w-auto sm:justify-center">
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.06 }}
+              transition={SPRING_CALM}
               onClick={() => setMonthIso((m) => shiftMonth(m, -1))}
               aria-label={t('calPrevMonth')}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-clinic-ink hover:bg-clinic-canvas dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-clinic-ink transition-colors hover:bg-clinic-canvas dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
             >
               <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="min-w-[112px] px-2 text-center font-display text-sm font-bold text-clinic-ink dark:text-[#EEF4F1] sm:min-w-[140px]">
-              {formatMonthLabel(monthIso, lang)}
-            </span>
-            <button
+            </motion.button>
+            <div className="min-w-[128px] overflow-hidden px-2 text-center sm:min-w-[146px]">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`${monthIso}-${lang}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                  className="block font-display text-sm font-bold text-clinic-ink dark:text-[#EEF4F1]"
+                >
+                  {formatMonthLabel(monthIso, lang)}
+                </motion.span>
+              </AnimatePresence>
+            </div>
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.9 }}
+              whileHover={{ scale: 1.06 }}
+              transition={SPRING_CALM}
               onClick={() => setMonthIso((m) => shiftMonth(m, 1))}
               aria-label={t('calNextMonth')}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-clinic-ink hover:bg-clinic-canvas dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-clinic-ink transition-colors hover:bg-clinic-canvas dark:text-[#EEF4F1] dark:hover:bg-[#192D26]"
             >
               <ChevronRight className="h-4 w-4" />
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
@@ -253,7 +281,8 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                   <motion.button
                     key={day.date}
                     type="button"
-                    whileTap={{ scale: 0.97 }}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.93 }}
                     transition={SPRING_CALM}
                     onClick={() => setSelectedDate(day.date)}
                     className={`relative flex h-14 flex-col justify-between rounded-xl border p-1 text-left transition-colors sm:h-20 sm:rounded-2xl sm:p-2.5 ${
@@ -327,126 +356,169 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
         </div>
 
         {/* Right: Selected Day Details + Date Notification ON/OFF Switch */}
-        <div className="rounded-3xl border border-hairline bg-white p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C] lg:col-span-5">
+        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-5">
           {selectedDay ? (
-            <div className="flex h-full flex-col justify-between gap-5">
-              <div>
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-4 dark:border-white/10">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-teal dark:text-emerald-400">
-                      <CalendarIcon className="h-3.5 w-3.5" />
-                      {t('calSelectDayHint')}
-                    </span>
-                    <h3 className="mt-1 font-display text-2xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
-                      {formatMmtDateChip(selectedDay.date, data?.today_mmt).fullLabel}
-                      {data?.today_mmt === selectedDay.date && (
-                        <span className="ml-2 rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
-                          {t('heroToday')}
-                        </span>
-                      )}
-                    </h3>
-                  </div>
-
-                  {/* Direct Per-Date Notification Reminder Switch */}
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={selectedDay.reminder_enabled}
-                    disabled={togglingDate}
-                    onClick={() => void handleToggleDateReminder(selectedDay)}
-                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                      selectedDay.reminder_enabled
-                        ? 'border-clinic-teal bg-clinic-sage text-clinic-sage-ink dark:border-emerald-400/50 dark:bg-emerald-950/70 dark:text-emerald-300'
-                        : 'border-hairline bg-clinic-canvas text-clinic-slate dark:border-white/15 dark:bg-[#0B1411] dark:text-[#9BB2A9]'
-                    }`}
-                  >
-                    {selectedDay.reminder_enabled ? (
-                      <Bell className="h-3.5 w-3.5" />
-                    ) : (
-                      <BellOff className="h-3.5 w-3.5" />
-                    )}
-                    <span>
-                      {selectedDay.reminder_enabled ? t('calReminderOn') : t('calReminderOff')}
-                    </span>
-                  </button>
-                </div>
-
-                {selectedDay.is_holiday && (
-                  <div className="mt-4 rounded-2xl border border-clinic-terracotta/30 bg-clinic-terracotta/10 px-4 py-3 text-xs font-semibold text-clinic-terracotta">
-                    {t('calHolidayBadge')}: {selectedDay.holiday_reason}
-                  </div>
-                )}
-
-                <div className="mt-5 space-y-3">
-                  {selectedDay.appointments.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-hairline bg-clinic-canvas/60 px-5 py-8 text-center text-sm text-clinic-slate dark:border-white/10 dark:bg-[#0B1411]/60 dark:text-[#9BB2A9]">
-                      {t('calNoVisitsOnDay')}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedDay.date}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="flex h-full flex-col justify-between gap-5"
+              >
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-4 dark:border-white/10">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-teal dark:text-emerald-400">
+                        <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                        {t('calSelectDayHint')}
+                      </span>
+                      <h3 className="mt-1.5 flex flex-wrap items-center gap-2 font-display text-xl font-bold text-clinic-ink dark:text-[#EEF4F1] sm:text-2xl">
+                        <span>{formatMmtDateChip(selectedDay.date, data?.today_mmt).fullLabel}</span>
+                        {data?.today_mmt === selectedDay.date && (
+                          <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                            {t('heroToday')}
+                          </span>
+                        )}
+                      </h3>
                     </div>
-                  ) : (
-                    selectedDay.appointments.map((appt) => {
-                      const fmt = formatTime12h(appt.slot_time);
-                      const rangeLabel = formatSlotRange12h(
-                        appt.slot_time,
-                        appt.duration_minutes ?? 20
-                      );
-                      return (
-                        <div
-                          key={appt.booking_code}
-                          className="rounded-2xl border border-hairline bg-clinic-canvas/70 p-4 dark:border-white/10 dark:bg-[#0B1411]"
+
+                    {/* Tactile Animated Per-Date Reminder Switch */}
+                    <motion.button
+                      type="button"
+                      role="switch"
+                      aria-checked={selectedDay.reminder_enabled}
+                      disabled={togglingDate}
+                      whileTap={{ scale: 0.94 }}
+                      whileHover={{ y: -1 }}
+                      transition={SPRING_CALM}
+                      onClick={() => void handleToggleDateReminder(selectedDay)}
+                      className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-full border pl-2 pr-3.5 text-xs font-semibold transition-colors ${
+                        selectedDay.reminder_enabled
+                          ? 'border-clinic-teal bg-clinic-sage text-clinic-sage-ink dark:border-emerald-400/50 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : 'border-hairline bg-clinic-canvas text-clinic-slate dark:border-white/15 dark:bg-[#0B1411] dark:text-[#9BB2A9]'
+                      }`}
+                    >
+                      <span
+                        className={`relative flex h-6 w-10 items-center rounded-full p-0.5 transition-colors ${
+                          selectedDay.reminder_enabled
+                            ? 'bg-clinic-teal justify-end'
+                            : 'bg-clinic-ink/20 dark:bg-white/20 justify-start'
+                        }`}
+                      >
+                        <motion.span
+                          layout
+                          transition={SPRING_CALM}
+                          className="flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
-                              <DaypartIcon daypart={fmt.daypart} className="h-3.5 w-3.5" />
-                              <Clock className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
-                              {rangeLabel}
-                            </span>
-                            <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-[11px] font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
-                              {appt.status.replace('_', ' ')}
-                            </span>
-                          </div>
-
-                          <p className="mt-2 font-display text-base font-bold text-clinic-ink dark:text-[#EEF4F1]">
-                            {appt.doctor_name}
-                          </p>
-                          <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                            {tSpecialty(appt.doctor_specialty)} · {appt.booking_code}
-                          </p>
-
-                          <div className="mt-2.5 flex items-center gap-2 text-xs font-medium text-clinic-ink dark:text-[#EEF4F1]">
-                            {(user?.role === 'DOCTOR' || isStaffOrAdmin) && (
-                              <Lock className="h-3 w-3 text-clinic-teal dark:text-emerald-400" />
-                            )}
-                            <span>{appt.patient_name}</span>
-                            <span className="font-mono text-[11px] text-clinic-slate dark:text-[#9BB2A9]">
-                              ({appt.patient_number})
-                            </span>
-                          </div>
-                          {appt.reason && (
-                            <p className="mt-1 line-clamp-2 text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                              {appt.reason}
-                            </p>
+                          {selectedDay.reminder_enabled ? (
+                            <Bell className="h-2.5 w-2.5 text-clinic-teal" />
+                          ) : (
+                            <BellOff className="h-2.5 w-2.5 text-clinic-slate" />
                           )}
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </div>
+                        </motion.span>
+                      </span>
+                      <span>
+                        {selectedDay.reminder_enabled ? t('calReminderOn') : t('calReminderOff')}
+                      </span>
+                    </motion.button>
+                  </div>
 
-              {onBookOnDate &&
-                data &&
-                selectedDay.date >= data.today_mmt &&
-                selectedDay.open_slots_count > 0 &&
-                (!user || user.role === 'PATIENT') && (
-                  <button
-                    type="button"
-                    onClick={() => onBookOnDate(selectedDay.date)}
-                    className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-clinic-teal px-5 text-sm font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
-                  >
-                    {t('calBookOnDate')}
-                  </button>
-                )}
-            </div>
+                  {!selectedDay.is_holiday &&
+                    data &&
+                    selectedDay.date >= data.today_mmt &&
+                    selectedDay.open_slots_count > 0 && (
+                      <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-clinic-teal/20 bg-clinic-sage/45 px-3.5 py-2.5 text-xs font-medium text-clinic-sage-ink dark:border-emerald-400/20 dark:bg-emerald-950/35 dark:text-emerald-200">
+                        <Sparkles className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
+                        <span>
+                          {lang === 'my'
+                            ? `ဤရက်တွင် မိနစ် ၂၀ စမ်းသပ်ချိန် ${selectedDay.open_slots_count} ခု လွတ်နေပါသည် — စောင့်ဆိုင်းရန်မလိုဘဲ ကြိုတင်ယူနိုင်ပါသည်။`
+                            : `${selectedDay.open_slots_count} open 20-min specialist slots ready — skip the waiting room.`}
+                        </span>
+                      </div>
+                    )}
+
+                  {selectedDay.is_holiday && (
+                    <div className="mt-4 rounded-2xl border border-clinic-terracotta/30 bg-clinic-terracotta/10 px-4 py-3 text-xs font-semibold text-clinic-terracotta">
+                      {t('calHolidayBadge')}: {selectedDay.holiday_reason}
+                    </div>
+                  )}
+
+                  <div className="mt-5 space-y-3">
+                    {selectedDay.appointments.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-hairline bg-clinic-canvas/60 px-5 py-8 text-center text-sm text-clinic-slate dark:border-white/10 dark:bg-[#0B1411]/60 dark:text-[#9BB2A9]">
+                        {t('calNoVisitsOnDay')}
+                      </div>
+                    ) : (
+                      selectedDay.appointments.map((appt) => {
+                        const fmt = formatTime12h(appt.slot_time);
+                        const rangeLabel = formatSlotRange12h(
+                          appt.slot_time,
+                          appt.duration_minutes ?? 20
+                        );
+                        return (
+                          <div
+                            key={appt.booking_code}
+                            className="rounded-2xl border border-hairline bg-clinic-canvas/70 p-4 dark:border-white/10 dark:bg-[#0B1411]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
+                                <DaypartIcon daypart={fmt.daypart} className="h-3.5 w-3.5" />
+                                <Clock className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+                                {rangeLabel}
+                              </span>
+                              <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-[11px] font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                                {appt.status.replace('_', ' ')}
+                              </span>
+                            </div>
+
+                            <p className="mt-2 font-display text-base font-bold text-clinic-ink dark:text-[#EEF4F1]">
+                              {appt.doctor_name}
+                            </p>
+                            <p className="text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                              {tSpecialty(appt.doctor_specialty)} · {appt.booking_code}
+                            </p>
+
+                            <div className="mt-2.5 flex items-center gap-2 text-xs font-medium text-clinic-ink dark:text-[#EEF4F1]">
+                              {(user?.role === 'DOCTOR' || isStaffOrAdmin) && (
+                                <Lock className="h-3 w-3 text-clinic-teal dark:text-emerald-400" />
+                              )}
+                              <span>{appt.patient_name}</span>
+                              <span className="font-mono text-[11px] text-clinic-slate dark:text-[#9BB2A9]">
+                                ({appt.patient_number})
+                              </span>
+                            </div>
+                            {appt.reason && (
+                              <p className="mt-1 line-clamp-2 text-xs text-clinic-slate dark:text-[#9BB2A9]">
+                                {appt.reason}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {onBookOnDate &&
+                  data &&
+                  selectedDay.date >= data.today_mmt &&
+                  selectedDay.open_slots_count > 0 &&
+                  (!user || user.role === 'PATIENT') && (
+                    <motion.button
+                      type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={SPRING_CALM}
+                      onClick={() => onBookOnDate(selectedDay.date)}
+                      className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-clinic-teal px-5 text-sm font-semibold text-white shadow-atelier transition-colors hover:bg-clinic-teal-hover"
+                    >
+                      {t('calBookOnDate')}
+                    </motion.button>
+                  )}
+              </motion.div>
+            </AnimatePresence>
           ) : null}
         </div>
       </div>

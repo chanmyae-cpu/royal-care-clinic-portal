@@ -48,6 +48,7 @@ import { AuditLogDrawer } from './AuditLogDrawer';
 import { PatientAccessDrawer } from './PatientAccessDrawer';
 import { PrivacyShieldSurface } from '../security/PrivacyShieldSurface';
 import { WalkInModal } from './WalkInModal';
+import { AnimatedSelect } from '../ui/AnimatedSelect';
 
 interface StaffWorkspaceProps {
   user: UserProfile;
@@ -634,37 +635,40 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
             </div>
 
             {isStaffOrAdmin && (
-              <label className="flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4 dark:border-white/10 dark:bg-[#0B1411]">
-                <span className="text-xs font-semibold leading-none text-clinic-slate dark:text-[#9BB2A9]">
-                  {t('staffDoctorLabel')}
-                </span>
-                <select
-                  aria-label="Filter schedule by doctor"
-                  value={selectedDoctorId}
-                  onChange={(e) => setSelectedDoctorId(e.target.value)}
-                  className="cursor-pointer bg-transparent py-1 text-xs font-semibold leading-none text-clinic-ink outline-none dark:bg-[#0B1411] dark:text-[#EEF4F1]"
-                >
-                  <option value="ALL" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                    {t('staffAllDoctors')} ({doctors.length})
-                  </option>
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                      {d.name} · {tSpecialty(d.specialty)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <AnimatedSelect
+                ariaLabel="Filter schedule by doctor"
+                value={selectedDoctorId}
+                onChange={setSelectedDoctorId}
+                variant="pill"
+                className="sm:w-64"
+                menuClassName="min-w-[270px]"
+                icon={<Users className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />}
+                options={[
+                  {
+                    value: 'ALL',
+                    label: `${t('staffAllDoctors')} (${doctors.length})`,
+                  },
+                  ...doctors.map((d) => ({
+                    value: d.id,
+                    label: d.name,
+                    sublabel: tSpecialty(d.specialty),
+                  })),
+                ]}
+              />
             )}
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.96 }}
+              whileHover={{ y: -1 }}
+              transition={SPRING_CALM}
               onClick={() => void fetchSchedule()}
               aria-label="Refresh schedule"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline bg-clinic-canvas px-4 text-xs font-semibold text-clinic-ink hover:border-clinic-teal/35 dark:border-white/10 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink shadow-sm hover:border-clinic-teal/35 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               {t('staffRefresh')}
-            </button>
+            </motion.button>
           </div>
 
           <div className="atelier-scroll relative isolate flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">

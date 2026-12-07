@@ -11,6 +11,7 @@ import type {
   VisitMode,
 } from '../../types/clinic';
 import { MagneticButton, SPRING_CALM } from '../motion/Primitives';
+import { AnimatedSelect } from '../ui/AnimatedSelect';
 
 interface WalkInModalProps {
   open: boolean;
@@ -377,21 +378,19 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     Visit Date (MMT)
                   </label>
                   {dateChoices.length > 0 ? (
-                    <select
+                    <AnimatedSelect
                       id="staff-appt-date"
                       value={formDate}
-                      onChange={(e) => setFormDate(e.target.value)}
-                      className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm font-medium text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
-                    >
-                      {dateChoices.map((d) => {
+                      onChange={setFormDate}
+                      variant="field"
+                      options={dateChoices.map((d) => {
                         const chip = formatMmtDateChip(d, todayIso);
-                        return (
-                          <option key={d} value={d} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                            {chip.isToday ? `Today · ${chip.fullLabel}` : chip.fullLabel}
-                          </option>
-                        );
+                        return {
+                          value: d,
+                          label: chip.isToday ? `Today · ${chip.fullLabel}` : chip.fullLabel,
+                        };
                       })}
-                    </select>
+                    />
                   ) : (
                     <input
                       id="staff-appt-date"
@@ -410,19 +409,18 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   >
                     Doctor
                   </label>
-                  <select
+                  <AnimatedSelect
                     id="walkin-doctor"
                     value={doctorId}
                     disabled={!canSwitchDoctor}
-                    onChange={(e) => handleDoctorChange(e.target.value)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm font-medium text-clinic-ink outline-none focus:border-clinic-teal disabled:opacity-70 dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
-                  >
-                    {activeDoctorsList.map((d) => (
-                      <option key={d.id} value={d.id} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                        {d.name} ({availableTimesByDoctor.get(d.id)?.length ?? 0} open)
-                      </option>
-                    ))}
-                  </select>
+                    onChange={handleDoctorChange}
+                    variant="field"
+                    options={activeDoctorsList.map((d) => ({
+                      value: d.id,
+                      label: d.name,
+                      sublabel: `${availableTimesByDoctor.get(d.id)?.length ?? 0} open`,
+                    }))}
+                  />
                 </div>
               </div>
 
@@ -434,30 +432,28 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   >
                     {slotsLoading ? 'Loading slots...' : '20-Min Slot (MMT)'}
                   </label>
-                  <select
+                  <AnimatedSelect
                     id="walkin-slot"
-                    required
                     value={slotTime}
-                    onChange={(e) => setSlotTime(e.target.value)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 font-mono text-sm tabular-nums text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
-                  >
-                    {candidateSlots.length === 0 ? (
-                      <option value="" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                        No open slots
-                      </option>
-                    ) : (
-                      candidateSlots.map((t) => (
-                        <option key={t} value={t} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                          {formatTime12h(t).full} MMT
-                          {editingAppointment &&
-                          editingAppointment.slot_date === formDate &&
-                          editingAppointment.slot_time === t
-                            ? ' (Current)'
-                            : ''}
-                        </option>
-                      ))
-                    )}
-                  </select>
+                    onChange={setSlotTime}
+                    variant="field"
+                    placeholder="No open slots"
+                    disabled={candidateSlots.length === 0}
+                    options={
+                      candidateSlots.length === 0
+                        ? [{ value: '', label: 'No open slots', disabled: true }]
+                        : candidateSlots.map((t) => ({
+                            value: t,
+                            label: `${formatTime12h(t).full} MMT`,
+                            sublabel:
+                              editingAppointment &&
+                              editingAppointment.slot_date === formDate &&
+                              editingAppointment.slot_time === t
+                                ? 'Current slot'
+                                : undefined,
+                          }))
+                    }
+                  />
                 </div>
 
                 <div>
@@ -467,21 +463,18 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   >
                     Visit Mode
                   </label>
-                  <select
+                  <AnimatedSelect
                     id="walkin-mode"
                     value={visitMode}
-                    onChange={(e) => setVisitMode(e.target.value as VisitMode)}
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
-                  >
-                    <option value="IN_CLINIC" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                      In-Clinic
-                    </option>
-                    {currentDoctor?.supports_video && (
-                      <option value="VIDEO" className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                        Video
-                      </option>
-                    )}
-                  </select>
+                    onChange={(val) => setVisitMode(val as VisitMode)}
+                    variant="field"
+                    options={[
+                      { value: 'IN_CLINIC', label: 'In-Clinic' },
+                      ...(currentDoctor?.supports_video
+                        ? [{ value: 'VIDEO', label: 'Video' }]
+                        : []),
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -549,19 +542,20 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   >
                     Queue Status
                   </label>
-                  <select
+                  <AnimatedSelect
                     id="staff-appt-status"
                     value={statusValue}
-                    onChange={(e) =>
-                      setStatusValue(e.target.value as Exclude<AppointmentStatus, 'CANCELLED'>)
+                    onChange={(val) =>
+                      setStatusValue(val as Exclude<AppointmentStatus, 'CANCELLED'>)
                     }
-                    className="min-h-[44px] w-full rounded-2xl border border-hairline-strong bg-clinic-canvas/60 px-3.5 text-sm text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
-                  >
-                    <option value="BOOKED">Booked</option>
-                    <option value="CHECKED_IN">Checked In</option>
-                    <option value="COMPLETED">Completed</option>
-                    <option value="NO_SHOW">No-Show</option>
-                  </select>
+                    variant="field"
+                    options={[
+                      { value: 'BOOKED', label: 'Booked' },
+                      { value: 'CHECKED_IN', label: 'Checked In' },
+                      { value: 'COMPLETED', label: 'Completed' },
+                      { value: 'NO_SHOW', label: 'No-Show' },
+                    ]}
+                  />
                 </div>
               )}
 

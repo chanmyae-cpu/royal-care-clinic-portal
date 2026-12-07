@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Calendar, Stethoscope, Video } from 'lucide-react';
+import { Calendar, ShieldCheck, Stethoscope, Video } from 'lucide-react';
 import { formatMmk, formatMmtDateChip } from '../../lib/api';
 import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
@@ -12,6 +12,7 @@ import {
   SPRING_CALM,
   SpatialTiltCard,
 } from '../motion/Primitives';
+import { AnimatedSelect } from '../ui/AnimatedSelect';
 
 interface HeroSpatial3DProps {
   meta: ClinicMeta | null;
@@ -41,7 +42,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
   onReserveSlot,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const { t, tSpecialty, tDaypart } = useAppSettings();
+  const { lang, t, tSpecialty, tDaypart } = useAppSettings();
 
   const [draftSpecialty, setDraftSpecialty] = useState(selectedSpecialty);
   const [draftDate, setDraftDate] = useState(selectedDate);
@@ -126,61 +127,72 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.28, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8 rounded-3xl border border-hairline bg-white p-3 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:rounded-full sm:p-2"
+            className="relative z-30 mt-8 rounded-3xl border border-hairline bg-white p-3 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:rounded-full sm:p-2"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <label className="flex min-h-[50px] min-w-0 flex-1 items-center gap-3 rounded-2xl px-3.5 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full sm:px-4">
-                <Stethoscope className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-                <div className="flex min-w-0 w-full flex-col">
-                  <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-                    {t('heroDepartment')}
-                  </span>
-                  <select
-                    aria-label="Filter by department"
-                    value={draftSpecialty}
-                    onChange={(e) => setDraftSpecialty(e.target.value)}
-                    className="w-full cursor-pointer bg-transparent text-sm font-semibold text-clinic-ink outline-none dark:bg-[#12211C] dark:text-[#EEF4F1]"
-                  >
-                    {SPECIALTY_OPTIONS.map((spec) => (
-                      <option key={spec} value={spec} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                        {spec === 'All' ? t('heroAllSpecialties') : tSpecialty(spec)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </label>
+              <div className="min-w-0 flex-1">
+                <AnimatedSelect
+                  ariaLabel="Filter by department"
+                  value={draftSpecialty}
+                  onChange={setDraftSpecialty}
+                  variant="embedded"
+                  kicker={t('heroDepartment')}
+                  icon={<Stethoscope className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />}
+                  options={SPECIALTY_OPTIONS.map((spec) => ({
+                    value: spec,
+                    label: spec === 'All' ? t('heroAllSpecialties') : tSpecialty(spec),
+                  }))}
+                />
+              </div>
 
               <div className="hidden h-8 w-px bg-clinic-ink/10 dark:bg-white/10 sm:block" />
 
-              <label className="flex min-h-[50px] min-w-0 flex-1 items-center gap-3 rounded-2xl px-3.5 py-2 transition-colors hover:bg-clinic-canvas dark:hover:bg-[#192D26] sm:rounded-full sm:px-4">
-                <Calendar className="h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
-                <div className="flex min-w-0 w-full flex-col">
-                  <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-                    {t('heroVisitDate')}
-                  </span>
-                  <select
-                    aria-label="Select visit date in Mandalay time"
-                    value={draftDate}
-                    onChange={(e) => setDraftDate(e.target.value)}
-                    className="w-full cursor-pointer bg-transparent text-sm font-semibold text-clinic-ink outline-none dark:bg-[#12211C] dark:text-[#EEF4F1]"
-                  >
-                    {dateOptions.map((d) => {
-                      const chip = formatMmtDateChip(d, meta?.current_date_mmt);
-                      return (
-                        <option key={d} value={d} className="dark:bg-[#12211C] dark:text-[#EEF4F1]">
-                          {chip.isToday ? `${t('heroToday')} · ${chip.fullLabel}` : chip.fullLabel}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-              </label>
+              <div className="min-w-0 flex-1">
+                <AnimatedSelect
+                  ariaLabel="Select visit date in Mandalay time"
+                  value={draftDate}
+                  onChange={setDraftDate}
+                  variant="embedded"
+                  kicker={t('heroVisitDate')}
+                  icon={<Calendar className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />}
+                  options={dateOptions.map((d) => {
+                    const chip = formatMmtDateChip(d, meta?.current_date_mmt);
+                    return {
+                      value: d,
+                      label: chip.isToday ? `${t('heroToday')} · ${chip.fullLabel}` : chip.fullLabel,
+                    };
+                  })}
+                />
+              </div>
 
               <MagneticButton type="submit" className="w-full shrink-0 sm:w-auto">
                 {t('heroFindSlots')}
               </MagneticButton>
             </div>
           </motion.form>
+
+          {/* Calm Confidence Strip */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.38, duration: 0.5 }}
+            className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+              {lang === 'my'
+                ? 'အဆင့် ၃ ဆင့်ဖြင့် မြန်ဆန်လုံခြုံစွာ ရက်ချိန်းယူနိုင်ပါသည်'
+                : 'Ready in 3 calm steps · 20-min guaranteed slot'}
+            </span>
+            {meta && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage/60 px-2.5 py-0.5 text-[11px] font-semibold text-clinic-sage-ink dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                {lang === 'my'
+                  ? `ယနေ့ အချိန်လွတ် ${meta.total_open_slots_today} ခု`
+                  : `${meta.total_open_slots_today} open today`}
+              </span>
+            )}
+          </motion.div>
         </div>
 
         {/* Right: One Crisp Un-nested Next-Available Card */}

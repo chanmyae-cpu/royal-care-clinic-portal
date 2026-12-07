@@ -138,14 +138,16 @@ export const ClinicPolicyModal: React.FC<ClinicPolicyModalProps> = ({ open, onCl
                 </p>
               </div>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.92 }}
+                transition={SPRING_CALM}
                 onClick={onClose}
                 aria-label={t('policyClose')}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hairline text-clinic-slate transition-colors hover:bg-clinic-canvas hover:text-clinic-ink dark:border-white/15 dark:text-white/75 dark:hover:bg-[#192D26] dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
-              </button>
+              </motion.button>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4">
@@ -173,13 +175,16 @@ export const ClinicPolicyModal: React.FC<ClinicPolicyModalProps> = ({ open, onCl
             </div>
 
             <div className="mt-6 flex justify-end border-t border-hairline pt-5 dark:border-white/10">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.95 }}
+                transition={SPRING_CALM}
                 onClick={onClose}
-                className="min-h-[44px] rounded-full bg-clinic-teal px-7 text-xs font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
+                className="min-h-[44px] rounded-full bg-clinic-teal px-7 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-clinic-teal-hover"
               >
                 {t('policyClose')}
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         </motion.div>

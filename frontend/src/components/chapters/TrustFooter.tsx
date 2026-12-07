@@ -1,8 +1,9 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Clock, MapPin, PhoneCall, Scale, ShieldCheck } from 'lucide-react';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta } from '../../types/clinic';
-import { MagneticButton, MaskedTextReveal } from '../motion/Primitives';
+import { MagneticButton, MaskedTextReveal, SPRING_CALM } from '../motion/Primitives';
 
 interface TrustFooterProps {
   meta: ClinicMeta | null;
@@ -49,14 +50,17 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              transition={SPRING_CALM}
               onClick={onOpenPolicy}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline-strong bg-white px-5 text-xs font-semibold text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal hover:text-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1] dark:hover:border-emerald-400 dark:hover:text-emerald-300"
             >
               <Scale className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
               {t('policyTitle')}
-            </button>
+            </motion.button>
             <MagneticButton onClick={onScrollToBooking} className="shrink-0">
               {t('footerBookBtn')}
             </MagneticButton>
@@ -106,14 +110,17 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
         <div className="mt-8 flex flex-col justify-between gap-4 border-t border-hairline pt-6 dark:border-white/10 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-2">
             {FOOTER_SPECIALTIES.map((spec) => (
-              <button
+              <motion.button
                 key={spec}
                 type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.94 }}
+                transition={SPRING_CALM}
                 onClick={() => onSelectSpecialty(spec)}
-                className="rounded-full border border-hairline bg-white/80 px-3 py-1 text-xs font-medium text-clinic-slate transition-colors hover:border-clinic-teal hover:text-clinic-ink dark:border-white/10 dark:bg-[#12211C] dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]"
+                className="rounded-full border border-hairline bg-white/80 px-3 py-1.5 text-xs font-medium text-clinic-slate transition-colors hover:border-clinic-teal hover:text-clinic-ink dark:border-white/10 dark:bg-[#12211C] dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]"
               >
                 {tSpecialty(spec)}
-              </button>
+              </motion.button>
             ))}
           </div>
           <p className="text-xs text-clinic-slate dark:text-[#7A9188]">

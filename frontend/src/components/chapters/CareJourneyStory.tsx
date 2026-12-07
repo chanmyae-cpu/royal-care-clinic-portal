@@ -47,7 +47,7 @@ export const CareJourneyStory: React.FC = () => {
           </h2>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
           {steps.map((step, idx) => {
             const Icon = step.icon;
             return (
@@ -57,12 +57,13 @@ export const CareJourneyStory: React.FC = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                 transition={{ ...SPRING_CALM, delay: idx * 0.08 }}
-                className="flex flex-col justify-between rounded-3xl border border-hairline bg-white p-5 shadow-atelier transition-shadow hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:p-7"
+                className="flex h-full flex-col justify-between rounded-3xl border border-hairline bg-white p-5 shadow-atelier transition-shadow hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:p-7"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-clinic-teal dark:text-emerald-400">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-clinic-teal font-mono text-xs font-bold text-white shadow-sm">
                       {step.num}
                     </span>
                     <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">

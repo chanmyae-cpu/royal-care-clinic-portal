@@ -120,7 +120,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
   return (
     <section
       id="section-notifications"
-      className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-10"
+      className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-20"
     >
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
@@ -135,14 +135,17 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
           </p>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.94 }}
+          whileHover={{ y: -1 }}
+          transition={SPRING_CALM}
           onClick={() => void loadNotifications()}
-          className="inline-flex min-h-[42px] items-center gap-2 self-start rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink shadow-sm hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
+          className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink shadow-sm hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           {t('staffRefresh')}
-        </button>
+        </motion.button>
       </div>
 
       {error && (
@@ -168,16 +171,19 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
               type="date"
               value={customDate}
               onChange={(e) => setCustomDate(e.target.value)}
-              className="min-h-[42px] flex-1 rounded-full border border-hairline bg-clinic-canvas px-4 font-mono text-xs font-semibold text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
+              className="min-h-[44px] flex-1 rounded-full border border-hairline bg-clinic-canvas px-4 font-mono text-xs font-semibold text-clinic-ink outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411] dark:text-[#EEF4F1]"
             />
-            <button
+            <motion.button
               type="submit"
+              whileTap={{ scale: 0.95 }}
+              whileHover={{ y: -1 }}
+              transition={SPRING_CALM}
               disabled={!customDate || busyDate === customDate}
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-clinic-teal px-4 text-xs font-semibold text-white hover:bg-clinic-teal-hover disabled:opacity-50"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-clinic-teal px-5 text-xs font-semibold text-white shadow-sm hover:bg-clinic-teal-hover disabled:opacity-50"
             >
               <CalendarPlus className="h-3.5 w-3.5" />
               {t('notifOnState')}
-            </button>
+            </motion.button>
           </form>
 
           <div className="mt-5 space-y-3">
@@ -211,26 +217,42 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
                     )}
                   </div>
 
-                  {/* Tactile ON / OFF Switch Pill */}
-                  <button
+                  {/* Tactile Animated ON / OFF Switch Pill */}
+                  <motion.button
                     type="button"
                     role="switch"
                     aria-checked={pref.enabled}
                     disabled={busyDate === pref.target_date}
+                    whileTap={{ scale: 0.94 }}
+                    transition={SPRING_CALM}
                     onClick={() => void handleToggleDate(pref.target_date, !pref.enabled)}
-                    className={`relative inline-flex min-h-[40px] min-w-[104px] shrink-0 items-center justify-between gap-2 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                    className={`relative inline-flex min-h-[42px] min-w-[116px] shrink-0 items-center justify-between gap-2.5 rounded-full border pl-2 pr-3.5 text-xs font-bold transition-colors ${
                       pref.enabled
-                        ? 'border-clinic-teal bg-clinic-teal text-white'
+                        ? 'border-clinic-teal bg-clinic-teal text-white shadow-sm'
                         : 'border-hairline-strong bg-white text-clinic-slate dark:border-white/15 dark:bg-[#192D26] dark:text-[#9BB2A9]'
                     }`}
                   >
-                    {pref.enabled ? (
-                      <Bell className="h-3.5 w-3.5" />
-                    ) : (
-                      <BellOff className="h-3.5 w-3.5" />
-                    )}
+                    <span
+                      className={`flex h-6 w-10 items-center rounded-full p-0.5 transition-colors ${
+                        pref.enabled
+                          ? 'justify-end bg-white/25'
+                          : 'justify-start bg-clinic-ink/15 dark:bg-white/15'
+                      }`}
+                    >
+                      <motion.span
+                        layout
+                        transition={SPRING_CALM}
+                        className="flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-sm"
+                      >
+                        {pref.enabled ? (
+                          <Bell className="h-2.5 w-2.5 text-clinic-teal" />
+                        ) : (
+                          <BellOff className="h-2.5 w-2.5 text-clinic-slate" />
+                        )}
+                      </motion.span>
+                    </span>
                     <span>{pref.enabled ? t('notifOnState') : t('notifOffState')}</span>
-                  </button>
+                  </motion.button>
                 </div>
               );
             })}

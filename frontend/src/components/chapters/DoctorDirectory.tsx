@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -81,6 +81,18 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
   const dates = meta?.available_dates ?? (selectedDate ? [selectedDate] : []);
   const { lang, t, tSpecialty, tDaypart } = useAppSettings();
   const [expandedDoctors, setExpandedDoctors] = useState<Record<string, boolean>>({});
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    setIsDesktop(mq.matches);
+    const handler = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
 
   const toggleDoctorSlots = (doctorId: string) => {
     setExpandedDoctors((prev) => ({ ...prev, [doctorId]: !prev[doctorId] }));
@@ -199,26 +211,35 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                 />
               </div>
 
-              <button
+              <motion.button
                 type="button"
                 role="switch"
                 aria-checked={availableOnly}
+                whileTap={{ scale: 0.96 }}
+                whileHover={{ y: -1 }}
+                transition={SPRING_CALM}
                 onClick={() => onAvailableOnlyChange(!availableOnly)}
-                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border pl-2.5 pr-4 text-xs font-semibold transition-colors ${
                   availableOnly
                     ? 'border-clinic-teal bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300'
                     : 'border-hairline bg-white text-clinic-slate hover:text-clinic-ink dark:border-white/10 dark:bg-[#12211C] dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]'
                 }`}
               >
                 <span
-                  className={`inline-block h-2.5 w-2.5 rounded-full transition-colors ${
+                  className={`relative flex h-5 w-9 items-center rounded-full p-0.5 transition-colors ${
                     availableOnly
-                      ? 'bg-clinic-teal dark:bg-emerald-400'
-                      : 'bg-clinic-ink/20 dark:bg-white/20'
+                      ? 'justify-end bg-clinic-teal dark:bg-emerald-500'
+                      : 'justify-start bg-clinic-ink/20 dark:bg-white/20'
                   }`}
-                />
+                >
+                  <motion.span
+                    layout
+                    transition={SPRING_CALM}
+                    className="h-4 w-4 rounded-full bg-white shadow-sm"
+                  />
+                </span>
                 {t('dirOpenOnly')}
-              </button>
+              </motion.button>
             </div>
 
             <div
@@ -230,11 +251,13 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                 const chip = formatMmtDateChip(dateIso, meta?.current_date_mmt);
                 const isActive = selectedDate === dateIso;
                 return (
-                  <button
+                  <motion.button
                     key={dateIso}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
+                    whileTap={{ scale: 0.94 }}
+                    transition={SPRING_CALM}
                     onClick={() => onDateChange(dateIso)}
                     className={`relative flex min-h-[44px] min-w-[72px] shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-1.5 text-center transition-colors ${
                       isActive
@@ -259,7 +282,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                     <span className="relative z-10 font-mono text-xs font-semibold tabular-nums">
                       {chip.dayNum} {chip.month}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -269,9 +292,11 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             {SPECIALTIES.map((spec) => {
               const active = selectedSpecialty === spec;
               return (
-                <button
+                <motion.button
                   key={spec}
                   type="button"
+                  whileTap={{ scale: 0.94 }}
+                  transition={SPRING_CALM}
                   onClick={() => onSpecialtyChange(spec)}
                   className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
                     active
@@ -290,7 +315,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                     />
                   )}
                   <span className="relative z-10">{tSpecialty(spec)}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -444,8 +469,11 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                               {t('dirAvailableTimes')}
                             </span>
                             {firstOpenOnDay ? (
-                              <button
+                              <motion.button
                                 type="button"
+                                whileTap={{ scale: 0.95 }}
+                                whileHover={{ y: -1 }}
+                                transition={SPRING_CALM}
                                 onClick={() =>
                                   onSelectSlot({
                                     doctor,
@@ -453,12 +481,12 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                                     slotTime: firstOpenOnDay.slot_time,
                                   })
                                 }
-                                className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink transition-colors hover:bg-clinic-teal hover:text-white dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-clinic-teal dark:hover:text-white"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-clinic-sage px-3 py-1.5 text-xs font-semibold text-clinic-sage-ink transition-colors hover:bg-clinic-teal hover:text-white dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-clinic-teal dark:hover:text-white"
                               >
                                 <Clock className="h-3 w-3" />
                                 {t('dirNextChip')}: {formatTime12h(firstOpenOnDay.slot_time).full} ·{' '}
                                 {doctor.open_slots_count} {t('dirOpenWord')}
-                              </button>
+                              </motion.button>
                             ) : (
                               <span className="text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
                                 {t('dirNoOpenOnDate')}
@@ -467,14 +495,18 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                           </div>
 
                           <div className="mb-3 flex items-center justify-between md:hidden">
-                            <span className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-                              {t('dirAvailableTimes')}
+                            <span className="text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
+                              {lang === 'my'
+                                ? 'အချိန်အားလုံး ကြည့်ရန်'
+                                : 'Browse all daily slots'}
                             </span>
-                            <button
+                            <motion.button
                               type="button"
+                              whileTap={{ scale: 0.95 }}
+                              transition={SPRING_CALM}
                               aria-expanded={Boolean(expandedDoctors[doctor.id])}
                               onClick={() => toggleDoctorSlots(doctor.id)}
-                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
+                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3.5 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#192D26] dark:text-[#EEF4F1]"
                             >
                               <span>
                                 {expandedDoctors[doctor.id]
@@ -486,30 +518,38 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                                     : `All Times (${doctor.open_slots_count})`}
                               </span>
                               <ChevronDown
-                                className={`h-3.5 w-3.5 transition-transform ${
+                                className={`h-3.5 w-3.5 transition-transform duration-200 ${
                                   expandedDoctors[doctor.id] ? 'rotate-180' : ''
                                 }`}
                               />
-                            </button>
+                            </motion.button>
                           </div>
 
-                          <div
-                            className={`space-y-3 ${
-                              expandedDoctors[doctor.id] ? 'block' : 'hidden md:block'
-                            }`}
-                          >
-                            {slotGroups.map((group) => (
-                              <div key={group.daypart}>
-                                <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-                                  <DaypartIcon daypart={group.daypart} className="h-3.5 w-3.5" />
-                                  {tDaypart(group.daypart)}
-                                </span>
-                                <div className="grid grid-cols-2 gap-1.5 min-[360px]:grid-cols-3 sm:grid-cols-5 sm:gap-2">
-                                  {group.items.map((slot) => renderSlotButton(doctor, slot))}
+                          <AnimatePresence initial={false}>
+                            {(isDesktop || expandedDoctors[doctor.id]) && (
+                              <motion.div
+                                initial={isDesktop ? false : { height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={isDesktop ? undefined : { height: 0, opacity: 0 }}
+                                transition={SPRING_CALM}
+                                className="overflow-hidden"
+                              >
+                                <div className="space-y-3 pt-1">
+                                  {slotGroups.map((group) => (
+                                    <div key={group.daypart}>
+                                      <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
+                                        <DaypartIcon daypart={group.daypart} className="h-3.5 w-3.5" />
+                                        {tDaypart(group.daypart)}
+                                      </span>
+                                      <div className="grid grid-cols-2 gap-1.5 min-[360px]:grid-cols-3 sm:grid-cols-5 sm:gap-2">
+                                        {group.items.map((slot) => renderSlotButton(doctor, slot))}
+                                      </div>
+                                    </div>
+                                  ))}
                                 </div>
-                              </div>
-                            ))}
-                          </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                       </div>
                     </SpotlightBorderCard>

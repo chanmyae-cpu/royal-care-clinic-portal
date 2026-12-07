@@ -100,9 +100,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           {navTabs.map((item) => {
             const active = activeView === item.key;
             return (
-              <button
+              <motion.button
                 key={item.key}
                 type="button"
+                whileTap={{ scale: 0.95 }}
+                transition={SPRING_CALM}
                 onClick={() => onSwitchView(item.key)}
                 className={`relative inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   active
@@ -129,15 +131,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {item.badge}
                   </span>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
         {/* Right (Desktop): Manual, Theme, Language, Bookings, Auth */}
         <div className="hidden shrink-0 items-center gap-2 md:flex">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CALM}
             onClick={onOpenPolicy}
             title={t('navPolicy')}
             aria-label={t('navPolicy')}
@@ -145,40 +150,52 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Scale className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
             <span className="hidden xl:inline">{t('navPolicy')}</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CALM}
             onClick={onOpenTutorial}
             title={t('navGuide')}
             aria-label={t('navGuide')}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-slate transition-colors hover:text-clinic-teal dark:border-white/10 dark:bg-[#182B24] dark:text-white/75"
           >
             <BookOpen className="h-4 w-4" />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CALM}
             onClick={toggleTheme}
             title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-clinic-canvas text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/10 dark:bg-[#182B24] dark:text-amber-300"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CALM}
             onClick={toggleLang}
             aria-label="Switch language between English and Myanmar"
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-clinic-canvas px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/10 dark:bg-[#182B24] dark:text-white"
           >
             <Languages className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
             <span>{lang === 'en' ? 'EN' : 'MY'}</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.95 }}
+            transition={SPRING_CALM}
             onClick={onOpenAppointments}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-white px-3 text-xs font-semibold text-clinic-ink transition-colors hover:border-clinic-teal/40 dark:border-white/10 dark:bg-[#182B24] dark:text-white"
           >
@@ -187,32 +204,37 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-clinic-sage px-1.5 font-mono text-[11px] font-bold text-clinic-sage-ink dark:bg-teal-900/70 dark:text-teal-200">
               {appointmentCount}
             </span>
-          </button>
+          </motion.button>
 
           {user ? (
             <div className="flex shrink-0 items-center gap-1 rounded-full border border-hairline bg-white py-0.5 pl-3 pr-1 dark:border-white/10 dark:bg-[#182B24]">
               <span className="max-w-[110px] truncate text-xs font-semibold text-clinic-ink dark:text-white">
                 {user.role === 'PATIENT' && user.patient_number ? user.patient_number : user.full_name}
               </span>
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.9 }}
+                transition={SPRING_CALM}
                 onClick={onSignOut}
                 title="Sign out"
                 aria-label="Sign out"
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-clinic-slate hover:text-clinic-terracotta dark:text-white/75"
               >
                 <LogOut className="h-4 w-4" />
-              </button>
+              </motion.button>
             </div>
           ) : (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              transition={SPRING_CALM}
               onClick={onOpenAuth}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-clinic-teal px-4 text-xs font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
             >
               <UserRound className="h-3.5 w-3.5" />
               <span>{t('navSignIn')}</span>
-            </button>
+            </motion.button>
           )}
         </div>
 
@@ -346,53 +368,82 @@ export const Navbar: React.FC<NavbarProps> = ({
       aria-label="Mobile quick dock"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white/95 px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 shadow-atelier-lg backdrop-blur-xl dark:border-white/15 dark:bg-[#11201B]/95 lg:hidden"
     >
-      <div className="mx-auto flex max-w-md items-center justify-around gap-1">
-        <button
+      <div className="relative mx-auto flex max-w-md items-center justify-around gap-1">
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={SPRING_CALM}
           onClick={() => handleMobileAction(() => onSwitchView('patient'))}
-          className={`flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
             activeView === 'patient'
-              ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+              ? 'text-clinic-sage-ink dark:text-emerald-300'
               : 'text-clinic-slate dark:text-[#9BB2A9]'
           }`}
         >
-          <Stethoscope className="h-4 w-4" />
-          <span className="max-w-full truncate">{t('navDoctors')}</span>
-        </button>
+          {activeView === 'patient' && (
+            <motion.span
+              layoutId="mobile-bottom-dock-pill"
+              transition={SPRING_CALM}
+              className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
+            />
+          )}
+          <Stethoscope className="relative z-10 h-4 w-4" />
+          <span className="relative z-10 max-w-full truncate">{t('navDoctors')}</span>
+        </motion.button>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={SPRING_CALM}
           onClick={() => handleMobileAction(() => onSwitchView('calendar'))}
-          className={`flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
             activeView === 'calendar'
-              ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+              ? 'text-clinic-sage-ink dark:text-emerald-300'
               : 'text-clinic-slate dark:text-[#9BB2A9]'
           }`}
         >
-          <Calendar className="h-4 w-4" />
-          <span className="max-w-full truncate">{t('navCalendar')}</span>
-        </button>
+          {activeView === 'calendar' && (
+            <motion.span
+              layoutId="mobile-bottom-dock-pill"
+              transition={SPRING_CALM}
+              className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
+            />
+          )}
+          <Calendar className="relative z-10 h-4 w-4" />
+          <span className="relative z-10 max-w-full truncate">{t('navCalendar')}</span>
+        </motion.button>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={SPRING_CALM}
           onClick={() => handleMobileAction(() => onSwitchView('notifications'))}
           className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
             activeView === 'notifications'
-              ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+              ? 'text-clinic-sage-ink dark:text-emerald-300'
               : 'text-clinic-slate dark:text-[#9BB2A9]'
           }`}
         >
-          <span className="relative">
+          {activeView === 'notifications' && (
+            <motion.span
+              layoutId="mobile-bottom-dock-pill"
+              transition={SPRING_CALM}
+              className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
+            />
+          )}
+          <span className="relative z-10">
             <Bell className="h-4 w-4" />
             {unreadNotifications > 0 && (
               <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-clinic-terracotta" />
             )}
           </span>
-          <span className="max-w-full truncate">{t('navNotifications')}</span>
-        </button>
+          <span className="relative z-10 max-w-full truncate">{t('navNotifications')}</span>
+        </motion.button>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={SPRING_CALM}
           onClick={() => handleMobileAction(onOpenAppointments)}
           className="relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold text-clinic-slate transition-colors hover:text-clinic-ink dark:text-[#9BB2A9] dark:hover:text-white"
         >
@@ -405,31 +456,42 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </span>
           <span className="max-w-full truncate">{t('navMyBookings')}</span>
-        </button>
+        </motion.button>
 
         {canAccessStaff && (
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.92 }}
+            transition={SPRING_CALM}
             onClick={() =>
               handleMobileAction(() =>
                 onSwitchView(canAccessAdmin && activeView !== 'staff' ? 'admin' : 'staff')
               )
             }
-            className={`flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
+            className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
               activeView === 'staff' || activeView === 'admin'
-                ? 'bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-emerald-300'
+                ? 'text-clinic-sage-ink dark:text-emerald-300'
                 : 'text-clinic-slate dark:text-[#9BB2A9]'
             }`}
           >
-            {canAccessAdmin ? (
-              <Shield className="h-4 w-4" />
-            ) : (
-              <ClipboardList className="h-4 w-4" />
+            {(activeView === 'staff' || activeView === 'admin') && (
+              <motion.span
+                layoutId="mobile-bottom-dock-pill"
+                transition={SPRING_CALM}
+                className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
+              />
             )}
-            <span className="max-w-full truncate">
+            <span className="relative z-10">
+              {canAccessAdmin ? (
+                <Shield className="h-4 w-4" />
+              ) : (
+                <ClipboardList className="h-4 w-4" />
+              )}
+            </span>
+            <span className="relative z-10 max-w-full truncate">
               {canAccessAdmin ? t('navAdminDesk') : t('navStaffDesk')}
             </span>
-          </button>
+          </motion.button>
         )}
       </div>
     </nav>

@@ -25,6 +25,7 @@ import { AnimatedCounter, SPRING_CALM, SpotlightBorderCard } from '../motion/Pri
 import { AuditLogDrawer } from '../staff/AuditLogDrawer';
 import { PatientAccessDrawer } from '../staff/PatientAccessDrawer';
 import { motion } from 'framer-motion';
+import { AnimatedSelect } from '../ui/AnimatedSelect';
 
 interface AdminWorkspaceProps {
   user: UserProfile;
@@ -460,24 +461,24 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               className="min-h-[42px] w-full rounded-xl border border-hairline bg-clinic-canvas px-3.5 text-sm outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411]"
             />
             <div className="grid grid-cols-2 gap-3">
-              <select
+              <AnimatedSelect
                 value={docSpecialty}
-                onChange={(e) => setDocSpecialty(e.target.value)}
-                className="min-h-[42px] rounded-xl border border-hairline bg-clinic-canvas px-3 text-sm outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411]"
-              >
-                {specialties.map((sp) => (
-                  <option key={sp.id} value={sp.name_en}>
-                    {sp.name_en}
-                  </option>
-                ))}
-              </select>
+                onChange={setDocSpecialty}
+                variant="field"
+                ariaLabel="Doctor specialty"
+                options={specialties.map((sp) => ({
+                  value: sp.name_en,
+                  label: sp.name_en,
+                  sublabel: sp.name_my,
+                }))}
+              />
               <input
                 required
                 type="number"
                 value={docFee}
                 onChange={(e) => setDocFee(e.target.value)}
                 placeholder="Fee (MMK)"
-                className="min-h-[42px] rounded-xl border border-hairline bg-clinic-canvas px-3.5 font-mono text-sm outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411]"
+                className="min-h-[44px] rounded-2xl border border-hairline bg-clinic-canvas px-3.5 font-mono text-sm outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -633,27 +634,29 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               className="min-h-[42px] w-full rounded-xl border border-hairline bg-clinic-canvas px-3.5 text-sm outline-none focus:border-clinic-teal dark:border-white/15 dark:bg-[#0B1411]"
             />
             <div className="grid grid-cols-2 gap-3">
-              <select
+              <AnimatedSelect
                 value={usrRole}
-                onChange={(e) => setUsrRole(e.target.value as RoleType)}
-                className="min-h-[42px] rounded-xl border border-hairline bg-clinic-canvas px-3 text-sm dark:border-white/15 dark:bg-[#0B1411]"
-              >
-                <option value="STAFF">Reception Staff</option>
-                <option value="DOCTOR">Specialist Doctor</option>
-                <option value="ADMIN">Administrator</option>
-              </select>
+                onChange={(val) => setUsrRole(val as RoleType)}
+                variant="field"
+                ariaLabel="Account role"
+                options={[
+                  { value: 'STAFF', label: 'Reception Staff' },
+                  { value: 'DOCTOR', label: 'Specialist Doctor' },
+                  { value: 'ADMIN', label: 'Administrator' },
+                ]}
+              />
               {usrRole === 'DOCTOR' && (
-                <select
+                <AnimatedSelect
                   value={usrDoctorId}
-                  onChange={(e) => setUsrDoctorId(e.target.value)}
-                  className="min-h-[42px] rounded-xl border border-hairline bg-clinic-canvas px-3 text-sm dark:border-white/15 dark:bg-[#0B1411]"
-                >
-                  {doctors.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setUsrDoctorId}
+                  variant="field"
+                  ariaLabel="Assign doctor profile"
+                  options={doctors.map((d) => ({
+                    value: d.id,
+                    label: d.name,
+                    sublabel: d.specialty,
+                  }))}
+                />
               )}
             </div>
             <button
