@@ -22,7 +22,7 @@ export default {
       fontFamily: {
         display: ['"Plus Jakarta Sans"', '"Noto Sans Myanmar"', '"Inter"', 'system-ui', 'sans-serif'],
         sans: ['"Inter"', '"Noto Sans Myanmar"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        mono: ['"Plus Jakarta Sans"', '"Inter"', '"Noto Sans Myanmar"', 'system-ui', 'sans-serif'],
       },
       borderColor: {
         hairline: 'rgba(17, 28, 24, 0.08)',

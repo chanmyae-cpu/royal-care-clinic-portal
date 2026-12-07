@@ -35,7 +35,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, mode, on
           ]
         : [
             'Doctors: View and manage ONLY your own specialist schedule by Patient ID (PT-XXXX).',
-            'Reception Staff: Manage all doctor queues, check-ins, walk-ins, slot holds, and revoke/delete patient access.',
+            'Reception Staff: Manage all doctor queues, check-ins, walk-ins, schedule holds, and revoke/delete patient access.',
             'Strict Privacy: Patient real names stay hidden clinic-wide; copy and capture protections stay active.',
           ]
       : lang === 'my'
@@ -45,7 +45,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({ open, mode, on
             '၃။ မိမိ ရက်ချိန်းများ မှတစ်ဆင့် ရက်ချိန်းမတိုင်မီ ၂ နာရီအထိ အချိန်ပြောင်းခြင်း သို့မဟုတ် ပယ်ဖျက်နိုင်ပါသည်။',
           ]
         : [
-            '1. Search by department or symptom and pick any open Morning, Afternoon, or Evening AM/PM slot.',
+            '1. Search by department or symptom and pick any open Morning, Afternoon, or Evening AM/PM appointment.',
             '2. Your name stays private to you — clinic staff schedules record and show only your Patient No. (PT-XXXX).',
             '3. View your Digital Pass, reschedule, or cancel online up to 2 hours prior from My Bookings.',
           ];

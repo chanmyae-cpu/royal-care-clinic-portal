@@ -833,6 +833,18 @@ def _seed_reference_tables(db: DbSession) -> None:
             )
 
 
+def _format_time_12h(hhmm: str) -> str:
+    try:
+        parts = hhmm.strip().split(":", 1)
+        h = int(parts[0])
+        m = int(parts[1]) if len(parts) > 1 else 0
+        period = "AM" if h < 12 else "PM"
+        h12 = h % 12 or 12
+        return f"{h12}:{m:02d} {period}"
+    except Exception:
+        return hhmm
+
+
 def get_clinic_settings(db: DbSession) -> dict[str, Any]:
     row = db.fetchone("SELECT * FROM clinic_settings WHERE id = 1")
     if not row:
@@ -848,7 +860,7 @@ def get_clinic_settings(db: DbSession) -> dict[str, Any]:
         "timezone": str(row["timezone"]),
         "opening_time": str(row["opening_time"]),
         "closing_time": str(row["closing_time"]),
-        "hours": f"{row['opening_time']} – {row['closing_time']} MMT",
+        "hours": f"{_format_time_12h(str(row['opening_time']))} – {_format_time_12h(str(row['closing_time']))} MMT",
         "slot_duration_minutes": int(row["slot_duration_minutes"]),
         "cancel_cutoff_hours": int(row["cancel_cutoff_hours"]),
         "notifications_default_on": bool(row.get("notifications_default_on", 1)),

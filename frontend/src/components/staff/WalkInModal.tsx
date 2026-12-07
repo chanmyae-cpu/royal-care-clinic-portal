@@ -430,18 +430,18 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                     htmlFor="walkin-slot"
                     className="mb-1.5 block text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]"
                   >
-                    {slotsLoading ? 'Loading slots...' : '20-Min Slot (MMT)'}
+                    {slotsLoading ? 'Loading times...' : 'Visit Time (MMT)'}
                   </label>
                   <AnimatedSelect
                     id="walkin-slot"
                     value={slotTime}
                     onChange={setSlotTime}
                     variant="field"
-                    placeholder="No open slots"
+                    placeholder="No open times"
                     disabled={candidateSlots.length === 0}
                     options={
                       candidateSlots.length === 0
-                        ? [{ value: '', label: 'No open slots', disabled: true }]
+                        ? [{ value: '', label: 'No open times', disabled: true }]
                         : candidateSlots.map((t) => ({
                             value: t,
                             label: `${formatTime12h(t).full} MMT`,
@@ -449,7 +449,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                               editingAppointment &&
                               editingAppointment.slot_date === formDate &&
                               editingAppointment.slot_time === t
-                                ? 'Current slot'
+                                ? 'Current time'
                                 : undefined,
                           }))
                     }
@@ -608,7 +608,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
                   : isEditMode
                     ? 'Save Appointment Changes'
                     : isWalkIn
-                      ? 'Confirm Walk-In Slot'
+                      ? 'Confirm Walk-In Visit'
                       : 'Confirm Scheduled Booking'}
               </MagneticButton>
               <p className="text-center text-xs text-clinic-slate dark:text-[#9BB2A9]">

@@ -10,7 +10,7 @@ CLINIC_INFO = {
     "city": "Mandalay, Myanmar",
     "address": "Chanayethazan Township, Mandalay",
     "timezone": "Asia/Yangon",
-    "hours": "08:00 AM – 08:00 PM MMT",
+    "hours": "8:00 AM – 8:00 PM MMT",
     "opening_time": "08:00",
     "closing_time": "20:00",
     "slot_duration_minutes": 20,

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bell, BellOff, CalendarPlus, CheckCheck, Lock, RefreshCw } from 'lucide-react';
 import { ApiError, clinicApi, formatMmtDateChip } from '../lib/api';
+import { formatTime12h } from '../lib/timeFormat';
 import { useAppSettings } from '../contexts/AppSettingsContext';
 import type { NotificationsOverviewResponse, UserProfile } from '../types/clinic';
 import { SPRING_CALM } from './motion/Primitives';
@@ -308,7 +309,10 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
                         {item.message}
                       </p>
                       <p className="mt-2 font-mono text-[11px] tabular-nums text-clinic-slate/80 dark:text-[#7A9188]">
-                        {item.target_date} · {item.created_at.replace('T', ' ').slice(0, 16)} MMT
+                        {formatMmtDateChip(item.target_date, todayIso).fullLabel} ·{' '}
+                        {item.created_at.length >= 16
+                          ? `${formatTime12h(item.created_at.slice(11, 16)).full} MMT`
+                          : `${item.created_at} MMT`}
                       </p>
                     </div>
 

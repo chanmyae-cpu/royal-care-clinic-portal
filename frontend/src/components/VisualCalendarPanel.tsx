@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Bell,
   BellOff,
@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock,
   Lock,
+  RefreshCw,
   Sparkles,
   Users,
 } from 'lucide-react';
@@ -81,32 +82,62 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [togglingDate, setTogglingDate] = useState(false);
+  const requestIdRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
 
   const loadMonth = useCallback(async () => {
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    const reqId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
-    try {
-      const res = await clinicApi.getCalendarMonth(
-        monthIso,
-        filterDoctorId !== 'ALL' ? filterDoctorId : undefined,
-        guestBookings
-      );
-      setData(res);
-      setSelectedDate((prev) => {
-        if (prev && prev.startsWith(monthIso)) return prev;
-        if (res.today_mmt.startsWith(monthIso)) return res.today_mmt;
-        const firstWithAppt = res.days.find((d) => d.appointments.length > 0);
-        return firstWithAppt?.date ?? res.days[0]?.date ?? '';
-      });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to load clinic calendar.');
-    } finally {
-      setLoading(false);
-    }
-  }, [monthIso, filterDoctorId, guestBookings, refreshSignal]);
+
+    const runAttempt = async (retriesLeft: number): Promise<void> => {
+      try {
+        const res = await clinicApi.getCalendarMonth(
+          monthIso,
+          filterDoctorId !== 'ALL' ? filterDoctorId : undefined,
+          guestBookings
+        );
+        if (requestIdRef.current !== reqId) return;
+        setData(res);
+        setSelectedDate((prev) => {
+          if (prev && prev.startsWith(monthIso)) return prev;
+          if (res.today_mmt.startsWith(monthIso)) return res.today_mmt;
+          const firstWithAppt = res.days.find((d) => d.appointments.length > 0);
+          return firstWithAppt?.date ?? res.days[0]?.date ?? '';
+        });
+        setLoading(false);
+      } catch (err) {
+        if (requestIdRef.current !== reqId) return;
+        const isTransient = !(err instanceof ApiError) || err.status >= 500;
+        if (retriesLeft > 0 && isTransient) {
+          retryTimerRef.current = window.setTimeout(() => {
+            if (requestIdRef.current === reqId) {
+              void runAttempt(retriesLeft - 1);
+            }
+          }, 1100);
+          return;
+        }
+        setError(err instanceof ApiError ? err.message : 'Unable to load clinic calendar.');
+        setLoading(false);
+      }
+    };
+
+    await runAttempt(2);
+  }, [monthIso, filterDoctorId, guestBookings, refreshSignal, user?.id]);
 
   useEffect(() => {
     void loadMonth();
+    return () => {
+      requestIdRef.current += 1;
+      if (retryTimerRef.current !== null) {
+        window.clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+    };
   }, [loadMonth]);
 
   const leadingEmptyDays = useMemo(() => {
@@ -205,18 +236,15 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
               <ChevronLeft className="h-4 w-4" />
             </motion.button>
             <div className="min-w-[128px] overflow-hidden px-2 text-center sm:min-w-[146px]">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={`${monthIso}-${lang}`}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                  className="block font-display text-sm font-bold text-clinic-ink dark:text-[#EEF4F1]"
-                >
-                  {formatMonthLabel(monthIso, lang)}
-                </motion.span>
-              </AnimatePresence>
+              <motion.span
+                key={`${monthIso}-${lang}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                className="block font-display text-sm font-bold text-clinic-ink dark:text-[#EEF4F1]"
+              >
+                {formatMonthLabel(monthIso, lang)}
+              </motion.span>
             </div>
             <motion.button
               type="button"
@@ -230,12 +258,33 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
               <ChevronRight className="h-4 w-4" />
             </motion.button>
           </div>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CALM}
+            onClick={() => void loadMonth()}
+            disabled={loading}
+            aria-label="Refresh calendar"
+            className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal disabled:opacity-60 dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400 ${loading ? 'animate-spin' : ''}`} />
+            <span>{lang === 'my' ? 'ပြန်စစ်မည်' : 'Refresh'}</span>
+          </motion.button>
         </div>
       </div>
 
       {error && (
-        <div className="mt-5 rounded-2xl border border-clinic-terracotta/30 bg-clinic-terracotta/10 px-4 py-3 text-xs font-medium text-clinic-terracotta">
-          {error}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-clinic-terracotta/30 bg-clinic-terracotta/10 px-4 py-3 text-xs font-medium text-clinic-terracotta">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void loadMonth()}
+            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-clinic-terracotta px-3 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <RefreshCw className="h-3 w-3" />
+            {lang === 'my' ? 'ထပ်စမ်းမည်' : 'Retry'}
+          </button>
         </div>
       )}
 
@@ -358,15 +407,13 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
         {/* Right: Selected Day Details + Date Notification ON/OFF Switch */}
         <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-5">
           {selectedDay ? (
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={selectedDay.date}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="flex h-full flex-col justify-between gap-5"
-              >
+            <motion.div
+              key={selectedDay.date}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-full flex-col justify-between gap-5"
+            >
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-4 dark:border-white/10">
                     <div className="min-w-0">
@@ -434,7 +481,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                         <span>
                           {lang === 'my'
                             ? `ဤရက်တွင် မိနစ် ၂၀ စမ်းသပ်ချိန် ${selectedDay.open_slots_count} ခု လွတ်နေပါသည် — စောင့်ဆိုင်းရန်မလိုဘဲ ကြိုတင်ယူနိုင်ပါသည်။`
-                            : `${selectedDay.open_slots_count} open 20-min specialist slots ready — skip the waiting room.`}
+                            : `${selectedDay.open_slots_count} open 20-min appointment times ready — skip the waiting room.`}
                         </span>
                       </div>
                     )}
@@ -517,9 +564,31 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                       {t('calBookOnDate')}
                     </motion.button>
                   )}
-              </motion.div>
-            </AnimatePresence>
-          ) : null}
+            </motion.div>
+          ) : loading ? (
+            <div className="space-y-4 py-2">
+              <div className="h-5 w-32 animate-pulse rounded-full bg-clinic-canvas dark:bg-[#192D26]" />
+              <div className="h-8 w-52 animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]" />
+              <div className="h-24 w-full animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]" />
+              <div className="h-24 w-full animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]" />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+              <p className="text-sm text-clinic-slate dark:text-[#9BB2A9]">
+                {lang === 'my'
+                  ? 'ပြက္ခဒိန် အချက်အလက် မရရှိသေးပါ။'
+                  : 'Select a day or reload the calendar schedule.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadMonth()}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-clinic-teal px-4 text-xs font-semibold text-white hover:bg-clinic-teal-hover"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                {lang === 'my' ? 'ပြက္ခဒိန် ပြန်တင်မည်' : 'Reload Calendar'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

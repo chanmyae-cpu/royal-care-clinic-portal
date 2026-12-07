@@ -619,7 +619,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
                                             onClick={() => setCancellingCode(null)}
                                             className="min-h-[40px] rounded-full px-4 text-xs font-semibold text-clinic-slate hover:text-clinic-ink dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]"
                                           >
-                                            Keep Slot
+                                            Keep Visit
                                           </button>
                                           <button
                                             type="button"

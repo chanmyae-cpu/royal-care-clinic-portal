@@ -128,7 +128,11 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
   let response: Response;
   try {
     const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
-    response = await fetch(url, { ...options, headers });
+    response = await fetch(url, {
+      cache: options.cache ?? 'no-store',
+      ...options,
+      headers,
+    });
   } catch {
     throw new ApiError(
       0,
@@ -619,7 +623,7 @@ export function formatMmtDateChip(isoDate: string, todayIso?: string): {
 
   return {
     weekday,
-    dayNum: String(d).padStart(2, '0'),
+    dayNum: String(d),
     month,
     isToday: Boolean(todayIso && isoDate === todayIso),
     fullLabel,

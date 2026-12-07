@@ -88,7 +88,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
                 {t('footerVisitHours')}
               </p>
               <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
-                {meta?.hours || '09:00 AM - 08:00 PM MMT'}
+                {meta?.hours || '8:00 AM – 8:00 PM MMT'}
               </p>
             </div>
           </div>

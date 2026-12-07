@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { AdminWorkspace } from './components/admin/AdminWorkspace';
 import { AuthModal } from './components/AuthModal';
 import { CareJourneyStory } from './components/chapters/CareJourneyStory';
@@ -215,7 +215,10 @@ export const App: React.FC = () => {
 
   const handleSwitchView = (nextView: AppViewMode) => {
     setActiveView(nextView);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (nextView === 'calendar' || nextView === 'notifications') {
+      setCalendarRefreshSignal((n) => n + 1);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
     if (nextView === 'staff' || nextView === 'admin') {
       maybeShowStaffTutorial();
     }
@@ -331,14 +334,12 @@ export const App: React.FC = () => {
           onNavigateSection={scrollToSection}
         />
 
-        <AnimatePresence mode="wait">
           {activeView === 'admin' && user?.role === 'ADMIN' ? (
             <motion.div
               key="view-admin"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <AdminWorkspace
                 user={user}
@@ -357,10 +358,9 @@ export const App: React.FC = () => {
             (user?.role === 'DOCTOR' || user?.role === 'STAFF' || user?.role === 'ADMIN') ? (
             <motion.div
               key="view-staff"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <StaffWorkspace
                 user={user}
@@ -380,10 +380,9 @@ export const App: React.FC = () => {
           ) : activeView === 'calendar' ? (
             <motion.main
               key="view-calendar"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="pt-24 sm:pt-28"
             >
               <VisualCalendarPanel
@@ -405,10 +404,9 @@ export const App: React.FC = () => {
           ) : activeView === 'notifications' ? (
             <motion.main
               key="view-notifications"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="pt-24 sm:pt-28"
             >
               <NotificationsPanel
@@ -422,10 +420,9 @@ export const App: React.FC = () => {
           ) : (
             <motion.main
               key="view-patient"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <HeroSpatial3D
                 meta={meta}
@@ -467,7 +464,6 @@ export const App: React.FC = () => {
               />
             </motion.main>
           )}
-        </AnimatePresence>
         </div>
 
         <BookingDrawer

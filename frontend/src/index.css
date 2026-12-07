@@ -98,8 +98,10 @@ html.dark {
 }
 
 @layer utilities {
-  .tabular-nums {
+  .tabular-nums,
+  .font-mono {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "zero" 0;
   }
 
   .editorial-display {

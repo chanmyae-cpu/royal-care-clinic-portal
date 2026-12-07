@@ -31,7 +31,7 @@ const POLICY_ITEMS: PolicyRule[] = [
     icon: Clock,
     title_en: 'Dedicated 20-Minute Consultation Window',
     body_en:
-      'Each booked appointment reserves an exact 20-minute slot in Myanmar Time (Asia/Yangon) so patients avoid crowded waiting rooms and doctors stay on schedule.',
+      'Each booked appointment reserves a dedicated 20-minute visit in Myanmar Time (Asia/Yangon) so patients avoid crowded waiting rooms and doctors stay on schedule.',
     title_my: 'မိနစ် ၂၀ စမ်းသပ်ချိန် စနစ်',
     body_my:
       'ရက်ချိန်းတစ်ခုလျှင် မြန်မာစံတော်ချိန် (Asia/Yangon) ဖြင့် မိနစ် ၂၀ စမ်းသပ်ချိန် သီးသန့် သတ်မှတ်ပေးထားသောကြောင့် လူနာများ ကြာရှည်စွာ စောင့်ဆိုင်းရန် မလိုပါ။',
@@ -40,7 +40,7 @@ const POLICY_ITEMS: PolicyRule[] = [
     icon: UserCheck,
     title_en: 'Arrival & Reception Check-In',
     body_en:
-      'Please arrive 10 minutes before your scheduled slot and present your booking pass code (RCC-XXXX) at reception so our front desk can check you in smoothly.',
+      'Please arrive 10 minutes before your scheduled appointment and present your booking pass code (RCC-XXXX) at reception so our front desk can check you in smoothly.',
     title_my: 'ဆေးခန်း ရောက်ရှိချိန် နှင့် မှတ်ပုံတင်ခြင်း',
     body_my:
       'သတ်မှတ်ချိန်ထက် ၁၀ မိနစ်ခန့် ကြိုတင်ရောက်ရှိပြီး ဧည့်ကြိုကောင်တာတွင် သင်၏ ရက်ချိန်းကုဒ် (RCC-XXXX) ကို ပြသပေးပါ။',
@@ -49,7 +49,7 @@ const POLICY_ITEMS: PolicyRule[] = [
     icon: CalendarClock,
     title_en: 'Rescheduling & Cancellation Policy',
     body_en:
-      'You may reschedule or cancel upcoming bookings online up to 2 hours before your slot time. Within 2 hours of consultation, please contact clinic reception directly by phone.',
+      'You may reschedule or cancel upcoming bookings online up to 2 hours before your appointment time. Within 2 hours of consultation, please contact clinic reception directly by phone.',
     title_my: 'ရက်ချိန်း ပြောင်းလဲခြင်း နှင့် ပယ်ဖျက်ခြင်း',
     body_my:
       'ရက်ချိန်းမတိုင်မီ ၂ နာရီအထိ အွန်လိုင်းမှတစ်ဆင့် အချိန်ပြောင်းခြင်း သို့မဟုတ် ပယ်ဖျက်နိုင်ပါသည်။ ၂ နာရီအတွင်း ဖြစ်ပါက ဆေးခန်း ဧည့်ကြိုဖုန်းသို့ တိုက်ရိုက် ဆက်သွယ်ပေးပါ။',

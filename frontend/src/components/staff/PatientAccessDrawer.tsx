@@ -128,7 +128,7 @@ export const PatientAccessDrawer: React.FC<PatientAccessDrawerProps> = ({
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <p>
                 Patient real names and emails never appear here. Only Reception Staff may revoke or
-                delete portal access by Patient ID (PT-XXXX), immediately freeing active clinic slots.
+                delete portal access by Patient ID (PT-XXXX), immediately freeing active clinic appointments.
               </p>
             </div>
 
@@ -189,7 +189,7 @@ export const PatientAccessDrawer: React.FC<PatientAccessDrawerProps> = ({
                       {isConfirming && (
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 dark:border-white/10">
                           <span className="text-xs font-medium text-clinic-terracotta">
-                            Revoke portal login &amp; cancel active slots for {pt.patient_number}?
+                            Revoke portal login &amp; cancel active visits for {pt.patient_number}?
                           </span>
                           <div className="flex items-center gap-2">
                             <button
