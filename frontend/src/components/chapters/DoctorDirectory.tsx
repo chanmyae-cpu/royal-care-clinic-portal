@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
   ChevronDown,
@@ -94,11 +94,13 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
     return () => mq.removeEventListener('change', handler);
   }, []);
 
+  const shouldReduceMotion = useReducedMotion();
+
   const toggleDoctorSlots = (doctorId: string) => {
     setExpandedDoctors((prev) => ({ ...prev, [doctorId]: !prev[doctorId] }));
   };
 
-  const renderSlotButton = (doctor: DoctorOut, slot: SlotOut) => {
+  const renderSlotButton = (doctor: DoctorOut, slot: SlotOut, slotIdx = 0) => {
     const isAvailable = slot.status === 'AVAILABLE';
     const isFillingFast = slot.status === 'FILLING_FAST';
     const isBooked = slot.status === 'BOOKED';
@@ -111,9 +113,11 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
         <motion.button
           key={slot.slot_time}
           type="button"
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.97 }}
-          transition={SPRING_CALM}
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.03 }}
+          whileTap={{ scale: 0.95 }}
+          transition={{ ...SPRING_CALM, delay: Math.min(slotIdx * 0.015, 0.16) }}
           onClick={() =>
             onSelectSlot({
               doctor,
@@ -397,13 +401,15 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                   <motion.div
                     key={doctor.id}
                     layout
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.98 }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -4 }}
                     transition={{
                       ...SPRING_CALM,
                       delay: Math.min(cardIndex * 0.06, 0.24),
                     }}
+                    className="group/doc"
                   >
                     <SpotlightBorderCard className="h-full bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-7">
                       <div className="flex h-full flex-col justify-between">
@@ -411,12 +417,14 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                           {/* Header with Doctor Avatar Crest + Fee */}
                           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                             <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:gap-4">
-                              <DoctorAvatar
-                                doctorId={doctor.id}
-                                name={doctor.name}
-                                specialty={doctor.specialty}
-                                size="lg"
-                              />
+                              <div className="shrink-0 transition-transform duration-300 group-hover/doc:scale-105">
+                                <DoctorAvatar
+                                  doctorId={doctor.id}
+                                  name={doctor.name}
+                                  specialty={doctor.specialty}
+                                  size="lg"
+                                />
+                              </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className="rounded-full bg-clinic-sage px-2.5 py-0.5 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
@@ -542,7 +550,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                                         {tDaypart(group.daypart)}
                                       </span>
                                       <div className="grid grid-cols-2 gap-1.5 min-[360px]:grid-cols-3 sm:grid-cols-5 sm:gap-2">
-                                        {group.items.map((slot) => renderSlotButton(doctor, slot))}
+                                        {group.items.map((slot, slotIdx) => renderSlotButton(doctor, slot, slotIdx))}
                                       </div>
                                     </div>
                                   ))}

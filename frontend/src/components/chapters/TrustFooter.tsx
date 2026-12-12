@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Clock, MapPin, PhoneCall, Scale, ShieldCheck } from 'lucide-react';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta } from '../../types/clinic';
@@ -28,6 +28,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
   onOpenPolicy,
 }) => {
   const { t, tSpecialty } = useAppSettings();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <footer
@@ -68,9 +69,15 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
         </div>
 
         {/* Clean Essential Clinic Information */}
-        <div className="mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-hairline bg-white/90 p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C]/90 md:grid-cols-3">
-          <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={SPRING_CALM}
+          className="mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-hairline bg-white/90 p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C]/90 md:grid-cols-3"
+        >
+          <div className="group flex items-start gap-3">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
             <div>
               <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
                 {t('clinicName')}
@@ -81,8 +88,8 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
+          <div className="group flex items-start gap-3">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
             <div>
               <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
                 {t('footerVisitHours')}
@@ -93,8 +100,8 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
             </div>
           </div>
 
-          <div className="flex items-start gap-3">
-            <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal dark:text-emerald-400" />
+          <div className="group flex items-start gap-3">
+            <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
             <div>
               <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
                 {t('footerHotlineLabel')}
@@ -104,7 +111,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
               </p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Minimal Department Links + Copyright */}
         <div className="mt-8 flex flex-col justify-between gap-4 border-t border-hairline pt-6 dark:border-white/10 sm:flex-row sm:items-center">
@@ -113,7 +120,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
               <motion.button
                 key={spec}
                 type="button"
-                whileHover={{ y: -1 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.04 }}
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_CALM}
                 onClick={() => onSelectSpecialty(spec)}

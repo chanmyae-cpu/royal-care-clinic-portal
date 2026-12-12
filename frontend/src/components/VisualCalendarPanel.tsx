@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Bell,
   BellOff,
@@ -75,6 +75,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
   onNotificationMutated,
 }) => {
   const { t, lang, tSpecialty } = useAppSettings();
+  const shouldReduceMotion = useReducedMotion();
   const [monthIso, setMonthIso] = useState<string>(() => currentMonthIso());
   const [filterDoctorId, setFilterDoctorId] = useState<string>('ALL');
   const [data, setData] = useState<CalendarMonthResponse | null>(null);
@@ -318,7 +319,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                 <div key={`pad-${i}`} className="h-14 sm:h-20" />
               ))}
 
-              {(data?.days ?? []).map((day) => {
+              {(data?.days ?? []).map((day, dayIdx) => {
                 const dayNum = Number(day.date.split('-')[2]);
                 const isToday = data?.today_mmt === day.date;
                 const isSelected = selectedDate === day.date;
@@ -330,19 +331,31 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                   <motion.button
                     key={day.date}
                     type="button"
-                    whileHover={{ y: -2 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
                     whileTap={{ scale: 0.93 }}
-                    transition={SPRING_CALM}
+                    transition={{
+                      ...SPRING_CALM,
+                      delay: shouldReduceMotion ? 0 : Math.min(dayIdx * 0.008, 0.22),
+                    }}
                     onClick={() => setSelectedDate(day.date)}
                     className={`relative flex h-14 flex-col justify-between rounded-xl border p-1 text-left transition-colors sm:h-20 sm:rounded-2xl sm:p-2.5 ${
                       isSelected
-                        ? 'border-clinic-teal bg-clinic-sage/60 ring-2 ring-clinic-teal/30 dark:border-emerald-400 dark:bg-emerald-950/60'
+                        ? 'border-transparent bg-clinic-sage/55 dark:bg-emerald-950/55'
                         : isToday
                           ? 'border-clinic-teal/50 bg-clinic-canvas/80 dark:border-emerald-400/50 dark:bg-[#192D26]'
                           : 'border-hairline bg-white hover:border-clinic-teal/40 dark:border-white/10 dark:bg-[#0B1411]/70 dark:hover:border-emerald-400/35'
                     } ${isPast && activeApptCount === 0 ? 'opacity-55' : ''}`}
                   >
-                    <div className="flex items-center justify-between gap-1">
+                    {isSelected && (
+                      <motion.span
+                        layoutId="calendar-day-selected-ring"
+                        transition={SPRING_CALM}
+                        className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-clinic-teal ring-2 ring-clinic-teal/25 dark:border-emerald-400 dark:ring-emerald-400/20"
+                      />
+                    )}
+                    <div className="relative z-10 flex items-center justify-between gap-1">
                       <span
                         className={`font-mono text-xs font-bold tabular-nums sm:text-sm ${
                           isToday
@@ -370,7 +383,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                       )}
                     </div>
 
-                    <div className="space-y-0.5 overflow-hidden">
+                    <div className="relative z-10 space-y-0.5 overflow-hidden">
                       {activeApptCount > 0 && (
                         <span className="block truncate rounded-md bg-clinic-teal px-1 py-0.5 text-center font-mono text-[10px] font-semibold text-white sm:px-1.5 sm:text-left">
                           {activeApptCount}
@@ -498,16 +511,20 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                         {t('calNoVisitsOnDay')}
                       </div>
                     ) : (
-                      selectedDay.appointments.map((appt) => {
+                      selectedDay.appointments.map((appt, apptIdx) => {
                         const fmt = formatTime12h(appt.slot_time);
                         const rangeLabel = formatSlotRange12h(
                           appt.slot_time,
                           appt.duration_minutes ?? 20
                         );
                         return (
-                          <div
+                          <motion.div
                             key={appt.booking_code}
-                            className="rounded-2xl border border-hairline bg-clinic-canvas/70 p-4 dark:border-white/10 dark:bg-[#0B1411]"
+                            initial={shouldReduceMotion ? false : { opacity: 0, x: 10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                            transition={{ ...SPRING_CALM, delay: apptIdx * 0.05 }}
+                            className="rounded-2xl border border-hairline bg-clinic-canvas/70 p-4 shadow-sm transition-shadow hover:shadow-atelier dark:border-white/10 dark:bg-[#0B1411]"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums text-clinic-ink dark:text-[#EEF4F1]">
@@ -541,7 +558,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                                 {appt.reason}
                               </p>
                             )}
-                          </div>
+                          </motion.div>
                         );
                       })
                     )}

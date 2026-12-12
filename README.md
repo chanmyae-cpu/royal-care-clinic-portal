@@ -4,6 +4,7 @@ Bilingual outpatient clinic management and 20-minute specialist appointment book
 
 - **Live Web App (GitHub Pages):** https://chanmyae-cpu.github.io/royal-care-clinic-portal/
 - **Live API Backend (Render):** https://royal-care-clinic-portal.onrender.com
+- **Database ERD & Full SQL Schema:** [`docs/ERD_AND_SQL.md`](./docs/ERD_AND_SQL.md) & [`backend/scripts/schema_mysql.sql`](./backend/scripts/schema_mysql.sql)
 - **Full Concept & SRS Comparison Matrix:** [`docs/CONCEPT_AND_REQUIREMENTS_COMPARISON.md`](./docs/CONCEPT_AND_REQUIREMENTS_COMPARISON.md)
 
 ---
@@ -28,6 +29,82 @@ Complete line-by-line traceability against `FR-001..FR-046` & `NFR-001..NFR-021`
 | **Reception Staff Desk** | Full **Create** (walk-in or future scheduled date), **Update/Reschedule** (change doctor, date, slot, mode, status, reason, note), **Cancel with Reason**, Check-In, No-Show, Delete/Revoke access, audited phone lookup | QR-code reception check-in scanner |
 | **Administrator** | Doctors & Specialties CRUD, Staff/Doctor/Admin account provisioning & deactivation, Clinic hours/cutoff/slot rules, live analytics, audit log viewer | Downloadable CSV/PDF report export (`FR-039`), server-side audit filter pagination (`FR-045`) |
 | **Security & Infra** | Salted PBKDF2-SHA256, 5-attempt lockout, rate limits (`120/15/10` per min), `64 KB` payload cap, SQL injection & XSS validation, CSP/CORP/CORS headers | Persistent cloud MySQL (`DB_ENGINE=mysql`) + automated off-box DB backups for live clinic production |
+
+---
+
+## Database ERD (Real Project Schema — 11 Tables)
+
+Exact schema running in [`backend/app/db.py`](./backend/app/db.py) (**MySQL 8.0 InnoDB** + **SQLite WAL**). Full column definitions, indexes, concurrency locks (`active_slot_lock`), and runnable SQL scripts are in [`docs/ERD_AND_SQL.md`](./docs/ERD_AND_SQL.md) and [`backend/scripts/schema_mysql.sql`](./backend/scripts/schema_mysql.sql).
+
+```mermaid
+erDiagram
+    SPECIALTIES ||--o{ DOCTORS : "categorizes"
+    DOCTORS |o--o{ USERS : "doctor_id"
+    DOCTORS ||--o{ APPOINTMENTS : "attends"
+    DOCTORS ||--o{ BLOCKED_SLOTS : "holds slot"
+    DOCTORS ||--o{ DOCTOR_HOLIDAYS : "leave dates"
+    USERS |o--o{ APPOINTMENTS : "patient_user_id"
+    USERS ||--o{ NOTIFICATION_PREFERENCES : "date reminders"
+    USERS ||--o{ NOTIFICATIONS : "inbox alerts"
+
+    USERS {
+        int id PK
+        varchar email UK
+        enum role
+        varchar doctor_id FK
+        varchar patient_number
+        tinyint is_active
+    }
+    DOCTORS {
+        varchar id PK
+        varchar name
+        varchar specialty
+        int fee_mmk
+        varchar work_start
+        varchar work_end
+        tinyint is_active
+    }
+    APPOINTMENTS {
+        int id PK
+        varchar booking_code UK
+        varchar doctor_id FK
+        varchar slot_date
+        varchar slot_time
+        enum status
+        tinyint active_slot_lock
+        int patient_user_id FK
+        varchar patient_number
+    }
+    BLOCKED_SLOTS {
+        int id PK
+        varchar doctor_id FK
+        varchar slot_date
+        varchar slot_time
+    }
+    DOCTOR_HOLIDAYS {
+        int id PK
+        varchar doctor_id FK
+        varchar holiday_date
+    }
+    CLINIC_SETTINGS {
+        int id PK
+        varchar opening_time
+        varchar closing_time
+        int slot_duration_minutes
+        int cancel_cutoff_hours
+    }
+    AUDIT_LOGS {
+        int id PK
+        varchar timestamp_mmt
+        varchar actor_role
+        varchar action
+        varchar target_ref
+    }
+    REVOKED_TOKENS {
+        varchar jti PK
+        varchar revoked_at
+    }
+```
 
 ---
 

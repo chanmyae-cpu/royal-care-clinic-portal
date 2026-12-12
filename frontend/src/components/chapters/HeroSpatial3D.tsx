@@ -7,6 +7,7 @@ import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta, DoctorOut, SelectedSlotTarget } from '../../types/clinic';
 import { DoctorAvatar } from '../DoctorAvatar';
 import {
+  AmbientOrbs,
   MagneticButton,
   MaskedTextReveal,
   SPRING_CALM,
@@ -93,8 +94,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
   return (
     <section
       id="chapter-hero"
-      className="relative mx-auto flex min-h-0 max-w-7xl items-center px-4 pb-8 pt-20 sm:min-h-[78vh] sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-16 lg:pt-32"
+      className="relative mx-auto flex min-h-0 max-w-7xl items-center overflow-x-clip px-4 pb-8 pt-20 sm:min-h-[78vh] sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-16 lg:pt-32"
     >
+      <AmbientOrbs />
       <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left: Calm Editorial Headline + Single Clean Filter Bar */}
         <div className="lg:col-span-7">
@@ -197,7 +199,11 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
           <SpatialTiltCard maxTilt={5} className="w-full">
             <div className="rounded-3xl border border-hairline bg-white/95 p-5 shadow-atelier-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/95 sm:p-8">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-clinic-teal dark:text-emerald-400">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-clinic-teal dark:bg-emerald-400" />
+                  </span>
                   {t('heroEarliestAvailable')}
                 </span>
                 {nextDoctor && (
@@ -210,12 +216,18 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               {nextDoctor && nextFmt && nextDateChip ? (
                 <div className="mt-5 sm:mt-6">
                   <div className="flex items-center gap-3.5 sm:gap-4">
-                    <DoctorAvatar
-                      doctorId={nextDoctor.doctor.id}
-                      name={nextDoctor.doctor.name}
-                      specialty={nextDoctor.doctor.specialty}
-                      size="lg"
-                    />
+                    <motion.div
+                      whileHover={shouldReduceMotion ? undefined : { scale: 1.06, rotate: -2 }}
+                      transition={SPRING_CALM}
+                      className="shrink-0"
+                    >
+                      <DoctorAvatar
+                        doctorId={nextDoctor.doctor.id}
+                        name={nextDoctor.doctor.name}
+                        specialty={nextDoctor.doctor.specialty}
+                        size="lg"
+                      />
+                    </motion.div>
                     <div className="min-w-0 flex-1">
                       <h2 className="break-words font-display text-xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-2xl">
                         {nextDoctor.doctor.name}
@@ -232,7 +244,12 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                     </div>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-clinic-canvas px-3.5 py-3 dark:border-white/10 dark:bg-[#0B1411] sm:mt-6 sm:px-4 sm:py-4">
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...SPRING_CALM, delay: 0.24 }}
+                    className="mt-5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-clinic-canvas px-3.5 py-3 dark:border-white/10 dark:bg-[#0B1411] sm:mt-6 sm:px-4 sm:py-4"
+                  >
                     <div className="min-w-0">
                       <span className="block text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">
                         {t('heroNextOpenTime')} ·{' '}
@@ -247,7 +264,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                     <span className="shrink-0 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
                       {tDaypart(nextFmt.daypart)}
                     </span>
-                  </div>
+                  </motion.div>
 
                   <MagneticButton
                     onClick={() =>

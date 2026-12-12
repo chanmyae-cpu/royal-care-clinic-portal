@@ -11,6 +11,7 @@ import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
 import { IntroScene } from './components/IntroScene';
 import { PointerEffects } from './components/motion/PointerEffects';
+import { ScrollProgressBar } from './components/motion/Primitives';
 import { Navbar, type AppViewMode } from './components/Navbar';
 import { NotificationsPanel } from './components/NotificationsPanel';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
@@ -291,6 +292,7 @@ export const App: React.FC = () => {
       >
         {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
         <PointerEffects />
+        {!introOpen && <ScrollProgressBar />}
 
         {/* Calm surface grain */}
         <div aria-hidden="true" className="atelier-noise-overlay" />

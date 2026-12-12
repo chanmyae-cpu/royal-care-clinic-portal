@@ -4,7 +4,9 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
+  useTransform,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
@@ -249,11 +251,20 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       style={{ x: disableMagnet ? 0 : x, y: disableMagnet ? 0 : y }}
       whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.97 }}
       transition={SPRING_CALM}
-      className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
+      className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
     >
-      <span>{children}</span>
+      {variant === 'primary' && !shouldReduceMotion && !disabled && (
+        <motion.span
+          aria-hidden="true"
+          initial={{ x: '-140%' }}
+          animate={hovered ? { x: '160%' } : { x: '-140%' }}
+          transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+        />
+      )}
+      <span className="relative z-10">{children}</span>
       {showArrow && (
-        <span className="relative inline-flex h-4 w-4 items-center justify-center overflow-hidden">
+        <span className="relative z-10 inline-flex h-4 w-4 items-center justify-center overflow-hidden">
           <motion.span
             aria-hidden="true"
             animate={
@@ -402,5 +413,55 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
       {new Intl.NumberFormat('en-US').format(displayValue)}
       {suffix}
     </span>
+  );
+};
+
+export const ScrollProgressBar: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  if (shouldReduceMotion) return null;
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX, transformOrigin: '0% 50%' }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-gradient-to-r from-clinic-teal via-emerald-400 to-teal-300 opacity-90"
+    />
+  );
+};
+
+export const AmbientOrbs: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+  const isCoarsePointer = useIsCoarsePointer();
+  const { scrollY } = useScroll();
+  const orbOneY = useTransform(scrollY, [0, 700], [0, -56]);
+  const orbTwoY = useTransform(scrollY, [0, 700], [0, 44]);
+
+  if (shouldReduceMotion) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      <motion.div
+        style={isCoarsePointer ? undefined : { y: orbOneY }}
+        animate={{ scale: [1, 1.07, 1], opacity: [0.35, 0.55, 0.35] }}
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-clinic-teal/12 blur-3xl dark:bg-emerald-500/10 sm:h-96 sm:w-96"
+      />
+      <motion.div
+        style={isCoarsePointer ? undefined : { y: orbTwoY }}
+        animate={{ scale: [1.05, 0.96, 1.05], opacity: [0.28, 0.48, 0.28] }}
+        transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+        className="absolute -right-24 bottom-6 h-80 w-80 rounded-full bg-emerald-400/12 blur-3xl dark:bg-teal-400/10 sm:h-[26rem] sm:w-[26rem]"
+      />
+    </div>
   );
 };

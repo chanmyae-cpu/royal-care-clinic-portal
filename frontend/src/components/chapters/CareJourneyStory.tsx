@@ -47,26 +47,53 @@ export const CareJourneyStory: React.FC = () => {
           </h2>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+        <div className="relative mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+          {/* Animated connecting progress line on desktop */}
+          <motion.div
+            aria-hidden="true"
+            initial={shouldReduceMotion ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+            style={{ transformOrigin: '0% 50%' }}
+            className="pointer-events-none absolute left-[12%] right-[12%] top-11 hidden h-8 w-[76%] text-clinic-teal/35 dark:text-emerald-400/25 md:block"
+          >
+            <svg viewBox="0 0 1000 40" preserveAspectRatio="none" className="h-full w-full" fill="none">
+              <path
+                d="M 10 20 Q 250 2, 500 20 T 990 20"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeDasharray="6 7"
+                strokeLinecap="round"
+              />
+            </svg>
+          </motion.div>
+
           {steps.map((step, idx) => {
             const Icon = step.icon;
             return (
               <motion.div
                 key={step.num}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: '-40px' }}
-                whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -6 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
-                transition={{ ...SPRING_CALM, delay: idx * 0.08 }}
-                className="flex h-full flex-col justify-between rounded-3xl border border-hairline bg-white p-5 shadow-atelier transition-shadow hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:p-7"
+                transition={{ ...SPRING_CALM, delay: idx * 0.1 }}
+                className="group relative z-10 flex h-full flex-col justify-between rounded-3xl border border-hairline bg-white p-5 shadow-atelier transition-shadow duration-300 hover:border-clinic-teal/30 hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] dark:hover:border-emerald-400/30 sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-clinic-teal font-mono text-xs font-bold text-white shadow-sm">
+                    <motion.span
+                      initial={shouldReduceMotion ? false : { scale: 0.65, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ ...SPRING_CALM, delay: 0.12 + idx * 0.1 }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-clinic-teal font-mono text-xs font-bold text-white shadow-sm transition-transform duration-300 group-hover:scale-110"
+                    >
                       {step.num}
-                    </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
+                    </motion.span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-clinic-sage text-clinic-sage-ink transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 dark:bg-emerald-950/70 dark:text-emerald-300">
                       <Icon className="h-4 w-4" />
                     </div>
                   </div>

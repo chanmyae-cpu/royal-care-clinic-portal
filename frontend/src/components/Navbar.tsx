@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bell,
@@ -53,6 +53,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const { theme, toggleTheme, lang, toggleLang, t } = useAppSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const canAccessStaff =
     user?.role === 'DOCTOR' || user?.role === 'STAFF' || user?.role === 'ADMIN';
   const canAccessAdmin = user?.role === 'ADMIN';
@@ -75,11 +83,18 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border border-hairline bg-white/90 px-3 py-1.5 shadow-glass backdrop-blur-xl transition-colors dark:border-white/15 dark:bg-[#11201B]/90 sm:gap-2 sm:px-5 sm:py-2"
+        className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border backdrop-blur-xl transition-all duration-300 sm:gap-2 sm:px-5 sm:py-2 px-3 py-1.5 ${
+          scrolled
+            ? 'border-clinic-teal/20 bg-white/95 shadow-atelier-lg dark:border-emerald-400/20 dark:bg-[#11201B]/95'
+            : 'border-hairline bg-white/90 shadow-glass dark:border-white/15 dark:bg-[#11201B]/90'
+        }`}
       >
         {/* Left: Clean Clinic Wordmark */}
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          transition={SPRING_CALM}
           onClick={() => {
             setMobileMenuOpen(false);
             onSwitchView('patient');
@@ -93,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {t('clinicSuffix')}
             </span>
           </span>
-        </button>
+        </motion.button>
 
         {/* Center: Clean App View Tabs (Doctors | Calendar | Notifications | Staff | Admin) */}
         <div className="relative isolate hidden items-center rounded-full border border-hairline bg-clinic-canvas p-1 dark:border-white/10 dark:bg-[#182B24] lg:flex">
