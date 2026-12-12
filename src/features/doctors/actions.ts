@@ -33,7 +33,7 @@ export async function updateDoctorOwnProfileAction(rawInput: unknown): Promise<A
     .eq("id", session.userId);
 
   if (profileError) {
-    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: profileError.message };
+    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   const { error: doctorError } = await supabase
@@ -50,7 +50,7 @@ export async function updateDoctorOwnProfileAction(rawInput: unknown): Promise<A
     .eq("id", session.doctorId);
 
   if (doctorError) {
-    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: doctorError.message };
+    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   revalidatePath("/", "layout");

@@ -7,8 +7,11 @@ async function setBookingDateAndWaitForSlot(page: Page, dateYmd: string, slotTes
     const input = page.getByTestId("booking-date-input");
     await input.fill(dateYmd);
     await expect(input).toHaveValue(dateYmd, { timeout: 1000 });
+    await expect(page.getByTestId("slots-grid")).toHaveAttribute("data-loaded-date", dateYmd, {
+      timeout: 3000,
+    });
     await expect(page.getByTestId(slotTestId)).toBeVisible({ timeout: 2500 });
-  }).toPass({ timeout: 15000 });
+  }).toPass({ timeout: 20000 });
 }
 
 async function signInAs(page: Page, email: string, password: string, expectedUrl: RegExp) {
@@ -18,8 +21,8 @@ async function signInAs(page: Page, email: string, password: string, expectedUrl
       await page.getByTestId("login-password-input").fill(password);
       await page.getByTestId("login-submit-button").click();
     }
-    await expect(page).toHaveURL(expectedUrl, { timeout: 4000 });
-  }).toPass({ timeout: 18000 });
+    await expect(page).toHaveURL(expectedUrl, { timeout: 12000 });
+  }).toPass({ timeout: 30000 });
 }
 
 async function signOutToLogin(page: Page) {

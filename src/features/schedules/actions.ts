@@ -7,6 +7,8 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   doctorScheduleSchema,
   scheduleExceptionSchema,
+  toggleDoctorAvailabilitySchema,
+  uuidSchema,
 } from "@/lib/validations/schemas";
 import type { ActionResult } from "@/types/domain";
 
@@ -48,7 +50,7 @@ export async function upsertDoctorScheduleAction(rawInput: unknown): Promise<Act
   );
 
   if (error) {
-    return { ok: false, errorCode: "SCHEDULE_SAVE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "SCHEDULE_SAVE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   revalidatePath("/", "layout");
@@ -62,7 +64,13 @@ export async function toggleDoctorAvailabilityAction(
   const session = await getOptionalSession();
   if (!session) return { ok: false, errorCode: "UNAUTHENTICATED" };
 
-  const isOwnDoctor = session.profile.role === "doctor" && session.doctorId === doctorId;
+  const parsed = toggleDoctorAvailabilitySchema.safeParse({ doctorId, isAvailable });
+  if (!parsed.success) {
+    return { ok: false, errorCode: "VALIDATION_ERROR", errorMessage: "validation.doctorRequired" };
+  }
+
+  const isOwnDoctor =
+    session.profile.role === "doctor" && session.doctorId === parsed.data.doctorId;
   const isAdmin = hasPermission(session.profile.role, "admin:manage_doctors");
 
   if (!isOwnDoctor && !isAdmin) {
@@ -74,11 +82,11 @@ export async function toggleDoctorAvailabilityAction(
 
   const { error } = await supabase
     .from("doctors")
-    .update({ is_available: isAvailable })
-    .eq("id", doctorId);
+    .update({ is_available: parsed.data.isAvailable })
+    .eq("id", parsed.data.doctorId);
 
   if (error) {
-    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   revalidatePath("/", "layout");
@@ -125,7 +133,7 @@ export async function createScheduleExceptionAction(
   });
 
   if (error) {
-    return { ok: false, errorCode: "EXCEPTION_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "EXCEPTION_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   revalidatePath("/", "layout");
@@ -138,10 +146,15 @@ export async function deleteScheduleExceptionAction(
   const session = await getOptionalSession();
   if (!session) return { ok: false, errorCode: "UNAUTHENTICATED" };
 
+  const idParsed = uuidSchema.safeParse(exceptionId);
+  if (!idParsed.success) {
+    return { ok: false, errorCode: "VALIDATION_ERROR", errorMessage: "validation.required" };
+  }
+
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
-  let query = supabase.from("schedule_exceptions").delete().eq("id", exceptionId);
+  let query = supabase.from("schedule_exceptions").delete().eq("id", idParsed.data);
   if (!hasPermission(session.profile.role, "admin:manage_closures")) {
     if (!session.doctorId) return { ok: false, errorCode: "FORBIDDEN" };
     query = query.eq("doctor_id", session.doctorId);
@@ -149,7 +162,7 @@ export async function deleteScheduleExceptionAction(
 
   const { error } = await query;
   if (error) {
-    return { ok: false, errorCode: "DELETE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "DELETE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   revalidatePath("/", "layout");

@@ -214,7 +214,11 @@ export function SlotBookingWidget({
                 {t("booking.noSlotsForDate")}
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+              <div
+                data-testid="slots-grid"
+                data-loaded-date={loadedKey.split(":")[1] ?? ""}
+                className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+              >
                 {slots.map((slot) => {
                   const selected = selectedSlotIso === slot.startsAtIso;
                   return (

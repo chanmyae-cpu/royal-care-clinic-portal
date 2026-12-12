@@ -2,12 +2,18 @@ import { describe, expect, it } from "vitest";
 import { canAccessPortal, getDefaultPortalPath, hasPermission } from "@/lib/permissions/rbac";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import {
+  acceptInvitationSchema,
+  adminCreateDoctorSchema,
   adminDoctorUpdateSchema,
+  adminUpdateUserRoleOrStatusSchema,
   bookAppointmentSchema,
   cancelAppointmentSchema,
   clinicSettingsSchema,
   doctorScheduleSchema,
+  isValidCalendarYmd,
   registerPatientSchema,
+  slotsQuerySchema,
+  updateProfileSchema,
 } from "@/lib/validations/schemas";
 
 describe("RBAC permissions, validation schemas, and rate limiting", () => {
@@ -142,6 +148,86 @@ describe("RBAC permissions, validation schemas, and rate limiting", () => {
           ...validHours,
           monday: { open: "18:00", close: "08:30", closed: false },
         },
+      }).success
+    ).toBe(false);
+  });
+
+  it("rejects malformed calendar dates, weak passwords, invalid tokens, and future DOBs", () => {
+    expect(isValidCalendarYmd("2026-02-28")).toBe(true);
+    expect(isValidCalendarYmd("2024-02-29")).toBe(true);
+    expect(isValidCalendarYmd("2026-02-31")).toBe(false);
+    expect(isValidCalendarYmd("2026-99-99")).toBe(false);
+
+    expect(
+      slotsQuerySchema.safeParse({
+        doctorId: "11111111-1111-4111-8111-111111111111",
+        date: "2026-02-30",
+      }).success
+    ).toBe(false);
+
+    // Password without a digit must fail
+    expect(
+      registerPatientSchema.safeParse({
+        fullName: "Ma Hnin Wai",
+        email: "hninwai@example.com",
+        phone: "+9591234567",
+        password: "NoDigitsPassword!",
+        confirmPassword: "NoDigitsPassword!",
+        preferredLanguage: "en",
+      }).success
+    ).toBe(false);
+
+    // Non-hex invitation token must fail
+    expect(
+      acceptInvitationSchema.safeParse({
+        token: "not-a-valid-hex-token-at-all",
+        password: "Password123!",
+        confirmPassword: "Password123!",
+        phone: "+9591234567",
+        preferredLanguage: "en",
+      }).success
+    ).toBe(false);
+
+    // Valid 48-char hex invitation token succeeds
+    expect(
+      acceptInvitationSchema.safeParse({
+        token: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6",
+        password: "Password123!",
+        confirmPassword: "Password123!",
+        phone: "+9591234567",
+        preferredLanguage: "en",
+      }).success
+    ).toBe(true);
+
+    // Future date of birth must fail
+    expect(
+      updateProfileSchema.safeParse({
+        fullName: "Ma Hnin Wai",
+        phone: "+9591234567",
+        preferredLanguage: "en",
+        dateOfBirth: "2099-01-01",
+      }).success
+    ).toBe(false);
+
+    // Admin create doctor schema validates email, password, specialtyId, bios
+    expect(
+      adminCreateDoctorSchema.safeParse({
+        fullName: "Dr. Aye Min",
+        email: "dr.ayemin@example.com",
+        phone: "+95911223344",
+        password: "Password123!",
+        specialtyId: "11111111-1111-4111-8111-111111111111",
+        qualificationEn: "MBBS, MMedSc",
+        qualificationMy: "MBBS, MMedSc",
+        bioEn: "Dedicated internal medicine physician.",
+        bioMy: "အတွင်းလူနာနှင့် အထွေထွေရောဂါကု ဆရာဝန်။",
+      }).success
+    ).toBe(true);
+
+    // Empty role/status update must fail
+    expect(
+      adminUpdateUserRoleOrStatusSchema.safeParse({
+        profileId: "11111111-1111-4111-8111-111111111111",
       }).success
     ).toBe(false);
   });

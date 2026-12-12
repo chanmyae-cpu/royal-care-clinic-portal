@@ -7,10 +7,14 @@ import { generateInviteToken, hashInviteToken } from "@/lib/security/tokens";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
+  adminCreateDoctorSchema,
   adminDoctorUpdateSchema,
+  adminToggleDoctorSchema,
+  adminUpdateUserRoleOrStatusSchema,
   clinicSettingsSchema,
   specialtySchema,
   staffInviteSchema,
+  uuidSchema,
 } from "@/lib/validations/schemas";
 import type { ClinicOpeningHours, UserRole } from "@/types/database";
 import type { ActionResult } from "@/types/domain";
@@ -56,7 +60,7 @@ export async function createStaffInvitationAction(
     .single();
 
   if (error || !data) {
-    return { ok: false, errorCode: "INVITE_FAILED", errorMessage: error?.message };
+    return { ok: false, errorCode: "INVITE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({
@@ -84,16 +88,21 @@ export async function revokeStaffInvitationAction(inviteId: string): Promise<Act
     return { ok: false, errorCode: "FORBIDDEN" };
   }
 
+  const idParsed = uuidSchema.safeParse(inviteId);
+  if (!idParsed.success) {
+    return { ok: false, errorCode: "VALIDATION_ERROR", errorMessage: "validation.required" };
+  }
+
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
   const { error } = await supabase
     .from("staff_invitations")
     .update({ status: "revoked" })
-    .eq("id", inviteId);
+    .eq("id", idParsed.data);
 
   if (error) {
-    return { ok: false, errorCode: "REVOKE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "REVOKE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({
@@ -101,7 +110,7 @@ export async function revokeStaffInvitationAction(inviteId: string): Promise<Act
     actor_role: session.profile.role,
     action: "staff_invitation.revoked",
     entity_type: "staff_invitation",
-    entity_id: inviteId,
+    entity_id: idParsed.data,
     details: {},
   });
 
@@ -118,20 +127,40 @@ export async function adminUpdateUserRoleOrStatusAction(
     return { ok: false, errorCode: "FORBIDDEN" };
   }
 
-  if (profileId === session.userId && updates.isActive === false) {
-    return { ok: false, errorCode: "SELF_DEACTIVATION_BLOCKED", errorMessage: "common.unexpectedError" };
+  const parsed = adminUpdateUserRoleOrStatusSchema.safeParse({
+    profileId,
+    role: updates?.role,
+    isActive: updates?.isActive,
+  });
+  if (!parsed.success) {
+    return { ok: false, errorCode: "VALIDATION_ERROR", errorMessage: "validation.required" };
+  }
+
+  if (
+    parsed.data.profileId === session.userId &&
+    (parsed.data.isActive === false ||
+      (parsed.data.role !== undefined && parsed.data.role !== "admin"))
+  ) {
+    return {
+      ok: false,
+      errorCode: "SELF_MODIFICATION_BLOCKED",
+      errorMessage: "common.unexpectedError",
+    };
   }
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
   const payload: Record<string, unknown> = {};
-  if (updates.role !== undefined) payload.role = updates.role;
-  if (updates.isActive !== undefined) payload.is_active = updates.isActive;
+  if (parsed.data.role !== undefined) payload.role = parsed.data.role;
+  if (parsed.data.isActive !== undefined) payload.is_active = parsed.data.isActive;
 
-  const { error } = await supabase.from("profiles").update(payload).eq("id", profileId);
+  const { error } = await supabase
+    .from("profiles")
+    .update(payload)
+    .eq("id", parsed.data.profileId);
   if (error) {
-    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({
@@ -139,7 +168,7 @@ export async function adminUpdateUserRoleOrStatusAction(
     actor_role: session.profile.role,
     action: "profile.admin_updated",
     entity_type: "profile",
-    entity_id: profileId,
+    entity_id: parsed.data.profileId,
     details: payload,
   });
 
@@ -147,22 +176,22 @@ export async function adminUpdateUserRoleOrStatusAction(
   return { ok: true };
 }
 
-export async function adminCreateDoctorAction(input: {
-  fullName: string;
-  email: string;
-  phone: string;
-  password: string;
-  specialtyId: string;
-  qualificationEn: string;
-  qualificationMy: string;
-  bioEn: string;
-  bioMy: string;
-}): Promise<ActionResult> {
+export async function adminCreateDoctorAction(rawInput: unknown): Promise<ActionResult> {
   const session = await getOptionalSession();
   if (!session || !hasPermission(session.profile.role, "admin:manage_doctors")) {
     return { ok: false, errorCode: "FORBIDDEN" };
   }
 
+  const parsed = adminCreateDoctorSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of parsed.error.issues) {
+      fieldErrors[String(issue.path[0] ?? "form")] = issue.message;
+    }
+    return { ok: false, errorCode: "VALIDATION_ERROR", fieldErrors };
+  }
+
+  const input = parsed.data;
   const adminClient = createAdminSupabaseClient();
   const supabase = await createServerSupabaseClient();
   if (!adminClient || !supabase) {
@@ -185,7 +214,11 @@ export async function adminCreateDoctorAction(input: {
   });
 
   if (authErr || !createdAuth.user) {
-    return { ok: false, errorCode: "DOCTOR_CREATE_FAILED", errorMessage: authErr?.message };
+    return {
+      ok: false,
+      errorCode: "DOCTOR_CREATE_FAILED",
+      errorMessage: "common.unexpectedError",
+    };
   }
 
   const userId = createdAuth.user.id;
@@ -219,7 +252,11 @@ export async function adminCreateDoctorAction(input: {
     .single();
 
   if (docErr || !doctorRow) {
-    return { ok: false, errorCode: "DOCTOR_PROFILE_FAILED", errorMessage: docErr?.message };
+    return {
+      ok: false,
+      errorCode: "DOCTOR_PROFILE_FAILED",
+      errorMessage: "common.unexpectedError",
+    };
   }
 
   await supabase.from("audit_logs").insert({
@@ -237,7 +274,7 @@ export async function adminCreateDoctorAction(input: {
 
 export async function adminToggleDoctorAvailabilityAction(
   doctorId: string,
-  profileId: string,
+  _clientProfileId: string,
   isActive: boolean
 ): Promise<ActionResult> {
   const session = await getOptionalSession();
@@ -245,19 +282,50 @@ export async function adminToggleDoctorAvailabilityAction(
     return { ok: false, errorCode: "FORBIDDEN" };
   }
 
+  const parsed = adminToggleDoctorSchema.safeParse({ doctorId, isActive });
+  if (!parsed.success) {
+    return { ok: false, errorCode: "VALIDATION_ERROR", errorMessage: "validation.doctorRequired" };
+  }
+
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
-  await supabase.from("doctors").update({ is_available: isActive }).eq("id", doctorId);
-  await supabase.from("profiles").update({ is_active: isActive }).eq("id", profileId);
+  // Never trust client-supplied profileId; resolve authoritative profile_id from doctors table
+  const { data: doctorRecord } = await supabase
+    .from("doctors")
+    .select("profile_id")
+    .eq("id", parsed.data.doctorId)
+    .maybeSingle();
+
+  const resolvedProfileId = doctorRecord?.profile_id as string | undefined;
+  if (!resolvedProfileId) {
+    return { ok: false, errorCode: "DOCTOR_NOT_FOUND", errorMessage: "common.noData" };
+  }
+
+  if (resolvedProfileId === session.userId && !parsed.data.isActive) {
+    return {
+      ok: false,
+      errorCode: "SELF_DEACTIVATION_BLOCKED",
+      errorMessage: "common.unexpectedError",
+    };
+  }
+
+  await supabase
+    .from("doctors")
+    .update({ is_available: parsed.data.isActive })
+    .eq("id", parsed.data.doctorId);
+  await supabase
+    .from("profiles")
+    .update({ is_active: parsed.data.isActive })
+    .eq("id", resolvedProfileId);
 
   await supabase.from("audit_logs").insert({
     actor_id: session.userId,
     actor_role: session.profile.role,
-    action: isActive ? "doctor.activated" : "doctor.deactivated",
+    action: parsed.data.isActive ? "doctor.activated" : "doctor.deactivated",
     entity_type: "doctor",
-    entity_id: doctorId,
-    details: { is_active: isActive },
+    entity_id: parsed.data.doctorId,
+    details: { is_active: parsed.data.isActive },
   });
 
   revalidatePath("/", "layout");
@@ -282,13 +350,25 @@ export async function adminUpdateDoctorAction(rawInput: unknown): Promise<Action
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
+  // Resolve authoritative profile_id from doctors table instead of trusting client profileId
+  const { data: doctorRecord } = await supabase
+    .from("doctors")
+    .select("profile_id")
+    .eq("id", parsed.data.doctorId)
+    .maybeSingle();
+
+  const resolvedProfileId = doctorRecord?.profile_id as string | undefined;
+  if (!resolvedProfileId) {
+    return { ok: false, errorCode: "DOCTOR_NOT_FOUND", errorMessage: "common.noData" };
+  }
+
   const { error: profileErr } = await supabase
     .from("profiles")
     .update({ full_name: parsed.data.fullName })
-    .eq("id", parsed.data.profileId);
+    .eq("id", resolvedProfileId);
 
   if (profileErr) {
-    return { ok: false, errorCode: "DOCTOR_UPDATE_FAILED", errorMessage: profileErr.message };
+    return { ok: false, errorCode: "DOCTOR_UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   const { error: doctorErr } = await supabase
@@ -306,7 +386,7 @@ export async function adminUpdateDoctorAction(rawInput: unknown): Promise<Action
     .eq("id", parsed.data.doctorId);
 
   if (doctorErr) {
-    return { ok: false, errorCode: "DOCTOR_UPDATE_FAILED", errorMessage: doctorErr.message };
+    return { ok: false, errorCode: "DOCTOR_UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({
@@ -360,7 +440,7 @@ export async function upsertSpecialtyAction(rawInput: unknown): Promise<ActionRe
     : await supabase.from("specialties").upsert(payload, { onConflict: "slug" });
 
   if (error) {
-    return { ok: false, errorCode: "SPECIALTY_SAVE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "SPECIALTY_SAVE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({
@@ -494,7 +574,7 @@ export async function updateClinicSettingsAction(rawInput: unknown): Promise<Act
     .eq("singleton_key", true);
 
   if (error) {
-    return { ok: false, errorCode: "SETTINGS_UPDATE_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "SETTINGS_UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({

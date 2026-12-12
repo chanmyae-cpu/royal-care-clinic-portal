@@ -38,6 +38,12 @@ export async function loginAction(
     return { ok: false, errorCode: "VALIDATION_ERROR", fieldErrors };
   }
 
+  const emailLower = parsed.data.email.toLowerCase();
+  const emailRl = checkRateLimit(`auth:login:email:${emailLower}`, 10, 60_000);
+  if (!emailRl.allowed) {
+    return { ok: false, errorCode: "RATE_LIMITED", errorMessage: "auth.rateLimited" };
+  }
+
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return {
@@ -48,7 +54,7 @@ export async function loginAction(
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: parsed.data.email.toLowerCase(),
+    email: emailLower,
     password: parsed.data.password,
   });
 
@@ -138,7 +144,7 @@ export async function registerPatientAction(
     return {
       ok: false,
       errorCode: "REGISTRATION_FAILED",
-      errorMessage: error?.message ?? "common.unexpectedError",
+      errorMessage: "common.unexpectedError",
     };
   }
 
@@ -236,6 +242,19 @@ export async function acceptInvitationAction(
     return { ok: false, errorCode: "INVITE_INVALID", errorMessage: "auth.inviteInvalid" };
   }
 
+  // Atomically claim the invitation before provisioning Auth user to prevent TOCTOU double redemption
+  const { data: claimedInvite, error: claimError } = await adminClient
+    .from("staff_invitations")
+    .update({ status: "accepted", accepted_at: new Date().toISOString() })
+    .eq("id", invite.id)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if (claimError || !claimedInvite) {
+    return { ok: false, errorCode: "INVITE_INVALID", errorMessage: "auth.inviteInvalid" };
+  }
+
   const { data: createdAuth, error: createError } = await adminClient.auth.admin.createUser({
     email: invite.email.toLowerCase(),
     password: parsed.data.password,
@@ -248,10 +267,14 @@ export async function acceptInvitationAction(
   });
 
   if (createError || !createdAuth.user) {
+    await adminClient
+      .from("staff_invitations")
+      .update({ status: "pending", accepted_at: null })
+      .eq("id", invite.id);
     return {
       ok: false,
       errorCode: "INVITE_ACCEPT_FAILED",
-      errorMessage: createError?.message ?? "auth.inviteInvalid",
+      errorMessage: "auth.inviteInvalid",
     };
   }
 
@@ -304,11 +327,6 @@ export async function acceptInvitationAction(
       });
     }
   }
-
-  await adminClient
-    .from("staff_invitations")
-    .update({ status: "accepted", accepted_at: new Date().toISOString() })
-    .eq("id", invite.id);
 
   await adminClient.from("audit_logs").insert({
     actor_id: userId,

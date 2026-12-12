@@ -32,7 +32,7 @@ export async function updatePatientProfileAction(rawInput: unknown): Promise<Act
     .eq("id", session.userId);
 
   if (profileError) {
-    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: profileError.message };
+    return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   if (session.patientId) {
@@ -46,7 +46,7 @@ export async function updatePatientProfileAction(rawInput: unknown): Promise<Act
       .eq("id", session.patientId);
 
     if (patientError) {
-      return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: patientError.message };
+      return { ok: false, errorCode: "UPDATE_FAILED", errorMessage: "common.unexpectedError" };
     }
   }
 

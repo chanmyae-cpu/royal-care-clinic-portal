@@ -28,6 +28,7 @@ Default clinic timezone: **`Asia/Yangon`** (`UTC+06:30`).
 
 ```text
 royal-care-clinic-nextjs/
+├── ERD_AND_SQL.md         # Single combined Mermaid ERD + complete runnable PostgreSQL/Supabase SQL
 ├── docs/                  # PRD, Architecture, Database, ERD, RBAC, Booking Logic, Test Plan, Deployment
 ├── messages/              # en.json & my.json bilingual Unicode catalogs
 ├── public/logo/           # Royal Care Clinic crown + medical cross SVG logo
@@ -88,16 +89,20 @@ CLINIC_DEFAULT_TIMEZONE=Asia/Yangon
 
 ## 5. Database Setup (Supabase PostgreSQL)
 
-1. Apply the SQL migrations in order via Supabase SQL Editor or `supabase db push`:
+> **Combined ERD + SQL Reference**: See [ERD_AND_SQL.md](ERD_AND_SQL.md) for the full visual Mermaid Entity Relationship Diagram and complete runnable SQL in one single file (or run [supabase/setup_all.sql](supabase/setup_all.sql) directly in Supabase SQL Editor).
+
+1. Apply the SQL migrations in order via Supabase SQL Editor or `supabase db push` (or run `supabase/setup_all.sql` in one shot):
    - `supabase/migrations/202612060001_initial_schema.sql`
    - `supabase/migrations/202612060002_rls_policies.sql`
    - `supabase/migrations/202612060003_booking_engine_rpc.sql`
+   - `supabase/migrations/202612120004_security_hardening.sql`
 2. Apply synthetic seed specialties and default settings:
    - `supabase/seed.sql`
 3. Optional: Provision synthetic test accounts across all 4 roles using the Supabase Auth Admin API:
    ```bash
-   pnpm db:seed-auth
+   pnpm exec tsx --env-file=.env.local scripts/seed-supabase-auth.ts
    ```
+   *(On Windows, you can also run `powershell -ExecutionPolicy Bypass -File .\scripts\setup-supabase.ps1` to configure `.env.local` and run the seeder interactively.)*
 4. Enable Supabase Realtime on `public.appointments` and `public.notifications` if live UI refresh across browser tabs is desired.
 
 ---
@@ -127,6 +132,8 @@ pnpm build              # Production Next.js build
 
 ## 8. Documentation
 
+- **[Combined ERD & Complete SQL (Single File)](ERD_AND_SQL.md)**
+- [One-Click Supabase SQL Bundle](supabase/setup_all.sql)
 - [PRD](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database Design](docs/DATABASE.md)

@@ -320,6 +320,54 @@ describe("PostgreSQL schema, triggers, exclusion constraints, and atomic booking
       `SELECT id FROM public.audit_logs;`
     );
     expect(adminAuditLogs.length).toBeGreaterThan(0);
+
+    // SECURITY REGRESSION 1: Patient cannot directly INSERT into appointments bypassing RPC
+    await expect(
+      queryAsAuthenticated(
+        PAT1_UID,
+        `INSERT INTO public.appointments (patient_id, doctor_id, starts_at, ends_at, created_by)
+         VALUES ('${pat1Id}', '${doc1Id}', '2027-01-10T03:00:00Z', '2027-01-10T03:20:00Z', '${PAT1_UID}');`
+      )
+    ).rejects.toThrow(/row-level security/i);
+
+    // SECURITY REGRESSION 2: Patient cannot forge entries directly into audit_logs
+    await expect(
+      queryAsAuthenticated(
+        PAT1_UID,
+        `INSERT INTO public.audit_logs (actor_id, actor_role, action, entity_type)
+         VALUES ('${ADMIN_UID}', 'admin', 'forged.event', 'system');`
+      )
+    ).rejects.toThrow(/row-level security/i);
+
+    // SECURITY REGRESSION 3: Patient cannot tamper with patient_reference directly
+    await expect(
+      queryAsAuthenticated(
+        PAT1_UID,
+        `UPDATE public.patients SET patient_reference = 'FORGED-999' WHERE id = '${pat1Id}';`
+      )
+    ).rejects.toThrow(/alter patient identity fields/i);
+
+    // SECURITY REGRESSION 4: Doctor cannot alter their own slug or specialty_id directly
+    await expect(
+      queryAsAuthenticated(
+        DOC1_UID,
+        `UPDATE public.doctors SET slug = 'hijacked-slug' WHERE id = '${doc1Id}';`
+      )
+    ).rejects.toThrow(/alter doctor identity, specialty, or slug/i);
+
+    // SECURITY REGRESSION 5: Deactivated user cannot bypass update_appointment_status_atomic via SQL NULL logic
+    await db.exec(`UPDATE public.profiles SET is_active = false WHERE id = '${PAT2_UID}';`);
+    const anyAppt = await db.query<{ id: string }>(`SELECT id FROM public.appointments LIMIT 1;`);
+    const targetApptId = anyAppt.rows[0]!.id;
+    await expect(
+      asUser(PAT2_UID, () =>
+        db.query(
+          `SELECT public.update_appointment_status_atomic($1::uuid, 'completed'::public.appointment_status, 'bypass');`,
+          [targetApptId]
+        )
+      )
+    ).rejects.toThrow(/ACCOUNT_INACTIVE/);
+    await db.exec(`UPDATE public.profiles SET is_active = true WHERE id = '${PAT2_UID}';`);
   });
 
   it("executes combined supabase/setup_all.sql idempotently in one shot", async () => {

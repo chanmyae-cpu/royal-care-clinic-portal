@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isValidUuid } from "@/lib/validations/schemas";
 import type { PatientRow, ProfileRow } from "@/types/database";
 
 export interface PatientWithProfile extends PatientRow {
@@ -69,6 +70,7 @@ export async function searchPatientsForOperations(searchTerm?: string): Promise<
 export async function getPatientByIdForOperations(
   patientId: string
 ): Promise<PatientWithProfile | null> {
+  if (!isValidUuid(patientId)) return null;
   const supabase = await createServerSupabaseClient();
   if (!supabase) return null;
 

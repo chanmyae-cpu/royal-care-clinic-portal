@@ -2,16 +2,48 @@ import { z } from "zod";
 
 const TIME_HHMM_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 const YMD_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const STRONG_PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).+$/;
+const HEX_TOKEN_REGEX = /^[a-f0-9]{32,128}$/i;
+
+export function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value);
+}
+
+export function isValidCalendarYmd(ymd: string): boolean {
+  if (!YMD_REGEX.test(ymd)) return false;
+  const [y, m, d] = ymd.split("-").map(Number);
+  if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+export const uuidSchema = z.string().trim().uuid("validation.required");
+
+export const calendarYmdSchema = z
+  .string()
+  .trim()
+  .regex(YMD_REGEX, "validation.dateInvalid")
+  .refine(isValidCalendarYmd, "validation.dateInvalid");
+
+export const slotsQuerySchema = z.object({
+  doctorId: uuidSchema,
+  date: calendarYmdSchema,
+});
 
 export const loginSchema = z.object({
-  email: z.string().trim().email("validation.invalidEmail"),
-  password: z.string().min(8, "validation.passwordMin"),
+  email: z.string().trim().email("validation.invalidEmail").max(254, "validation.invalidEmail"),
+  password: z.string().min(8, "validation.passwordMin").max(72, "validation.passwordMax"),
 });
 
 export const registerPatientSchema = z
   .object({
     fullName: z.string().trim().min(2, "validation.nameMin").max(120, "validation.nameMax"),
-    email: z.string().trim().email("validation.invalidEmail"),
+    email: z.string().trim().email("validation.invalidEmail").max(254, "validation.invalidEmail"),
     phone: z
       .string()
       .trim()
@@ -20,8 +52,9 @@ export const registerPatientSchema = z
     password: z
       .string()
       .min(8, "validation.passwordMin")
-      .max(72, "validation.passwordMax"),
-    confirmPassword: z.string().min(8, "validation.passwordMin"),
+      .max(72, "validation.passwordMax")
+      .regex(STRONG_PASSWORD_REGEX, "validation.passwordMin"),
+    confirmPassword: z.string().min(8, "validation.passwordMin").max(72, "validation.passwordMax"),
     preferredLanguage: z.enum(["en", "my"]).default("en"),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -40,8 +73,17 @@ export const updateProfileSchema = z.object({
   preferredLanguage: z.enum(["en", "my"]),
   dateOfBirth: z
     .string()
-    .regex(YMD_REGEX, "validation.dateInvalid")
-    .or(z.literal(""))
+    .trim()
+    .refine(
+      (val) => {
+        if (!val) return true;
+        if (!isValidCalendarYmd(val)) return false;
+        const year = Number(val.slice(0, 4));
+        const todayYmd = new Date().toISOString().slice(0, 10);
+        return year >= 1900 && val <= todayYmd;
+      },
+      { message: "validation.dateInvalid" }
+    )
     .optional(),
   emergencyContactName: z.string().trim().max(120).optional(),
   emergencyContactPhone: z.string().trim().max(25).optional(),
@@ -60,7 +102,7 @@ export const staffBookAppointmentSchema = bookAppointmentSchema.extend({
 
 export const walkInRegistrationSchema = z.object({
   fullName: z.string().trim().min(2, "validation.nameMin").max(120, "validation.nameMax"),
-  email: z.string().trim().email("validation.invalidEmail"),
+  email: z.string().trim().email("validation.invalidEmail").max(254, "validation.invalidEmail"),
   phone: z.string().trim().min(6, "validation.phoneInvalid").max(25, "validation.phoneInvalid"),
   doctorId: z.string().uuid("validation.doctorRequired"),
   startsAtIso: z.string().datetime({ offset: true, message: "validation.slotRequired" }),
@@ -116,10 +158,15 @@ export const doctorScheduleSchema = z
     }
   );
 
+export const toggleDoctorAvailabilitySchema = z.object({
+  doctorId: uuidSchema,
+  isAvailable: z.boolean(),
+});
+
 export const scheduleExceptionSchema = z
   .object({
     doctorId: z.string().uuid().nullable(),
-    exceptionDate: z.string().regex(YMD_REGEX, "validation.dateInvalid"),
+    exceptionDate: calendarYmdSchema,
     startTime: z.string().regex(TIME_HHMM_REGEX, "validation.timeInvalid").or(z.literal("")),
     endTime: z.string().regex(TIME_HHMM_REGEX, "validation.timeInvalid").or(z.literal("")),
     exceptionType: z.enum(["holiday", "time_off", "clinic_closure", "custom_hours"]),
@@ -147,6 +194,29 @@ export const doctorProfileUpdateSchema = z.object({
   isAvailable: z.boolean().default(true),
 });
 
+export const adminCreateDoctorSchema = z.object({
+  fullName: z.string().trim().min(2, "validation.nameMin").max(120, "validation.nameMax"),
+  email: z.string().trim().email("validation.invalidEmail").max(254, "validation.invalidEmail"),
+  phone: z
+    .string()
+    .trim()
+    .min(6, "validation.phoneInvalid")
+    .max(25, "validation.phoneInvalid")
+    .or(z.literal(""))
+    .optional()
+    .default(""),
+  password: z
+    .string()
+    .min(8, "validation.passwordMin")
+    .max(72, "validation.passwordMax")
+    .regex(STRONG_PASSWORD_REGEX, "validation.passwordMin"),
+  specialtyId: z.string().uuid("validation.required"),
+  qualificationEn: z.string().trim().min(2, "validation.required").max(200),
+  qualificationMy: z.string().trim().min(2, "validation.required").max(200),
+  bioEn: z.string().trim().min(10, "validation.required").max(1000),
+  bioMy: z.string().trim().min(10, "validation.required").max(1000),
+});
+
 export const adminDoctorUpdateSchema = z.object({
   doctorId: z.string().uuid("validation.doctorRequired"),
   profileId: z.string().uuid(),
@@ -160,6 +230,21 @@ export const adminDoctorUpdateSchema = z.object({
   consultationInfoMy: z.string().trim().max(500).default(""),
   isAvailable: z.boolean().default(true),
 });
+
+export const adminToggleDoctorSchema = z.object({
+  doctorId: uuidSchema,
+  isActive: z.boolean(),
+});
+
+export const adminUpdateUserRoleOrStatusSchema = z
+  .object({
+    profileId: uuidSchema,
+    role: z.enum(["patient", "doctor", "staff", "admin"]).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine((d) => d.role !== undefined || d.isActive !== undefined, {
+    message: "validation.required",
+  });
 
 export const specialtySchema = z.object({
   id: z.string().uuid().optional(),
@@ -180,16 +265,20 @@ export const specialtySchema = z.object({
 
 export const staffInviteSchema = z.object({
   fullName: z.string().trim().min(2, "validation.nameMin").max(120),
-  email: z.string().trim().email("validation.invalidEmail"),
+  email: z.string().trim().email("validation.invalidEmail").max(254, "validation.invalidEmail"),
   invitedRole: z.enum(["doctor", "staff", "admin"]),
   specialtyId: z.string().uuid().optional().nullable(),
 });
 
 export const acceptInvitationSchema = z
   .object({
-    token: z.string().trim().min(16, "validation.required"),
-    password: z.string().min(8, "validation.passwordMin").max(72),
-    confirmPassword: z.string().min(8, "validation.passwordMin"),
+    token: z.string().trim().regex(HEX_TOKEN_REGEX, "auth.inviteInvalid"),
+    password: z
+      .string()
+      .min(8, "validation.passwordMin")
+      .max(72, "validation.passwordMax")
+      .regex(STRONG_PASSWORD_REGEX, "validation.passwordMin"),
+    confirmPassword: z.string().min(8, "validation.passwordMin").max(72, "validation.passwordMax"),
     phone: z.string().trim().min(6, "validation.phoneInvalid").max(25),
     preferredLanguage: z.enum(["en", "my"]).default("en"),
   })

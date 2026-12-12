@@ -2,7 +2,25 @@ interface RateLimitBucket {
   timestamps: number[];
 }
 
+const MAX_BUCKETS = 10_000;
 const buckets = new Map<string, RateLimitBucket>();
+
+function pruneStaleBuckets(nowMs: number, maxWindowMs: number) {
+  if (buckets.size < MAX_BUCKETS) return;
+  const staleCutoff = nowMs - maxWindowMs;
+  for (const [key, bucket] of buckets.entries()) {
+    const latest = bucket.timestamps[bucket.timestamps.length - 1] ?? 0;
+    if (latest <= staleCutoff) {
+      buckets.delete(key);
+    }
+  }
+  // Hard cap fallback: evict oldest inserted keys if still above cap
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (!oldestKey) break;
+    buckets.delete(oldestKey);
+  }
+}
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -16,6 +34,7 @@ export function checkRateLimit(
   windowMs: number,
   nowMs: number = Date.now()
 ): RateLimitResult {
+  pruneStaleBuckets(nowMs, Math.max(windowMs, 60_000));
   const cutoff = nowMs - windowMs;
   const existing = buckets.get(key) ?? { timestamps: [] };
   const recent = existing.timestamps.filter((ts) => ts > cutoff);

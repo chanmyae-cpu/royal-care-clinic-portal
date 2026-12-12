@@ -1,5 +1,6 @@
 import { CLINIC_DEFAULTS } from "@/config/clinic";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isValidUuid } from "@/lib/validations/schemas";
 import type {
   ClinicSettingsRow,
   DoctorScheduleRow,
@@ -226,6 +227,7 @@ export async function getScheduleExceptionsForRange(
     .order("exception_date", { ascending: true });
 
   if (doctorId) {
+    if (!isValidUuid(doctorId)) return [];
     query = query.or(`doctor_id.eq.${doctorId},doctor_id.is.null`);
   }
 

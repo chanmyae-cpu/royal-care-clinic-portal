@@ -14,6 +14,7 @@ import {
   rescheduleAppointmentSchema,
   staffBookAppointmentSchema,
   updateAppointmentStatusSchema,
+  uuidSchema,
   walkInRegistrationSchema,
 } from "@/lib/validations/schemas";
 import type { AppointmentRow } from "@/types/database";
@@ -95,6 +96,11 @@ export async function cancelAppointmentAction(
   const session = await getOptionalSession();
   if (!session) return { ok: false, errorCode: "UNAUTHENTICATED" };
 
+  const rl = checkRateLimit(`cancel:${session.userId}`, 20, 60_000);
+  if (!rl.allowed) {
+    return { ok: false, errorCode: "RATE_LIMITED", errorMessage: "auth.rateLimited" };
+  }
+
   const parsed = cancelAppointmentSchema.safeParse(rawInput);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -126,6 +132,11 @@ export async function rescheduleAppointmentAction(
 ): Promise<ActionResult<AppointmentRow>> {
   const session = await getOptionalSession();
   if (!session) return { ok: false, errorCode: "UNAUTHENTICATED" };
+
+  const rl = checkRateLimit(`reschedule:${session.userId}`, 15, 60_000);
+  if (!rl.allowed) {
+    return { ok: false, errorCode: "RATE_LIMITED", errorMessage: "auth.rateLimited" };
+  }
 
   const parsed = rescheduleAppointmentSchema.safeParse(rawInput);
   if (!parsed.success) {
@@ -202,6 +213,11 @@ export async function walkInRegisterAndBookAction(
     return { ok: false, errorCode: "FORBIDDEN" };
   }
 
+  const rl = checkRateLimit(`walkin:${session.userId}`, 20, 60_000);
+  if (!rl.allowed) {
+    return { ok: false, errorCode: "RATE_LIMITED", errorMessage: "auth.rateLimited" };
+  }
+
   const parsed = walkInRegistrationSchema.safeParse(rawInput);
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -246,7 +262,7 @@ export async function walkInRegisterAndBookAction(
       return {
         ok: false,
         errorCode: "WALK_IN_CREATE_FAILED",
-        errorMessage: authErr?.message ?? "common.unexpectedError",
+        errorMessage: "common.unexpectedError",
       };
     }
     profileId = authCreated.user.id;
@@ -289,17 +305,22 @@ export async function checkInAppointmentAction(
     return { ok: false, errorCode: "FORBIDDEN" };
   }
 
+  const idParsed = uuidSchema.safeParse(appointmentId);
+  if (!idParsed.success) {
+    return { ok: false, errorCode: "VALIDATION_ERROR", errorMessage: "validation.appointmentRequired" };
+  }
+
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { ok: false, errorCode: "SUPABASE_NOT_CONFIGURED" };
 
   const { error } = await supabase
     .from("appointments")
     .update({ checked_in_at: new Date().toISOString() })
-    .eq("id", appointmentId)
+    .eq("id", idParsed.data)
     .eq("status", "confirmed");
 
   if (error) {
-    return { ok: false, errorCode: "CHECKIN_FAILED", errorMessage: error.message };
+    return { ok: false, errorCode: "CHECKIN_FAILED", errorMessage: "common.unexpectedError" };
   }
 
   await supabase.from("audit_logs").insert({
@@ -307,7 +328,7 @@ export async function checkInAppointmentAction(
     actor_role: session.profile.role,
     action: "appointment.checked_in",
     entity_type: "appointment",
-    entity_id: appointmentId,
+    entity_id: idParsed.data,
     details: {},
   });
 
@@ -336,10 +357,11 @@ export async function updateAppointmentStatusAction(
   });
 
   if (error || !data) {
+    const mapped = mapBookingRpcError(error?.message ?? "");
     return {
       ok: false,
       errorCode: "STATUS_UPDATE_FAILED",
-      errorMessage: error?.message ?? "common.unexpectedError",
+      errorMessage: mapped.i18nKey,
     };
   }
 

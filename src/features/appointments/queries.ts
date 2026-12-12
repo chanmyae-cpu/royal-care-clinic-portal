@@ -5,6 +5,7 @@ import {
 import { generateAvailableSlots } from "@/lib/date-time/slots";
 import { addDaysToYmd, zonedDateTimeToUtc } from "@/lib/date-time/yangon";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isValidUuid } from "@/lib/validations/schemas";
 import type {
   AppointmentRow,
   AppointmentStatus,
@@ -185,6 +186,7 @@ export async function getAvailableSlotsForDoctorDate(
 export async function getPatientAppointments(
   patientId: string
 ): Promise<EnrichedAppointment[]> {
+  if (!isValidUuid(patientId)) return [];
   const supabase = await createServerSupabaseClient();
   if (!supabase) return [];
 
@@ -201,6 +203,7 @@ export async function getPatientAppointments(
 export async function getAppointmentById(
   appointmentId: string
 ): Promise<EnrichedAppointment | null> {
+  if (!isValidUuid(appointmentId)) return null;
   const supabase = await createServerSupabaseClient();
   if (!supabase) return null;
 
@@ -217,6 +220,7 @@ export async function getAppointmentById(
 export async function getDoctorAppointments(
   doctorId: string
 ): Promise<EnrichedAppointment[]> {
+  if (!isValidUuid(doctorId)) return [];
   const supabase = await createServerSupabaseClient();
   if (!supabase) return [];
 
