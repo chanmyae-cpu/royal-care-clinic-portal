@@ -208,7 +208,12 @@
     "doctorScheduleTitle": "Weekly Consultation Schedule",
     "breakLabel": "Break",
     "languagesLabel": "Consultation Languages",
-    "bookWithDoctor": "Book 20-Min Slot with This Doctor"
+    "bookWithDoctor": "Book 20-Min Slot with This Doctor",
+    "heroFeatureSlots": "20-Minute Precision Slots",
+    "heroFeatureBilingual": "English & Myanmar Ready",
+    "heroFeatureSecure": "Private Role-Protected Records",
+    "quickSpecialtiesLabel": "Quick Specialties",
+    "workingDaysLabel": "Clinic Days"
   },
   "booking": {
     "selectDoctor": "Select Doctor",
@@ -236,7 +241,14 @@
     "cancelReasonPlaceholder": "Please enter a brief reason for cancellation",
     "cancelSuccess": "Appointment cancelled and time slot released.",
     "rescheduleSuccess": "Appointment rescheduled successfully.",
-    "cancellationPolicyPassed": "Online cancellation is closed within the clinic's pre-visit cutoff window. Please contact reception for assistance."
+    "cancellationPolicyPassed": "Online cancellation is closed within the clinic's pre-visit cutoff window. Please contact reception for assistance.",
+    "quickDatesLabel": "Quick Date Picker",
+    "morningSlots": "Morning",
+    "afternoonSlots": "Afternoon",
+    "dayOffShort": "Off",
+    "printSlipButton": "Print Appointment Slip",
+    "appointmentSlipTitle": "Appointment Confirmation Slip",
+    "appointmentSlipNote": "Please arrive 10 minutes before your scheduled 20-minute slot and present this booking reference at reception."
   },
   "patientPortal": {
     "welcome": "Welcome back, {name}",
@@ -328,7 +340,12 @@
     "allDoctors": "All Doctors",
     "allStatuses": "All Statuses",
     "walkInSuccess": "Walk-in patient registered and appointment confirmed.",
-    "checkInSuccess": "Patient checked in."
+    "checkInSuccess": "Patient checked in.",
+    "viewTable": "Table View",
+    "viewCalendar": "Weekly Calendar",
+    "previousWeek": "Previous Week",
+    "nextWeek": "Next Week",
+    "todayButton": "Today"
   },
   "adminPortal": {
     "dashboardTitle": "Clinic Administrator Dashboard",
@@ -376,6 +393,11 @@
     "reportsTitle": "Clinic Reports & Analytics",
     "trendsTitle": "Recent Appointment Trends",
     "appointmentCountCol": "Appointments",
+    "specialtyBreakdownTitle": "Appointments by Specialty",
+    "chartLegendConfirmed": "Confirmed",
+    "chartLegendCompleted": "Completed",
+    "chartLegendCancelled": "Cancelled",
+    "chartLegendNoShow": "No-show",
     "auditLogsTitle": "Security & Administrative Audit Logs",
     "auditActionCol": "Action",
     "auditEntityCol": "Entity",

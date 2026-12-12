@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label, Textarea } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
 import {
   cancelAppointmentAction,
   checkInAppointmentAction,
@@ -25,6 +26,7 @@ export function StaffAppointmentsClient({
 }) {
   const t = useTranslations();
   const router = useRouter();
+  const { showToast } = useToast();
   const [feedback, setFeedback] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<EnrichedAppointment | null>(null);
   const [cancelReason, setCancelReason] = useState("");
@@ -36,6 +38,7 @@ export function StaffAppointmentsClient({
       const res = await checkInAppointmentAction(id);
       if (res.ok) {
         setFeedback(t("staffPortal.checkInSuccess"));
+        showToast(t("staffPortal.checkInSuccess"), "success");
         router.refresh();
       }
     });
@@ -47,6 +50,7 @@ export function StaffAppointmentsClient({
       const res = await updateAppointmentStatusAction({ appointmentId: id, status });
       if (res.ok) {
         setFeedback(t("doctorPortal.statusUpdated"));
+        showToast(t("doctorPortal.statusUpdated"), "success");
         router.refresh();
       }
     });
@@ -62,6 +66,7 @@ export function StaffAppointmentsClient({
       setCancelTarget(null);
       setCancelReason("");
       setFeedback(t("booking.cancelSuccess"));
+      showToast(t("booking.cancelSuccess"), "success");
       startTransition(() => router.refresh());
     }
   }

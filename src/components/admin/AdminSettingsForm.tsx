@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
 import { updateClinicSettingsAction } from "@/features/administration/actions";
 import { useRouter } from "@/i18n/navigation";
 import type { ClinicSettingsRow } from "@/types/database";
@@ -12,6 +13,7 @@ import type { ClinicSettingsRow } from "@/types/database";
 export function AdminSettingsForm({ settings }: { settings: ClinicSettingsRow }) {
   const t = useTranslations();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [form, setForm] = useState({
     clinicNameEn: settings.clinic_name_en,
@@ -39,10 +41,13 @@ export function AdminSettingsForm({ settings }: { settings: ClinicSettingsRow })
       const res = await updateClinicSettingsAction(form);
       if (!res.ok) {
         const firstErr = Object.values(res.fieldErrors ?? {})[0] ?? res.errorMessage;
-        setErrorMsg(firstErr && t.has(firstErr) ? t(firstErr) : t("common.unexpectedError"));
+        const msg = firstErr && t.has(firstErr) ? t(firstErr) : t("common.unexpectedError");
+        setErrorMsg(msg);
+        showToast(msg, "error");
         return;
       }
       setSaved(true);
+      showToast(t("adminPortal.settingsSaved"), "success");
       router.refresh();
     });
   }

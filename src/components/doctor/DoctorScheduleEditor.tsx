@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
 import {
   toggleDoctorAvailabilityAction,
   upsertDoctorScheduleAction,
@@ -32,6 +33,7 @@ export function DoctorScheduleEditor({
 }) {
   const t = useTranslations();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [isAvailable, setIsAvailable] = useState(initialIsAvailable);
   const [days, setDays] = useState<DayDraft[]>(() =>
@@ -73,11 +75,14 @@ export function DoctorScheduleEditor({
 
       if (!res.ok) {
         const firstErr = Object.values(res.fieldErrors ?? {})[0] ?? res.errorMessage;
-        setErrorMsg(firstErr && t.has(firstErr) ? t(firstErr) : t("common.unexpectedError"));
+        const msg = firstErr && t.has(firstErr) ? t(firstErr) : t("common.unexpectedError");
+        setErrorMsg(msg);
+        showToast(msg, "error");
         return;
       }
 
       setStatusMsg(t("doctorPortal.scheduleSaved"));
+      showToast(t("doctorPortal.scheduleSaved"), "success");
       router.refresh();
     });
   }

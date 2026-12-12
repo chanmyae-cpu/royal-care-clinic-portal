@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Search, Stethoscope } from "lucide-react";
+import { CalendarDays, Globe, Search } from "lucide-react";
+import { DoctorAvatar } from "@/components/shared/DoctorAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,25 +104,49 @@ export function DoctorDirectoryClient({
             );
             const bio = pickLocalizedText(locale, doc.bio_en, doc.bio_my);
 
+            const activeDays = doc.schedules.filter((s) => s.is_active);
+
             return (
               <Card key={doc.id} className="flex flex-col justify-between transition-shadow hover:shadow-md">
-                <CardHeader>
-                  <div className="mb-2 flex items-center justify-between gap-2">
+                <CardHeader className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <Badge variant="teal">{specName}</Badge>
                     <Badge variant={doc.is_available ? "success" : "default"}>
                       {doc.is_available ? t("common.available") : t("common.unavailable")}
                     </Badge>
                   </div>
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Stethoscope className="h-4 w-4 text-[#159A91]" aria-hidden="true" />
-                    <span>{doc.full_name}</span>
-                  </CardTitle>
-                  {qualification && (
-                    <p className="text-xs font-medium text-[#C7A45D]">{qualification}</p>
-                  )}
+                  <div className="flex items-center gap-3">
+                    <DoctorAvatar fullName={doc.full_name} isAvailable={doc.is_available} />
+                    <div className="min-w-0">
+                      <CardTitle className="truncate text-lg">{doc.full_name}</CardTitle>
+                      {qualification && (
+                        <p className="truncate text-xs font-medium text-[#C7A45D]">
+                          {qualification}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <p className="line-clamp-3 text-sm text-[#64748B]">{bio}</p>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-[#17324D]">
+                      <Globe className="h-3 w-3 text-[#159A91]" aria-hidden="true" />
+                      {doc.languages_spoken
+                        .map((lang) => (lang === "my" ? t("common.myanmar") : t("common.english")))
+                        .join(" · ")}
+                    </span>
+                    {activeDays.length > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#159A91]/10 px-2 py-0.5 font-medium text-[#159A91]">
+                        <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                        {activeDays
+                          .slice(0, 3)
+                          .map((s) => t(`days.${s.day_of_week}`).slice(0, 3))
+                          .join(", ")}
+                        {activeDays.length > 3 ? ` +${activeDays.length - 3}` : ""}
+                      </span>
+                    )}
+                  </div>
                 </CardContent>
                 <CardFooter>
                   <Button asChild variant="default" className="w-full">

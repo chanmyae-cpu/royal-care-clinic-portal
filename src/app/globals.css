@@ -83,8 +83,41 @@
   }
 
   html[lang="my"] body {
-    line-height: 1.75;
+    line-height: 1.8;
     letter-spacing: 0.005em;
+  }
+
+  html[lang="my"] h1,
+  html[lang="my"] h2,
+  html[lang="my"] h3 {
+    line-height: 1.45;
+  }
+}
+
+@media print {
+  header,
+  aside,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-slip-card {
+    box-shadow: none !important;
+    border: 1.5px solid #17324d !important;
+    break-inside: avoid;
   }
 }
 

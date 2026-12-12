@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, CalendarCheck2, Clock, ShieldCheck, Stethoscope } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Clock, Globe, ShieldCheck, Stethoscope } from "lucide-react";
+import { DoctorAvatar } from "@/components/shared/DoctorAvatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -82,6 +83,41 @@ export default async function HomePage({
                 <Link href="/doctors">{t("public.browseDoctorsCta")}</Link>
               </Button>
             </div>
+
+            <div className="grid gap-3 pt-3 sm:grid-cols-3">
+              <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#17324D]">
+                <Clock className="h-4 w-4 shrink-0 text-[#159A91]" aria-hidden="true" />
+                <span>{t("public.heroFeatureSlots")}</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#17324D]">
+                <Globe className="h-4 w-4 shrink-0 text-[#159A91]" aria-hidden="true" />
+                <span>{t("public.heroFeatureBilingual")}</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-lg border border-slate-200/80 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#17324D]">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#C7A45D]" aria-hidden="true" />
+                <span>{t("public.heroFeatureSecure")}</span>
+              </div>
+            </div>
+
+            {specialties.length > 0 && (
+              <div className="space-y-2 pt-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  {t("public.quickSpecialtiesLabel")}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {specialties.slice(0, 5).map((spec) => (
+                    <Link
+                      key={spec.id}
+                      href={`/doctors?specialty=${spec.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-[#17324D] transition-colors hover:border-[#159A91] hover:bg-[#159A91]/5 hover:text-[#159A91]"
+                    >
+                      <Stethoscope className="h-3 w-3 text-[#159A91]" aria-hidden="true" />
+                      <span>{pickLocalizedText(typedLocale, spec.name_en, spec.name_my)}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-5">
@@ -167,31 +203,57 @@ export default async function HomePage({
           <EmptyState title={t("public.noDoctorsFound")} />
         ) : (
           <div className="grid gap-6 md:grid-cols-3">
-            {featuredDoctors.map((doc) => (
-              <Card key={doc.id} className="flex flex-col justify-between">
-                <CardHeader>
-                  <Badge variant="teal" className="w-fit">
-                    {pickLocalizedText(
-                      typedLocale,
-                      doc.specialty.name_en,
-                      doc.specialty.name_my
-                    )}
-                  </Badge>
-                  <CardTitle className="mt-2">{doc.full_name}</CardTitle>
-                  <p className="text-xs font-medium text-[#C7A45D]">
-                    {pickLocalizedText(typedLocale, doc.qualification_en, doc.qualification_my)}
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="line-clamp-3 text-sm text-[#64748B]">
-                    {pickLocalizedText(typedLocale, doc.bio_en, doc.bio_my)}
-                  </p>
-                  <Button asChild variant="default" className="w-full">
-                    <Link href={`/doctors/${doc.slug}`}>{t("public.viewProfile")}</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+            {featuredDoctors.map((doc) => {
+              const activeDays = doc.schedules.filter((s) => s.is_active);
+              return (
+                <Card
+                  key={doc.id}
+                  className="flex flex-col justify-between transition-shadow hover:shadow-md"
+                >
+                  <CardHeader>
+                    <div className="flex items-start gap-3.5">
+                      <DoctorAvatar fullName={doc.full_name} isAvailable={doc.is_available} />
+                      <div className="min-w-0 flex-1">
+                        <Badge variant="teal" className="w-fit">
+                          {pickLocalizedText(
+                            typedLocale,
+                            doc.specialty.name_en,
+                            doc.specialty.name_my
+                          )}
+                        </Badge>
+                        <CardTitle className="mt-1.5 truncate text-lg">{doc.full_name}</CardTitle>
+                        <p className="text-xs font-medium text-[#C7A45D]">
+                          {pickLocalizedText(typedLocale, doc.qualification_en, doc.qualification_my)}
+                        </p>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <p className="line-clamp-3 text-sm text-[#64748B]">
+                      {pickLocalizedText(typedLocale, doc.bio_en, doc.bio_my)}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      {doc.languages_spoken.map((lang) => (
+                        <span
+                          key={lang}
+                          className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-[#17324D]"
+                        >
+                          {lang === "my" ? t("common.myanmar") : t("common.english")}
+                        </span>
+                      ))}
+                      {activeDays.length > 0 && (
+                        <span className="rounded-md bg-[#159A91]/10 px-2 py-0.5 font-medium text-[#159A91]">
+                          {activeDays.length} {t("common.daysUnit")}
+                        </span>
+                      )}
+                    </div>
+                    <Button asChild variant="default" className="w-full">
+                      <Link href={`/doctors/${doc.slug}`}>{t("public.viewProfile")}</Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>

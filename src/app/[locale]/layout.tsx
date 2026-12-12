@@ -4,6 +4,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { Inter, Noto_Sans_Myanmar } from "next/font/google";
 import { notFound } from "next/navigation";
 import { SetupNoticeBanner } from "@/components/shared/EmptyState";
+import { ToastProvider } from "@/components/ui/toast";
 import { routing } from "@/i18n/routing";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import "../globals.css";
@@ -50,8 +51,10 @@ export default async function LocaleLayout({
     <html lang={locale} data-scroll-behavior="smooth" className={`${inter.variable} ${notoSansMyanmar.variable}`}>
       <body className="min-h-screen bg-[#F8FAFC] text-[#1E293B] antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {!configured && <SetupNoticeBanner />}
-          {children}
+          <ToastProvider>
+            {!configured && <SetupNoticeBanner />}
+            {children}
+          </ToastProvider>
         </NextIntlClientProvider>
       </body>
     </html>

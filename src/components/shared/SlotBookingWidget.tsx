@@ -1,14 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Calendar, CheckCircle2, Clock } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, Sun, Sunset } from "lucide-react";
+import { PrintableAppointmentSlip } from "@/components/shared/PrintableAppointmentSlip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
 import { bookPatientAppointmentAction } from "@/features/appointments/actions";
-import { addDaysToYmd, formatClinicDateTime, getTodayYmdInTimeZone } from "@/lib/date-time/yangon";
+import {
+  addDaysToYmd,
+  getDayOfWeekFromYmd,
+  getTodayYmdInTimeZone,
+} from "@/lib/date-time/yangon";
 import { Link } from "@/i18n/navigation";
 import type { AppointmentRow, LocaleCode } from "@/types/database";
 import { pickLocalizedText, type AppointmentSlot, type PublicDoctor } from "@/types/domain";
@@ -28,6 +34,7 @@ export function SlotBookingWidget({
 }: SlotBookingWidgetProps) {
   const locale = useLocale() as LocaleCode;
   const t = useTranslations();
+  const { showToast } = useToast();
 
   const todayYmd = getTodayYmdInTimeZone(new Date(), timeZone);
   const maxDateYmd = addDaysToYmd(todayYmd, advanceDays);
@@ -41,6 +48,41 @@ export function SlotBookingWidget({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedAppt, setConfirmedAppt] = useState<AppointmentRow | null>(null);
   const [isBooking, startBooking] = useTransition();
+
+  const selectedDoctor = useMemo(
+    () => doctors.find((d) => d.id === doctorId) ?? null,
+    [doctors, doctorId]
+  );
+
+  const quickDates = useMemo(() => {
+    const count = Math.min(14, Math.max(1, advanceDays + 1));
+    const activeDows = new Set(
+      (selectedDoctor?.schedules ?? []).filter((s) => s.is_active).map((s) => s.day_of_week)
+    );
+    const hasScheduleData = (selectedDoctor?.schedules ?? []).length > 0;
+    return Array.from({ length: count }).map((_, idx) => {
+      const ymd = addDaysToYmd(todayYmd, idx);
+      const dow = getDayOfWeekFromYmd(ymd);
+      const dayNumber = ymd.slice(8, 10);
+      const monthNumber = ymd.slice(5, 7);
+      return {
+        ymd,
+        dow,
+        dayNumber,
+        monthNumber,
+        isWorking: hasScheduleData ? activeDows.has(dow) : true,
+      };
+    });
+  }, [advanceDays, selectedDoctor, todayYmd]);
+
+  const morningSlots = useMemo(
+    () => slots.filter((slot) => slot.startTimeLocal < "12:00"),
+    [slots]
+  );
+  const afternoonSlots = useMemo(
+    () => slots.filter((slot) => slot.startTimeLocal >= "12:00"),
+    [slots]
+  );
 
   const currentQueryKey = doctorId && dateYmd ? `${doctorId}:${dateYmd}` : "";
   const loadingSlots = Boolean(currentQueryKey) && loadedKey !== currentQueryKey;
@@ -99,55 +141,86 @@ export function SlotBookingWidget({
 
       if (!result.ok || !result.data) {
         const key = result.errorMessage ?? "common.unexpectedError";
-        setErrorMsg(t.has(key) ? t(key) : key);
+        const msg = t.has(key) ? t(key) : key;
+        setErrorMsg(msg);
+        showToast(msg, "error");
         await refreshSlots(doctorId, dateYmd);
         return;
       }
 
       setConfirmedAppt(result.data);
       setReason("");
+      showToast(t("booking.bookingConfirmedTitle"), "success");
       await refreshSlots(doctorId, dateYmd);
     });
   }
 
+  function renderSlotButtons(items: AppointmentSlot[]) {
+    return (
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        {items.map((slot) => {
+          const selected = selectedSlotIso === slot.startsAtIso;
+          return (
+            <button
+              key={slot.startsAtIso}
+              type="button"
+              onClick={() => setSelectedSlotIso(slot.startsAtIso)}
+              data-testid={`slot-${slot.startTimeLocal}`}
+              aria-pressed={selected}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
+                selected
+                  ? "border-[#159A91] bg-[#159A91] text-white shadow-xs"
+                  : "border-slate-200 bg-white text-[#17324D] hover:border-[#159A91] hover:bg-[#159A91]/5"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{slot.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   if (confirmedAppt) {
     return (
-      <Card className="border-emerald-200 bg-emerald-50/40" data-testid="booking-confirmation-card">
-        <CardHeader>
-          <div className="flex items-center gap-2 text-emerald-700">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-            <CardTitle className="text-emerald-900">{t("booking.bookingConfirmedTitle")}</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-3 rounded-lg border border-emerald-200 bg-white p-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs text-[#64748B]">{t("booking.bookingReferenceLabel")}</p>
-              <p className="font-mono text-base font-semibold text-[#17324D]">
-                {confirmedAppt.booking_reference}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#64748B]">{t("common.timezoneLabel")}</p>
-              <p className="text-sm font-medium text-[#17324D]">
-                {formatClinicDateTime(confirmedAppt.starts_at, locale, timeZone)} ({timeZone})
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild variant="teal">
-              <Link href="/patient/appointments">{t("nav.patient.upcoming")}</Link>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setConfirmedAppt(null)}
-            >
-              {t("nav.patient.book")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="space-y-4" data-testid="booking-confirmation-card">
+        <div className="no-print flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#15803D]" aria-hidden="true" />
+          <span className="font-semibold">{t("booking.bookingConfirmedTitle")}</span>
+        </div>
+
+        <PrintableAppointmentSlip
+          bookingReference={confirmedAppt.booking_reference}
+          startsAt={confirmedAppt.starts_at}
+          endsAt={confirmedAppt.ends_at}
+          status={confirmedAppt.status}
+          timeZone={timeZone}
+          doctorName={selectedDoctor?.full_name}
+          specialtyName={
+            selectedDoctor
+              ? pickLocalizedText(
+                  locale,
+                  selectedDoctor.specialty.name_en,
+                  selectedDoctor.specialty.name_my
+                )
+              : undefined
+          }
+        />
+
+        <div className="no-print flex flex-wrap gap-3">
+          <Button asChild variant="teal">
+            <Link href="/patient/appointments">{t("nav.patient.upcoming")}</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setConfirmedAppt(null)}
+          >
+            {t("nav.patient.book")}
+          </Button>
+        </div>
+      </div>
     );
   }
 
@@ -198,6 +271,43 @@ export function SlotBookingWidget({
           </div>
 
           <div className="space-y-2">
+            <Label>{t("booking.quickDatesLabel")}</Label>
+            <div
+              className="flex gap-2 overflow-x-auto pb-1"
+              data-testid="quick-date-strip"
+            >
+              {quickDates.map((d) => {
+                const isSelected = d.ymd === dateYmd;
+                return (
+                  <button
+                    key={d.ymd}
+                    type="button"
+                    onClick={() => setDateYmd(d.ymd)}
+                    aria-pressed={isSelected}
+                    className={`flex min-w-[74px] shrink-0 flex-col items-center rounded-xl border px-2.5 py-2 text-center transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-[#17324D] bg-[#17324D] text-white shadow-xs"
+                        : d.isWorking
+                          ? "border-slate-200 bg-white text-[#17324D] hover:border-[#159A91] hover:bg-[#159A91]/5"
+                          : "border-slate-200/80 bg-slate-50 text-slate-400 hover:border-slate-300"
+                    }`}
+                  >
+                    <span className="text-[11px] font-medium opacity-80">
+                      {t(`days.${d.dow}`).slice(0, locale === "my" ? 6 : 3)}
+                    </span>
+                    <span className="mt-0.5 text-base font-bold leading-tight">
+                      {d.dayNumber}
+                    </span>
+                    <span className="text-[10px] opacity-75">
+                      {d.isWorking ? `${d.monthNumber}/${d.dayNumber}` : t("booking.dayOffShort")}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label>{t("booking.selectSlotPrompt")}</Label>
               <span className="text-xs text-[#64748B]">{timeZone}</span>
@@ -217,28 +327,27 @@ export function SlotBookingWidget({
               <div
                 data-testid="slots-grid"
                 data-loaded-date={loadedKey.split(":")[1] ?? ""}
-                className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
+                className="space-y-4"
               >
-                {slots.map((slot) => {
-                  const selected = selectedSlotIso === slot.startsAtIso;
-                  return (
-                    <button
-                      key={slot.startsAtIso}
-                      type="button"
-                      onClick={() => setSelectedSlotIso(slot.startsAtIso)}
-                      data-testid={`slot-${slot.startTimeLocal}`}
-                      aria-pressed={selected}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                        selected
-                          ? "border-[#159A91] bg-[#159A91] text-white shadow-xs"
-                          : "border-slate-200 bg-white text-[#17324D] hover:border-[#159A91] hover:bg-[#159A91]/5"
-                      }`}
-                    >
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{slot.label}</span>
-                    </button>
-                  );
-                })}
+                {morningSlots.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                      <Sun className="h-3.5 w-3.5 text-[#C7A45D]" aria-hidden="true" />
+                      <span>{t("booking.morningSlots")}</span>
+                    </div>
+                    {renderSlotButtons(morningSlots)}
+                  </div>
+                )}
+
+                {afternoonSlots.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                      <Sunset className="h-3.5 w-3.5 text-[#159A91]" aria-hidden="true" />
+                      <span>{t("booking.afternoonSlots")}</span>
+                    </div>
+                    {renderSlotButtons(afternoonSlots)}
+                  </div>
+                )}
               </div>
             )}
           </div>

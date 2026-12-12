@@ -1,5 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AppointmentTrendsSection } from "@/components/admin/AppointmentTrendsCard";
+import {
+  AppointmentTrendsSection,
+  SpecialtyBreakdownSection,
+} from "@/components/admin/AppointmentTrendsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -117,6 +120,7 @@ export default async function AdminReportsPage({
         </CardContent>
       </Card>
       <AppointmentTrendsSection />
+      <SpecialtyBreakdownSection />
     </div>
   );
 }

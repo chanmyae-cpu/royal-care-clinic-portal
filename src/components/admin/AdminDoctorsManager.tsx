@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/components/ui/toast";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export function AdminDoctorsManager({
   const locale = useLocale() as LocaleCode;
   const t = useTranslations();
   const router = useRouter();
+  const { showToast } = useToast();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -88,13 +90,15 @@ export function AdminDoctorsManager({
       const res = await adminUpdateDoctorAction(editForm);
       if (!res.ok) {
         const firstErr = Object.values(res.fieldErrors ?? {})[0] ?? res.errorMessage;
-        setEditErrorMsg(
-          firstErr && t.has(firstErr) ? t(firstErr) : (firstErr ?? t("common.unexpectedError"))
-        );
+        const msg =
+          firstErr && t.has(firstErr) ? t(firstErr) : (firstErr ?? t("common.unexpectedError"));
+        setEditErrorMsg(msg);
+        showToast(msg, "error");
         return;
       }
       setEditingDoc(null);
       setSuccessMsg(t("adminPortal.doctorUpdated"));
+      showToast(t("adminPortal.doctorUpdated"), "success");
       router.refresh();
     });
   }

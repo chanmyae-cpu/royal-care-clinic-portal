@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
 import {
   cancelAppointmentAction,
   rescheduleAppointmentAction,
@@ -44,6 +45,7 @@ export function PatientAppointmentCard({
   const locale = useLocale() as LocaleCode;
   const t = useTranslations();
   const router = useRouter();
+  const { showToast } = useToast();
 
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
@@ -89,10 +91,13 @@ export function PatientAppointmentCard({
     });
     if (!res.ok) {
       const key = res.errorMessage ?? "common.unexpectedError";
-      setFeedbackError(t.has(key) ? t(key) : key);
+      const msg = t.has(key) ? t(key) : key;
+      setFeedbackError(msg);
+      showToast(msg, "error");
       return;
     }
     setCancelOpen(false);
+    showToast(t("booking.cancelSuccess"), "success");
     startTransition(() => router.refresh());
   }
 
@@ -106,11 +111,14 @@ export function PatientAppointmentCard({
     });
     if (!res.ok) {
       const key = res.errorMessage ?? "common.unexpectedError";
-      setFeedbackError(t.has(key) ? t(key) : key);
+      const msg = t.has(key) ? t(key) : key;
+      setFeedbackError(msg);
+      showToast(msg, "error");
       await fetchSlotsForDate(rescheduleDate);
       return;
     }
     setRescheduleOpen(false);
+    showToast(t("booking.rescheduleSuccess"), "success");
     startTransition(() => router.refresh());
   }
 

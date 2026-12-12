@@ -208,7 +208,12 @@
     "doctorScheduleTitle": "အပတ်စဉ် ကြည့်ရှုချိန် ဇယား",
     "breakLabel": "နားချိန်",
     "languagesLabel": "ဆွေးနွေးနိုင်သော ဘာသာစကားများ",
-    "bookWithDoctor": "ဤဆရာဝန်နှင့် မိနစ် ၂၀ ရက်ချိန်းယူမည်"
+    "bookWithDoctor": "ဤဆရာဝန်နှင့် မိနစ် ၂၀ ရက်ချိန်းယူမည်",
+    "heroFeatureSlots": "မိနစ် ၂၀ တိကျသော ရက်ချိန်း",
+    "heroFeatureBilingual": "အင်္ဂလိပ်နှင့် မြန်မာ နှစ်ဘာသာ",
+    "heroFeatureSecure": "အခန်းကဏ္ဍအလိုက် လုံခြုံသော စနစ်",
+    "quickSpecialtiesLabel": "အထူးကုဌာန အမြန်ရွေးရန်",
+    "workingDaysLabel": "ကြည့်ရှုသည့်နေ့များ"
   },
   "booking": {
     "selectDoctor": "ဆရာဝန် ရွေးချယ်ပါ",
@@ -236,7 +241,14 @@
     "cancelReasonPlaceholder": "ပယ်ဖျက်ရသည့် အကြောင်းရင်း အကျဉ်းချုပ် ထည့်သွင်းပါ",
     "cancelSuccess": "ရက်ချိန်ကို ပယ်ဖျက်ပြီး အချိန်ကွက်ကို ပြန်လည်ဖွင့်ပေးပြီးပါပြီ။",
     "rescheduleSuccess": "ရက်ချိန်းကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ။",
-    "cancellationPolicyPassed": "ကြိုတင်ပယ်ဖျက်နိုင်သော အချိန်ကန့်သတ်ချက် ကျော်လွန်သွားပါပြီ။ အကူအညီအတွက် ဆေးခန်း ဧည့်ကြိုဌာနသို့ ဆက်သွယ်ပါ။"
+    "cancellationPolicyPassed": "ကြိုတင်ပယ်ဖျက်နိုင်သော အချိန်ကန့်သတ်ချက် ကျော်လွန်သွားပါပြီ။ အကူအညီအတွက် ဆေးခန်း ဧည့်ကြိုဌာနသို့ ဆက်သွယ်ပါ။",
+    "quickDatesLabel": "ရက်စွဲ အမြန်ရွေးချယ်ရန်",
+    "morningSlots": "မနက်ပိုင်း",
+    "afternoonSlots": "နေ့လယ်ပိုင်း",
+    "dayOffShort": "ပိတ်",
+    "printSlipButton": "ရက်ချိန်းလက်မှတ် ပရင့်ထုတ်မည်",
+    "appointmentSlipTitle": "ရက်ချိန်း အတည်ပြု လက်မှတ်",
+    "appointmentSlipNote": "သတ်မှတ်ထားသော မိနစ် ၂၀ ရက်ချိန်းမတိုင်မီ ၁၀ မိနစ်ကြိုတင်ရောက်ရှိပြီး ဧည့်ကြိုကောင်တာတွင် ဤရက်ချိန်းအမှတ်စဉ်ကို ပြသပေးပါ။"
   },
   "patientPortal": {
     "welcome": "မင်္ဂလာပါ {name}",
@@ -328,7 +340,12 @@
     "allDoctors": "ဆရာဝန် အားလုံး",
     "allStatuses": "အခြေအနေ အားလုံး",
     "walkInSuccess": "တိုက်ရိုက်လာရောက်သူကို စာရင်းသွင်းပြီး ရက်ချိန်း အတည်ပြုပြီးပါပြီ။",
-    "checkInSuccess": "လူနာ ရောက်ရှိကြောင်း မှတ်သားပြီးပါပြီ။"
+    "checkInSuccess": "လူနာ ရောက်ရှိကြောင်း မှတ်သားပြီးပါပြီ။",
+    "viewTable": "ဇယားပုံစံ",
+    "viewCalendar": "အပတ်စဉ် ပြက္ခဒိန်",
+    "previousWeek": "ယခင်အပတ်",
+    "nextWeek": "နောက်အပတ်",
+    "todayButton": "ယနေ့"
   },
   "adminPortal": {
     "dashboardTitle": "ဆေးခန်း စီမံခန့်ခွဲသူ ပင်မစာမျက်နှာ",
@@ -376,6 +393,11 @@
     "reportsTitle": "ဆေးခန်း အစီရင်ခံစာနှင့် စာရင်းအင်း",
     "trendsTitle": "လတ်တလော ရက်ချိန်း လမ်းကြောင်းများ",
     "appointmentCountCol": "ရက်ချိန်း အရေအတွက်",
+    "specialtyBreakdownTitle": "အထူးကုဌာနအလိုက် ရက်ချိန်းခွဲခြမ်းစိတ်ဖြာမှု",
+    "chartLegendConfirmed": "အတည်ပြုပြီး",
+    "chartLegendCompleted": "ပြီးစီးပြီး",
+    "chartLegendCancelled": "ပယ်ဖျက်ပြီး",
+    "chartLegendNoShow": "မလာရောက်",
     "auditLogsTitle": "လုံခြုံရေးနှင့် စီမံခန့်ခွဲမှု မှတ်တမ်းများ",
     "auditActionCol": "လုပ်ဆောင်ချက်",
     "auditEntityCol": "အကြောင်းအရာ",
