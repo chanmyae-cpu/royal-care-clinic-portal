@@ -12,7 +12,6 @@ import {
   Moon,
   Scale,
   Shield,
-  Sparkles,
   Stethoscope,
   Sun,
   UserRound,
@@ -52,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenTutorial,
   onOpenPolicy,
 }) => {
-  const { theme, toggleTheme, lang, toggleLang, spatialFx, toggleSpatialFx, t } = useAppSettings();
+  const { theme, toggleTheme, lang, toggleLang, t } = useAppSettings();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -195,34 +194,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_CALM}
-            onClick={toggleSpatialFx}
-            aria-pressed={spatialFx}
-            title={spatialFx ? 'Spatial FX: ON (click to reduce motion)' : 'Spatial FX: OFF (click to enable 60fps motion)'}
-            aria-label={spatialFx ? 'Turn Spatial FX off' : 'Turn Spatial FX on'}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
-              spatialFx
-                ? 'border-[#00b48a]/45 bg-[#00d4a4]/15 text-[#0b5d57] hover:bg-[#00d4a4]/25 dark:border-[#00d4a4]/40 dark:bg-[#00d4a4]/15 dark:text-[#7cebcb]'
-                : 'border-hairline bg-clinic-canvas text-clinic-slate hover:text-clinic-ink dark:border-white/10 dark:bg-[#182B24] dark:text-white/70'
-            }`}
-          >
-            <Sparkles
-              className={`h-3.5 w-3.5 ${
-                spatialFx ? 'text-[#00b48a] dark:text-[#00d4a4]' : 'text-clinic-slate dark:text-white/50'
-              }`}
-            />
-            <span>FX</span>
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                spatialFx ? 'bg-[#00d4a4]' : 'bg-clinic-slate/40'
-              }`}
-            />
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.94 }}
-            transition={SPRING_CALM}
             onClick={toggleTheme}
             title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -293,21 +264,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right (Mobile < lg): Clean Quick Preferences & Slide-In Drawer Trigger */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 lg:hidden">
-          <button
-            type="button"
-            onClick={toggleSpatialFx}
-            aria-pressed={spatialFx}
-            aria-label={spatialFx ? 'Turn Spatial FX off' : 'Turn Spatial FX on'}
-            title={spatialFx ? 'Spatial FX: ON' : 'Spatial FX: OFF'}
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-9 sm:w-9 ${
-              spatialFx
-                ? 'border-[#00b48a]/50 bg-[#00d4a4]/15 text-[#0b5d57] dark:border-[#00d4a4]/45 dark:text-[#00d4a4]'
-                : 'border-hairline bg-clinic-canvas text-clinic-slate dark:border-white/10 dark:bg-[#182B24] dark:text-white/60'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          </button>
-
           <button
             type="button"
             onClick={toggleTheme}
@@ -557,28 +513,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               <div>
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-clinic-slate dark:text-[#9BB2A9]">
-                  Experience &amp; Controls
+                  Preferences
                 </p>
                 <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleSpatialFx}
-                    aria-pressed={spatialFx}
-                    className={`col-span-2 inline-flex min-h-[44px] items-center justify-between rounded-2xl border px-3.5 text-xs font-semibold transition-colors ${
-                      spatialFx
-                        ? 'border-[#00b48a]/50 bg-[#00d4a4]/15 text-[#0b5d57] dark:border-[#00d4a4]/45 dark:text-[#7cebcb]'
-                        : 'border-hairline bg-clinic-canvas text-clinic-slate dark:border-white/10 dark:bg-[#152620] dark:text-white/75'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Spatial FX (60fps)</span>
-                    </span>
-                    <span className="font-mono text-[11px] font-bold">
-                      {spatialFx ? 'ON' : 'OFF'}
-                    </span>
-                  </button>
-
                   <button
                     type="button"
                     onClick={toggleTheme}

@@ -50,16 +50,7 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return 'en';
   });
 
-  const [spatialFx, setSpatialFx] = useState<boolean>(() => {
-    try {
-      const saved = window.localStorage.getItem(SPATIAL_FX_STORAGE_KEY);
-      if (saved === '0' || saved === 'false') return false;
-      if (saved === '1' || saved === 'true') return true;
-    } catch {
-      // Ignore
-    }
-    return true;
-  });
+  const [spatialFx, setSpatialFx] = useState<boolean>(true);
 
   useEffect(() => {
     const root = document.documentElement;
