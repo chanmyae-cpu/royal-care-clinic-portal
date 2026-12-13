@@ -660,7 +660,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
-              whileHover={{ y: -1 }}
+              whileHover={{ scale: 1.02 }}
               transition={SPRING_CALM}
               onClick={() => void fetchSchedule()}
               aria-label="Refresh schedule"

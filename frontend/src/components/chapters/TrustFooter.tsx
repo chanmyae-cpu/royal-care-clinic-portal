@@ -53,7 +53,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
             <motion.button
               type="button"
-              whileHover={{ y: -2 }}
+              whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.95 }}
               transition={SPRING_CALM}
               onClick={onOpenPolicy}
@@ -116,7 +116,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
               <motion.button
                 key={spec}
                 type="button"
-                whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.04 }}
+                whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_CALM}
                 onClick={() => onSelectSpecialty(spec)}

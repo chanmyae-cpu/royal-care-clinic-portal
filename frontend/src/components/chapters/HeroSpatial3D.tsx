@@ -49,9 +49,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 160, damping: 28, mass: 0.4 });
-  const textParallaxY = useTransform(smoothScroll, [0, 1], [0, -28]);
-  const cardParallaxY = useTransform(smoothScroll, [0, 1], [0, -52]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.55 });
+  const textParallaxY = useTransform(smoothScroll, [0, 1], [0, -18]);
+  const cardParallaxY = useTransform(smoothScroll, [0, 1], [0, -34]);
 
   const [draftSpecialty, setDraftSpecialty] = useState(selectedSpecialty);
   const [draftDate, setDraftDate] = useState(selectedDate);
@@ -140,8 +140,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             onSubmit={handleSubmitQuickSearch}
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-            transition={{ delay: 0.28, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ delay: 0.24, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="mint-glass-panel relative z-30 mt-8 rounded-3xl border border-white/80 p-3 transition-colors focus-within:border-[#00d4a4] dark:border-white/15 sm:rounded-full sm:p-2"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -219,9 +218,8 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                 key={pill.key}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
-                transition={{ ...SPRING_CALM, delay: 0.34 + idx * 0.08 }}
-                className={`${pill.extraClass} items-center gap-1.5 rounded-full border border-white/85 bg-white/90 px-3 py-1.5 shadow-sm dark:border-white/10 dark:bg-[#12211C]/90`}
+                transition={{ ...SPRING_CALM, delay: 0.3 + idx * 0.06 }}
+                className={`${pill.extraClass} items-center gap-1.5 rounded-full border border-white/85 bg-white/90 px-3 py-1.5 shadow-sm transition-colors hover:border-[#00d4a4]/45 dark:border-white/10 dark:bg-[#12211C]/90`}
               >
                 {pill.icon}
                 {pill.label}
@@ -238,8 +236,8 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
           style={shouldReduceMotion ? undefined : { y: cardParallaxY }}
           className="relative z-10 lg:col-span-5"
         >
-          <FloatingStage amplitude={6} duration={6.0}>
-            <SpatialTiltCard maxTilt={7} lift={5} className="w-full rounded-3xl">
+          <FloatingStage amplitude={5} duration={6.8}>
+            <SpatialTiltCard maxTilt={5} className="w-full rounded-3xl">
               <div className="mint-glass-panel spatial-preserve-3d rounded-3xl border-2 border-[#00d4a4]/55 p-5 shadow-mockup transition-colors hover:border-[#00d4a4]/85 dark:border-[#00d4a4]/40 sm:p-8">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 text-xs font-semibold text-clinic-teal dark:text-emerald-400">

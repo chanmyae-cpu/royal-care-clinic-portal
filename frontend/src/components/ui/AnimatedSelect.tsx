@@ -212,7 +212,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-all duration-100 ease-out hover:translate-x-0.5 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-45 ${
+                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-colors duration-100 ease-out active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-45 ${
                         isSelected
                           ? 'bg-clinic-teal text-white shadow-sm'
                           : 'text-clinic-ink hover:bg-clinic-sage/75 dark:text-[#EEF4F1] dark:hover:bg-[#192D26]'
@@ -262,8 +262,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel || kicker || placeholder}
-        whileTap={disabled ? undefined : { scale: 0.98 }}
-        whileHover={disabled ? undefined : { y: -0.5 }}
+        whileTap={disabled ? undefined : { scale: 0.985 }}
         transition={SPRING_CALM}
         onClick={() => {
           if (!disabled) setOpen((prev) => !prev);

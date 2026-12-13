@@ -177,7 +177,7 @@ export const ClinicPolicyModal: React.FC<ClinicPolicyModalProps> = ({ open, onCl
             <div className="mt-6 flex justify-end border-t border-hairline pt-5 dark:border-white/10">
               <motion.button
                 type="button"
-                whileHover={{ y: -1 }}
+                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.95 }}
                 transition={SPRING_CALM}
                 onClick={onClose}

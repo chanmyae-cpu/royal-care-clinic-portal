@@ -141,7 +141,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
         <motion.button
           type="button"
           whileTap={{ scale: 0.94 }}
-          whileHover={{ y: -1 }}
+          whileHover={{ scale: 1.02 }}
           transition={SPRING_CALM}
           onClick={() => void loadNotifications()}
           className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-full border border-hairline bg-white px-4 text-xs font-semibold text-clinic-ink shadow-sm hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C] dark:text-[#EEF4F1]"
@@ -180,7 +180,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
             <motion.button
               type="submit"
               whileTap={{ scale: 0.95 }}
-              whileHover={{ y: -1 }}
+              whileHover={{ scale: 1.02 }}
               transition={SPRING_CALM}
               disabled={!customDate || busyDate === customDate}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-clinic-teal px-5 text-xs font-semibold text-white shadow-sm hover:bg-clinic-teal-hover disabled:opacity-50"

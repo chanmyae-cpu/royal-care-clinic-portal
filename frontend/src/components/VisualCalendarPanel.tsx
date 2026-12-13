@@ -334,7 +334,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                     type="button"
                     initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92, y: 6 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
                     whileTap={{ scale: 0.93 }}
                     transition={{
                       ...SPRING_CALM,
@@ -453,8 +453,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                       role="switch"
                       aria-checked={selectedDay.reminder_enabled}
                       disabled={togglingDate}
-                      whileTap={{ scale: 0.94 }}
-                      whileHover={{ y: -1 }}
+                      whileTap={{ scale: 0.95 }}
                       transition={SPRING_CALM}
                       onClick={() => void handleToggleDateReminder(selectedDay)}
                       className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-full border pl-2 pr-3.5 text-xs font-semibold transition-colors ${
@@ -525,7 +524,6 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                             key={appt.booking_code}
                             initial={shouldReduceMotion ? false : { opacity: 0, x: 10 }}
                             animate={{ opacity: 1, x: 0 }}
-                            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                             transition={{ ...SPRING_CALM, delay: apptIdx * 0.05 }}
                             className="rounded-2xl border border-hairline bg-clinic-canvas/70 p-4 shadow-sm transition-shadow hover:shadow-atelier dark:border-white/10 dark:bg-[#0B1411]"
                           >

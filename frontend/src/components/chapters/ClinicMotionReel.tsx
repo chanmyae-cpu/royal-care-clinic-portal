@@ -240,13 +240,13 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     offset: ['start start', 'end end'],
   });
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 170,
-    damping: 26,
-    mass: 0.45,
+    stiffness: 120,
+    damping: 28,
+    mass: 0.55,
   });
 
-  const stageScale = useTransform(smoothProgress, [0, 0.5, 1], [0.985, 1, 0.99]);
-  const stageY = useTransform(smoothProgress, [0, 1], [10, -10]);
+  const stageScale = useTransform(smoothProgress, [0, 0.5, 1], [0.99, 1, 0.992]);
+  const stageY = useTransform(smoothProgress, [0, 1], [6, -6]);
 
   useEffect(() => {
     if (!isDesktop) return;
@@ -310,7 +310,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                 <motion.button
                   key={doc.id}
                   type="button"
-                  whileHover={fxActive ? { y: -3, scale: 1.12, zIndex: 20 } : undefined}
+                  whileHover={fxActive ? { scale: 1.08, zIndex: 20 } : undefined}
                   whileTap={{ scale: 0.94 }}
                   transition={SPRING_CALM}
                   onClick={() => setSelectedDocIdx(idx)}
@@ -430,7 +430,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                   key={slot.start}
                   type="button"
                   disabled={slot.booked}
-                  whileHover={!slot.booked && fxActive ? { y: -2, scale: 1.03 } : undefined}
+                  whileHover={!slot.booked && fxActive ? { scale: 1.02 } : undefined}
                   whileTap={!slot.booked ? { scale: 0.95 } : undefined}
                   transition={SPRING_CALM}
                   onClick={() => !slot.booked && setSelectedSlotIdx(idx)}
@@ -557,7 +557,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
               <motion.button
                 key={dayNum}
                 type="button"
-                whileHover={fxActive ? { y: -2 } : undefined}
+                whileHover={fxActive ? { scale: 1.04 } : undefined}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING_CALM}
                 onClick={() => setSelectedDemoDay(dayNum)}
@@ -668,8 +668,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                 <motion.button
                   key={item.id}
                   type="button"
-                  whileHover={fxActive ? { y: -2 } : undefined}
-                  whileTap={{ scale: 0.97 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={SPRING_CALM}
                   onClick={() => handleSelectScene(idx)}
                   aria-current={isActive ? 'step' : undefined}
@@ -777,7 +776,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
 
             {/* Right Interactive 3D Tilted Visual Showcase Card */}
             <div className="lg:col-span-6" style={{ perspective: '1300px' }}>
-              <SpatialTiltCard maxTilt={7} lift={5} className="h-full w-full rounded-3xl">
+              <SpatialTiltCard maxTilt={5} className="h-full w-full rounded-3xl">
                 <div className="mint-glass-panel relative flex h-full flex-col justify-center overflow-hidden rounded-3xl border-2 border-[#00d4a4]/45 p-5 shadow-mockup dark:border-[#00d4a4]/35 sm:p-8">
                   {/* Soft Dynamic Chapter Aura Glow shifting gently per scene */}
                   <motion.div

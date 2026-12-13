@@ -271,30 +271,31 @@ export const LiveAmbientCanvas: React.FC<LiveAmbientCanvasProps> = ({ activeView
     };
 
     const drawAtmosphericSilkRibbons = (t: number, px: number, py: number, scrollShift: number) => {
+      // Smooth continuous sine-wave vertical drift on scroll (ZERO modulo wrap jumps!)
       const ribbons = [
         {
-          yBase: height * 0.3 - (scrollShift * 0.04) % 90 + py * 14,
+          yBase: height * 0.3 + Math.sin(scrollShift * 0.0012) * 32 + py * 12,
           amp: 34,
           freq: 0.0024,
-          speed: 0.6,
+          speed: 0.56,
           phase: mood.waveHueShift,
           stroke: rgbaLerp([0, 180, 138, 0.3], [0, 212, 164, 0.34], darkBlend),
           lineWidth: 1.7,
         },
         {
-          yBase: height * 0.55 - (scrollShift * 0.065) % 110 - py * 12,
-          amp: 42,
+          yBase: height * 0.55 + Math.cos(scrollShift * 0.0015 + 1.1) * 38 - py * 10,
+          amp: 40,
           freq: 0.0019,
-          speed: -0.46,
+          speed: -0.44,
           phase: mood.waveHueShift + 2.1,
           stroke: rgbaLerp([100, 146, 188, 0.34], [124, 235, 203, 0.24], darkBlend),
           lineWidth: 1.4,
         },
         {
-          yBase: height * 0.79 - (scrollShift * 0.08) % 110 + py * 10,
-          amp: 28,
+          yBase: height * 0.79 + Math.sin(scrollShift * 0.0018 + 2.4) * 30 + py * 8,
+          amp: 26,
           freq: 0.0027,
-          speed: 0.38,
+          speed: 0.36,
           phase: mood.waveHueShift + 4.0,
           stroke: rgbaLerp([0, 180, 138, 0.22], [45, 90, 79, 0.38], darkBlend),
           lineWidth: 1.25,
@@ -388,28 +389,29 @@ export const LiveAmbientCanvas: React.FC<LiveAmbientCanvasProps> = ({ activeView
       mood.waveHueShift = lerp(mood.waveHueShift, targetMood.waveHueShift, blendRate * 0.5);
 
       const prevScroll = scrollYCurrent;
-      scrollYCurrent = lerp(scrollYCurrent, scrollYTarget, Math.min(1, dt * 8));
-      scrollVelocity = lerp(scrollVelocity, (scrollYCurrent - prevScroll) * 0.32, Math.min(1, dt * 6));
+      scrollYCurrent = lerp(scrollYCurrent, scrollYTarget, Math.min(1, dt * 5.5));
+      const clampedDelta = Math.max(-36, Math.min(36, scrollYCurrent - prevScroll));
+      scrollVelocity = lerp(scrollVelocity, clampedDelta * 0.24, Math.min(1, dt * 5));
 
-      pointer.x = lerp(pointer.x, pointer.targetX, Math.min(1, dt * 7));
-      pointer.y = lerp(pointer.y, pointer.targetY, Math.min(1, dt * 7));
+      pointer.x = lerp(pointer.x, pointer.targetX, Math.min(1, dt * 5.5));
+      pointer.y = lerp(pointer.y, pointer.targetY, Math.min(1, dt * 5.5));
 
       const px = pointer.x - 0.5;
       const py = pointer.y - 0.5;
-      const pxOffset = px * 46;
-      const pyOffset = py * 30;
+      const pxOffset = px * 42;
+      const pyOffset = py * 28;
 
       ctx.clearRect(0, 0, width, height);
 
       const maxDim = Math.max(width, height);
-      const scrollParallaxSlow = (scrollYCurrent * 0.04) % (height * 0.55);
+      const scrollParallaxDrift = Math.sin(scrollYCurrent * 0.0011) * 44;
 
-      // LAYER 1: Focused Moving Mintlify Aurora Sprites (compact radius — CSS base carries full-viewport sky wash at 0ms!)
+      // LAYER 1: Focused Moving Mintlify Aurora Sprites (smooth continuous drift, zero wrap jump!)
       const orbRadius = Math.min(360, maxDim * 0.28);
-      const orb1X = width * mood.ax + Math.sin(t * 0.32) * 40 + pxOffset * 0.75;
-      const orb1Y = height * mood.ay + Math.cos(t * 0.26) * 26 + pyOffset * 0.6 - scrollParallaxSlow * 0.32;
-      const orb2X = width * mood.bx + Math.cos(t * 0.25) * 44 - pxOffset * 0.85;
-      const orb2Y = height * mood.by + Math.sin(t * 0.29) * 30 - pyOffset * 0.5 - scrollParallaxSlow * 0.22;
+      const orb1X = width * mood.ax + Math.sin(t * 0.3) * 38 + pxOffset * 0.7;
+      const orb1Y = height * mood.ay + Math.cos(t * 0.24) * 24 + pyOffset * 0.55 + scrollParallaxDrift * 0.7;
+      const orb2X = width * mood.bx + Math.cos(t * 0.23) * 42 - pxOffset * 0.8;
+      const orb2Y = height * mood.by + Math.sin(t * 0.27) * 28 - pyOffset * 0.45 - scrollParallaxDrift * 0.55;
 
       const lightAlpha = 1 - darkBlend;
       if (lightAlpha > 0.01) {

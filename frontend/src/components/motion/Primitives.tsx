@@ -12,16 +12,16 @@ import { useAppSettings } from '../../contexts/AppSettingsContext';
 
 export const SPRING_CALM = {
   type: 'spring' as const,
-  stiffness: 420,
+  stiffness: 340,
   damping: 32,
-  mass: 0.55,
+  mass: 0.6,
 };
 
 export const SPRING_SNAPPY = {
   type: 'spring' as const,
-  stiffness: 480,
-  damping: 32,
-  mass: 0.45,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.5,
 };
 
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -90,29 +90,30 @@ interface SpatialRevealProps {
   once?: boolean;
 }
 
+/**
+ * Buttery GPU-composited scroll reveal (pure translateY + opacity — zero 3D scroll re-rasterization).
+ */
 export const SpatialReveal: React.FC<SpatialRevealProps> = ({
   children,
   className = '',
   delay = 0,
-  yOffset = 20,
+  yOffset = 18,
   once = true,
 }) => {
   return (
-    <div style={{ perspective: '1100px' }} className={className}>
-      <motion.div
-        initial={{ opacity: 0, y: yOffset, scale: 0.98, rotateX: 3 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-        viewport={{ once, amount: 0.12 }}
-        transition={{
-          duration: 0.48,
-          delay,
-          ease: EDITORIAL_EASE,
-        }}
-        className="h-full w-full"
-      >
-        {children}
-      </motion.div>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once, amount: 0.1 }}
+      transition={{
+        duration: 0.5,
+        delay,
+        ease: EDITORIAL_EASE,
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 };
 
@@ -125,7 +126,7 @@ interface ParallaxFloatProps {
 export const ParallaxFloat: React.FC<ParallaxFloatProps> = ({
   children,
   className = '',
-  offset = 24,
+  offset = 20,
 }) => {
   const { spatialFx } = useAppSettings();
   const isCoarsePointer = useIsCoarsePointer();
@@ -136,7 +137,7 @@ export const ParallaxFloat: React.FC<ParallaxFloatProps> = ({
     offset: ['start end', 'end start'],
   });
   const rawY = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
-  const smoothY = useSpring(rawY, { stiffness: 220, damping: 32, mass: 0.35 });
+  const smoothY = useSpring(rawY, { stiffness: 130, damping: 28, mass: 0.5 });
 
   const disabled = !spatialFx || isCoarsePointer;
 
@@ -157,12 +158,15 @@ interface SpatialTiltCardProps {
   sheenColor?: string;
 }
 
+/**
+ * Silky critically-damped 3D tilt card with a 100% stationary outer pointer hit-zone
+ * so card edges can never oscillate or jitter under the cursor.
+ */
 export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
   children,
   className = '',
-  maxTilt = 8,
-  lift = 4,
-  sheenColor = 'rgba(255, 255, 255, 0.28)',
+  maxTilt = 5,
+  sheenColor = 'rgba(255, 255, 255, 0.24)',
 }) => {
   const { spatialFx } = useAppSettings();
   const isCoarsePointer = useIsCoarsePointer();
@@ -172,32 +176,30 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
-  const rawLift = useMotionValue(0);
   const pointerX = useMotionValue(50);
   const pointerY = useMotionValue(50);
   const sheenOpacity = useMotionValue(0);
 
-  const springConfig = { stiffness: 360, damping: 28, mass: 0.5 };
+  // Critically damped silky tilt spring — smooth liquid glide, zero twitch
+  const springConfig = { stiffness: 155, damping: 26, mass: 0.72 };
   const rotateX = useSpring(rawRotateX, springConfig);
   const rotateY = useSpring(rawRotateY, springConfig);
-  const translateY = useSpring(rawLift, springConfig);
-  const smoothSheen = useSpring(sheenOpacity, { stiffness: 320, damping: 30 });
+  const smoothSheen = useSpring(sheenOpacity, { stiffness: 200, damping: 28 });
 
   const sheenBackground = useMotionTemplate`radial-gradient(380px circle at ${pointerX}% ${pointerY}%, ${sheenColor}, transparent 66%)`;
-  const borderSheen = useMotionTemplate`radial-gradient(280px circle at ${pointerX}% ${pointerY}%, rgba(0, 212, 164, 0.55), transparent 62%)`;
+  const borderSheen = useMotionTemplate`radial-gradient(280px circle at ${pointerX}% ${pointerY}%, rgba(0, 212, 164, 0.52), transparent 62%)`;
 
   const handlePointerEnter = () => {
     if (disableTilt || !containerRef.current) return;
     rectRef.current = containerRef.current.getBoundingClientRect();
-    rawLift.set(-lift);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disableTilt) return;
     const rect = rectRef.current || containerRef.current?.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
-    const xNorm = (e.clientX - rect.left) / rect.width;
-    const yNorm = (e.clientY - rect.top) / rect.height;
+    const xNorm = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const yNorm = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
 
     rawRotateX.set((0.5 - yNorm) * 2 * maxTilt);
     rawRotateY.set((xNorm - 0.5) * 2 * maxTilt);
@@ -210,7 +212,6 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
     rectRef.current = null;
     rawRotateX.set(0);
     rawRotateY.set(0);
-    rawLift.set(0);
     sheenOpacity.set(0);
   };
 
@@ -220,14 +221,13 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      style={{ perspective: disableTilt ? undefined : '1200px' }}
+      style={{ perspective: disableTilt ? undefined : '1300px' }}
       className={`relative ${className}`}
     >
       <motion.div
         style={{
           rotateX: disableTilt ? 0 : rotateX,
           rotateY: disableTilt ? 0 : rotateY,
-          y: disableTilt ? 0 : translateY,
           transformStyle: disableTilt ? undefined : 'preserve-3d',
         }}
         className="relative h-full w-full"
@@ -272,6 +272,13 @@ interface MagneticButtonProps {
   ariaLabel?: string;
 }
 
+/**
+ * Zero-jitter MagneticButton:
+ * - Stationary outer wrapper owns pointer events so the magnetic pull can NEVER
+ *   shift the hit-target off the cursor edge or cause hover oscillation ("jitter").
+ * - Smooth damped inner magnetic glide (±3.5px) + pure CSS group-hover sheen & kinetic arrow
+ *   (zero React state re-renders on hover).
+ */
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
   onClick,
@@ -285,36 +292,31 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const { spatialFx } = useAppSettings();
   const isCoarsePointer = useIsCoarsePointer();
   const disableMagnet = !spatialFx || isCoarsePointer || disabled;
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const wrapperRef = useRef<HTMLSpanElement>(null);
   const rectRef = useRef<DOMRect | null>(null);
-  const [hovered, setHovered] = useState(false);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const x = useSpring(rawX, { stiffness: 440, damping: 26, mass: 0.4 });
-  const y = useSpring(rawY, { stiffness: 440, damping: 26, mass: 0.4 });
+  const x = useSpring(rawX, { stiffness: 190, damping: 24, mass: 0.55 });
+  const y = useSpring(rawY, { stiffness: 190, damping: 24, mass: 0.55 });
 
   const handlePointerEnter = () => {
-    setHovered(true);
-    if (!disableMagnet && buttonRef.current) {
-      rectRef.current = buttonRef.current.getBoundingClientRect();
+    if (!disableMagnet && wrapperRef.current) {
+      rectRef.current = wrapperRef.current.getBoundingClientRect();
     }
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLSpanElement>) => {
     if (disableMagnet) return;
-    const rect = rectRef.current || buttonRef.current?.getBoundingClientRect();
+    const rect = rectRef.current || wrapperRef.current?.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const offsetX = Math.max(-8, Math.min(8, ((e.clientX - centerX) / rect.width) * 16));
-    const offsetY = Math.max(-8, Math.min(8, ((e.clientY - centerY) / rect.height) * 16));
-    rawX.set(offsetX);
-    rawY.set(offsetY);
+    const normX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+    const normY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+    rawX.set(normX * 3.5);
+    rawY.set(normY * 2.5);
   };
 
   const handlePointerLeave = () => {
-    setHovered(false);
     rectRef.current = null;
     rawX.set(0);
     rawY.set(0);
@@ -326,60 +328,65 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
     mint:
       'bg-[#00d4a4] text-[#0a0a0a] hover:bg-[#00b48a] shadow-mint-glow border border-[#00b48a]/30 font-bold',
     secondary:
-      'bg-white/92 text-clinic-ink hover:bg-clinic-sage/75 border border-hairline-strong shadow-atelier dark:bg-[#162721]/92 dark:text-white dark:border-obsidian-hairline dark:hover:bg-teal-900/50',
+      'bg-white/95 text-clinic-ink hover:bg-clinic-sage/75 border border-hairline-strong shadow-atelier dark:bg-[#162721]/95 dark:text-white dark:border-obsidian-hairline dark:hover:bg-teal-900/50',
     obsidian:
       'bg-[#0a0a0a] text-white hover:bg-[#1c1c1e] border border-white/10 shadow-atelier-lg dark:bg-white dark:text-[#0a0a0a] dark:hover:bg-[#e6f7f2]',
     ghost:
       'bg-transparent text-clinic-ink hover:bg-clinic-ink/5 border border-hairline dark:text-white dark:border-obsidian-hairline dark:hover:bg-white/10',
   };
 
+  // Preserve responsive width utilities on the stationary outer wrapper too
+  const isFullWidth = /\bw-full\b/.test(className);
+  const isSmAuto = /\bsm:w-auto\b/.test(className);
+  const outerLayoutClass = isFullWidth
+    ? isSmAuto
+      ? 'flex w-full sm:inline-flex sm:w-auto'
+      : 'flex w-full'
+    : 'inline-flex';
+
   return (
-    <motion.button
-      ref={buttonRef}
-      type={type}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      onClick={onClick}
-      onPointerMove={handlePointerMove}
+    <span
+      ref={wrapperRef}
       onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      style={{ x: disableMagnet ? 0 : x, y: disableMagnet ? 0 : y }}
-      whileTap={disabled ? undefined : { scale: 0.96 }}
-      transition={SPRING_SNAPPY}
-      className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d4a4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
+      className={`${outerLayoutClass} shrink-0`}
     >
-      {(variant === 'primary' || variant === 'mint' || variant === 'obsidian') && !disabled && (
-        <motion.span
-          aria-hidden="true"
-          initial={{ x: '-140%' }}
-          animate={hovered ? { x: '165%' } : { x: '-140%' }}
-          transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
-        />
-      )}
-      <span className="relative z-10">{children}</span>
-      {showArrow && (
-        <span className="relative z-10 inline-flex h-4 w-4 items-center justify-center overflow-hidden">
-          <motion.span
+      <motion.button
+        type={type}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onClick={onClick}
+        style={{ x: disableMagnet ? 0 : x, y: disableMagnet ? 0 : y }}
+        whileTap={disabled ? undefined : { scale: 0.97 }}
+        transition={SPRING_SNAPPY}
+        className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d4a4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
+      >
+        {(variant === 'primary' || variant === 'mint' || variant === 'obsidian') && !disabled && (
+          <span
             aria-hidden="true"
-            animate={hovered ? { x: 16, opacity: 0 } : { x: 0, opacity: 1 }}
-            transition={{ duration: 0.18, ease: EDITORIAL_EASE }}
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </motion.span>
-          <motion.span
-            aria-hidden="true"
-            initial={{ x: -16, opacity: 0 }}
-            animate={hovered ? { x: 0, opacity: 1 } : { x: -16, opacity: 0 }}
-            transition={{ duration: 0.18, ease: EDITORIAL_EASE }}
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </motion.span>
-        </span>
-      )}
-    </motion.button>
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-500 ease-out group-hover:translate-x-[320%]"
+          />
+        )}
+        <span className="relative z-10">{children}</span>
+        {showArrow && (
+          <span className="relative z-10 inline-flex h-4 w-4 items-center justify-center overflow-hidden">
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center transition-all duration-200 ease-out group-hover:translate-x-4 group-hover:opacity-0"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </span>
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 flex -translate-x-4 items-center justify-center opacity-0 transition-all duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </span>
+          </span>
+        )}
+      </motion.button>
+    </span>
   );
 };
 
@@ -399,7 +406,7 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
   const { spatialFx } = useAppSettings();
   const isCoarsePointer = useIsCoarsePointer();
   const disableSpotlight = !spatialFx || isCoarsePointer;
-  const cardRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const rectRef = useRef<DOMRect | null>(null);
 
   const mouseX = useMotionValue(-300);
@@ -408,28 +415,28 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
   const rawRx = useMotionValue(0);
   const rawRy = useMotionValue(0);
 
-  const smoothOpacity = useSpring(opacity, { stiffness: 320, damping: 28 });
-  const rotateX = useSpring(rawRx, { stiffness: 360, damping: 28, mass: 0.5 });
-  const rotateY = useSpring(rawRy, { stiffness: 360, damping: 28, mass: 0.5 });
+  const smoothOpacity = useSpring(opacity, { stiffness: 220, damping: 28 });
+  const rotateX = useSpring(rawRx, { stiffness: 165, damping: 26, mass: 0.7 });
+  const rotateY = useSpring(rawRy, { stiffness: 165, damping: 26, mass: 0.7 });
 
   const isDark = variant === 'obsidian';
   const surfaceGlow = useMotionTemplate`radial-gradient(340px circle at ${mouseX}px ${mouseY}px, ${
-    isDark ? 'rgba(0, 212, 164, 0.10)' : 'rgba(0, 212, 164, 0.07)'
+    isDark ? 'rgba(0, 212, 164, 0.09)' : 'rgba(0, 212, 164, 0.065)'
   }, transparent 68%)`;
 
   const borderGlow = useMotionTemplate`radial-gradient(250px circle at ${mouseX}px ${mouseY}px, ${
-    isDark ? 'rgba(124, 235, 203, 0.45)' : 'rgba(0, 180, 138, 0.55)'
+    isDark ? 'rgba(124, 235, 203, 0.42)' : 'rgba(0, 180, 138, 0.52)'
   }, transparent 65%)`;
 
   const handlePointerEnter = () => {
-    if (!disableSpotlight && cardRef.current) {
-      rectRef.current = cardRef.current.getBoundingClientRect();
+    if (!disableSpotlight && wrapperRef.current) {
+      rectRef.current = wrapperRef.current.getBoundingClientRect();
     }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disableSpotlight) return;
-    const rect = rectRef.current || cardRef.current?.getBoundingClientRect();
+    const rect = rectRef.current || wrapperRef.current?.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
     const relX = e.clientX - rect.left;
     const relY = e.clientY - rect.top;
@@ -438,10 +445,10 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
     opacity.set(1);
 
     if (enableMicroTilt) {
-      const xNorm = relX / rect.width;
-      const yNorm = relY / rect.height;
-      rawRx.set((0.5 - yNorm) * 3.4);
-      rawRy.set((xNorm - 0.5) * 3.4);
+      const xNorm = Math.max(0, Math.min(1, relX / rect.width));
+      const yNorm = Math.max(0, Math.min(1, relY / rect.height));
+      rawRx.set((0.5 - yNorm) * 2.4);
+      rawRy.set((xNorm - 0.5) * 2.4);
     }
   };
 
@@ -453,12 +460,15 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
   };
 
   return (
-    <div style={{ perspective: disableSpotlight ? undefined : '1200px' }} className="h-full">
+    <div
+      ref={wrapperRef}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={{ perspective: disableSpotlight ? undefined : '1300px' }}
+      className="h-full"
+    >
       <motion.div
-        ref={cardRef}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
         style={{
           rotateX: disableSpotlight || !enableMicroTilt ? 0 : rotateX,
           rotateY: disableSpotlight || !enableMicroTilt ? 0 : rotateY,
@@ -466,7 +476,7 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
         className={`relative rounded-3xl border transition-colors duration-200 ${
           isDark
             ? 'border-obsidian-hairline bg-[#101F1A]/94 text-clinic-canvas'
-            : 'border-white/80 bg-white/92 text-clinic-ink shadow-atelier dark:border-obsidian-hairline dark:bg-[#0e1e18]/92 dark:text-[#EEF4F1]'
+            : 'border-white/80 bg-white/93 text-clinic-ink shadow-atelier dark:border-obsidian-hairline dark:bg-[#0e1e18]/93 dark:text-[#EEF4F1]'
         } ${className}`}
       >
         {!disableSpotlight && (
@@ -509,7 +519,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   suffix = '',
 }) => {
   const motionVal = useMotionValue(value);
-  const springVal = useSpring(motionVal, { stiffness: 260, damping: 28, mass: 0.6 });
+  const springVal = useSpring(motionVal, { stiffness: 220, damping: 28, mass: 0.6 });
   const [displayValue, setDisplayValue] = useState<number>(value);
 
   useEffect(() => {
@@ -535,8 +545,8 @@ export const ScrollProgressBar: React.FC = () => {
   const { spatialFx } = useAppSettings();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 32,
+    stiffness: 180,
+    damping: 30,
     restDelta: 0.001,
   });
 
@@ -551,12 +561,15 @@ export const ScrollProgressBar: React.FC = () => {
   );
 };
 
+/**
+ * Pure vertical buoyancy without rotateZ text-shimmer wobble.
+ */
 export const FloatingStage: React.FC<{
   children: React.ReactNode;
   className?: string;
   amplitude?: number;
   duration?: number;
-}> = ({ children, className = '', amplitude = 6, duration = 5.6 }) => {
+}> = ({ children, className = '', amplitude = 5, duration = 6.8 }) => {
   const { spatialFx } = useAppSettings();
   const isCoarsePointer = useIsCoarsePointer();
 
@@ -566,10 +579,7 @@ export const FloatingStage: React.FC<{
 
   return (
     <motion.div
-      animate={{
-        y: [0, -amplitude, 0],
-        rotateZ: [-0.3, 0.3, -0.3],
-      }}
+      animate={{ y: [0, -amplitude, 0] }}
       transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
       className={className}
     >

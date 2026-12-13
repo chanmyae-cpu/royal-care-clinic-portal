@@ -123,7 +123,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           aria-label={`Book ${doctor.name} at ${fmt.full} MMT${
             isFillingFast ? ' (Almost full)' : ''
           }`}
-          className="group relative inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-clinic-teal/25 bg-white/95 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-clinic-ink shadow-sm transition-all duration-150 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:border-clinic-teal hover:bg-clinic-teal hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal dark:border-emerald-400/25 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:border-clinic-teal dark:hover:bg-clinic-teal sm:min-h-[44px] sm:px-2 sm:text-xs"
+          className="group relative inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-clinic-teal/25 bg-white/95 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-clinic-ink shadow-sm transition-colors duration-150 ease-out hover:border-clinic-teal hover:bg-clinic-teal hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal dark:border-emerald-400/25 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:border-clinic-teal dark:hover:bg-clinic-teal sm:min-h-[44px] sm:px-2 sm:text-xs"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] font-medium opacity-75">{fmt.period}</span>
@@ -215,7 +215,6 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                 role="switch"
                 aria-checked={availableOnly}
                 whileTap={{ scale: 0.96 }}
-                whileHover={{ y: -1 }}
                 transition={SPRING_CALM}
                 onClick={() => onAvailableOnlyChange(!availableOnly)}
                 className={`inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border pl-2.5 pr-4 text-xs font-semibold transition-colors ${
@@ -401,7 +400,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                       delay: Math.min(cardIndex * 0.04, 0.16),
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="group/doc transition-transform duration-200 ease-out hover:-translate-y-1"
+                    className="group/doc"
                   >
                     <SpotlightBorderCard className="h-full p-5 hover:border-[#00d4a4]/60 dark:hover:border-[#00d4a4]/50 sm:p-7">
                       <div className="flex h-full flex-col justify-between">
@@ -472,7 +471,6 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                               <motion.button
                                 type="button"
                                 whileTap={{ scale: 0.95 }}
-                                whileHover={{ y: -1 }}
                                 transition={SPRING_CALM}
                                 onClick={() =>
                                   onSelectSlot({

@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <motion.button
             type="button"
-            whileHover={{ y: -1 }}
+            whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_CALM}
             onClick={onOpenPolicy}
@@ -178,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <motion.button
             type="button"
-            whileHover={{ y: -1 }}
+            whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_CALM}
             onClick={onOpenTutorial}
@@ -191,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <motion.button
             type="button"
-            whileHover={{ y: -1 }}
+            whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_CALM}
             onClick={toggleTheme}
@@ -204,7 +204,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <motion.button
             type="button"
-            whileHover={{ y: -1 }}
+            whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_CALM}
             onClick={toggleLang}
@@ -217,7 +217,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <motion.button
             type="button"
-            whileHover={{ y: -1 }}
+            whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.95 }}
             transition={SPRING_CALM}
             onClick={onOpenAppointments}
@@ -250,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <motion.button
               type="button"
-              whileHover={{ y: -1 }}
+              whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.95 }}
               transition={SPRING_CALM}
               onClick={onOpenAuth}
