@@ -33,7 +33,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
   return (
     <footer
       id="chapter-trust"
-      className="relative scroll-mt-24 overflow-hidden border-t border-white/70 bg-gradient-to-b from-[#edf3f1]/72 via-[#eaf0ee]/80 to-[#e3ece8]/88 pb-28 pt-14 text-clinic-ink backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:from-[#0b1512]/74 dark:via-[#08100d]/82 dark:to-[#060b09]/90 dark:text-[#EEF4F1] lg:pb-14 lg:pt-16"
+      className="relative scroll-mt-24 overflow-hidden border-t border-white/70 bg-gradient-to-b from-[#edf3f1]/94 via-[#eaf0ee]/96 to-[#e3ece8] pb-28 pt-14 text-clinic-ink transition-colors duration-200 dark:border-white/10 dark:from-[#0b1512]/94 dark:via-[#08100d]/96 dark:to-[#060b09] dark:text-[#EEF4F1] lg:pb-14 lg:pt-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">

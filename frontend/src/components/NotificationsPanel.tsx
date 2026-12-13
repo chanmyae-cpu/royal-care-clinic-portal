@@ -199,7 +199,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...SPRING_CALM, delay: Math.min(idx * 0.06, 0.24) }}
-                  className="flex items-center justify-between gap-4 rounded-2xl border border-hairline bg-white/75 p-4 backdrop-blur-md dark:border-white/10 dark:bg-[#0B1411]/80"
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-hairline bg-white/92 p-4 dark:border-white/10 dark:bg-[#0B1411]/92"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

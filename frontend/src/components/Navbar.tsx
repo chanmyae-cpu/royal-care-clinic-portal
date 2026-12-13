@@ -92,10 +92,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary navigation"
-        className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border backdrop-blur-xl transition-all duration-300 sm:gap-2 sm:px-5 sm:py-2 px-3 py-1.5 ${
+        className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border transition-colors duration-200 sm:gap-2 sm:px-5 sm:py-2 px-3 py-1.5 ${
           scrolled
-            ? 'border-clinic-teal/20 bg-white/95 shadow-atelier-lg dark:border-emerald-400/20 dark:bg-[#11201B]/95'
-            : 'border-hairline bg-white/90 shadow-glass dark:border-white/15 dark:bg-[#11201B]/90'
+            ? 'border-clinic-teal/20 bg-white/97 shadow-atelier-lg dark:border-emerald-400/20 dark:bg-[#11201B]/97'
+            : 'border-hairline bg-white/95 shadow-glass dark:border-white/15 dark:bg-[#11201B]/95'
         }`}
       >
         {/* Left: Clean Clinic Wordmark */}
@@ -299,7 +299,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     {/* Android / Mobile Thumb-Zone Bottom Dock (< lg) */}
     <nav
       aria-label="Mobile quick dock"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white/95 px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 shadow-atelier-lg backdrop-blur-xl dark:border-white/15 dark:bg-[#11201B]/95 lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white/97 px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 shadow-atelier-lg dark:border-white/15 dark:bg-[#11201B]/97 lg:hidden"
     >
       <div className="relative mx-auto flex max-w-md items-center justify-around gap-1">
         <motion.button

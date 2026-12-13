@@ -100,7 +100,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
     setExpandedDoctors((prev) => ({ ...prev, [doctorId]: !prev[doctorId] }));
   };
 
-  const renderSlotButton = (doctor: DoctorOut, slot: SlotOut, slotIdx = 0) => {
+  const renderSlotButton = (doctor: DoctorOut, slot: SlotOut) => {
     const isAvailable = slot.status === 'AVAILABLE';
     const isFillingFast = slot.status === 'FILLING_FAST';
     const isBooked = slot.status === 'BOOKED';
@@ -110,14 +110,9 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
 
     if (isClickable) {
       return (
-        <motion.button
+        <button
           key={slot.slot_time}
           type="button"
-          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.03 }}
-          whileTap={{ scale: 0.95 }}
-          transition={{ ...SPRING_CALM, delay: Math.min(slotIdx * 0.015, 0.16) }}
           onClick={() =>
             onSelectSlot({
               doctor,
@@ -128,7 +123,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
           aria-label={`Book ${doctor.name} at ${fmt.full} MMT${
             isFillingFast ? ' (Almost full)' : ''
           }`}
-          className="group relative inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-clinic-teal/25 bg-white/95 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal hover:bg-clinic-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal dark:border-emerald-400/25 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:border-clinic-teal dark:hover:bg-clinic-teal sm:min-h-[44px] sm:px-2 sm:text-xs"
+          className="group relative inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-clinic-teal/25 bg-white/95 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-clinic-ink shadow-sm transition-all duration-150 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:border-clinic-teal hover:bg-clinic-teal hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal dark:border-emerald-400/25 dark:bg-[#192D26] dark:text-[#EEF4F1] dark:hover:border-clinic-teal dark:hover:bg-clinic-teal sm:min-h-[44px] sm:px-2 sm:text-xs"
         >
           <span>{fmt.time12}</span>
           <span className="text-[10px] font-medium opacity-75">{fmt.period}</span>
@@ -138,7 +133,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-clinic-terracotta transition-colors group-hover:bg-white"
             />
           )}
-        </motion.button>
+        </button>
       );
     }
 
@@ -189,7 +184,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             </h2>
           </div>
           <div className="flex items-center gap-3 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-white/90 px-3.5 py-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/90">
+            <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-white/95 px-3.5 py-1.5 shadow-sm dark:border-white/10 dark:bg-[#12211C]/95">
               <span className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400" />
               {t('dirAutoSync')} ·{' '}
               <span className="font-mono tabular-nums">{lastSyncedLabel}</span>
@@ -199,7 +194,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
       </div>
 
       {/* Sticky Glass Filter Bar */}
-      <div className="sticky top-[74px] z-30 border-y border-white/75 bg-white/74 py-3.5 shadow-[0_8px_24px_-12px_rgba(10,10,10,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#09110e]/78 sm:top-[84px] sm:py-4">
+      <div className="sticky top-[74px] z-30 border-y border-white/80 bg-white/95 py-3.5 shadow-[0_8px_24px_-12px_rgba(10,10,10,0.08)] dark:border-white/10 dark:bg-[#09110e]/95 sm:top-[84px] sm:py-4">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -389,9 +384,8 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             </button>
           </div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <AnimatePresence mode="popLayout">
-              {doctors.map((doctor, cardIndex) => {
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {doctors.map((doctor, cardIndex) => {
                 const slotGroups = groupSlotsByPeriod(doctor.slots);
                 const firstOpenOnDay = doctor.slots.find(
                   (s) => s.status === 'AVAILABLE' || s.status === 'FILLING_FAST'
@@ -400,16 +394,14 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                 return (
                   <motion.div
                     key={doctor.id}
-                    layout
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 26, scale: 0.97 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    whileHover={shouldReduceMotion ? undefined : { y: -5 }}
                     transition={{
-                      ...SPRING_CALM,
-                      delay: Math.min(cardIndex * 0.08, 0.32),
+                      duration: 0.35,
+                      delay: Math.min(cardIndex * 0.04, 0.16),
+                      ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="group/doc"
+                    className="group/doc transition-transform duration-200 ease-out hover:-translate-y-1"
                   >
                     <SpotlightBorderCard className="h-full p-5 hover:border-[#00d4a4]/60 dark:hover:border-[#00d4a4]/50 sm:p-7">
                       <div className="flex h-full flex-col justify-between">
@@ -550,7 +542,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                                         {tDaypart(group.daypart)}
                                       </span>
                                       <div className="grid grid-cols-2 gap-1.5 min-[360px]:grid-cols-3 sm:grid-cols-5 sm:gap-2">
-                                        {group.items.map((slot, slotIdx) => renderSlotButton(doctor, slot, slotIdx))}
+                                        {group.items.map((slot) => renderSlotButton(doctor, slot))}
                                       </div>
                                     </div>
                                   ))}
@@ -564,8 +556,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                   </motion.div>
                 );
               })}
-            </AnimatePresence>
-          </motion.div>
+          </div>
         )}
       </div>
     </section>

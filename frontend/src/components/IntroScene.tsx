@@ -125,7 +125,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.03, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9]/62 px-4 py-4 backdrop-blur-[2px] transition-colors duration-300 dark:bg-[#09110e]/64 sm:px-8 sm:py-8"
+          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9]/68 px-4 py-4 transition-colors duration-200 dark:bg-[#09110e]/70 sm:px-8 sm:py-8"
         >
           {/* Floating Spatial Halo Rings layered softly over LiveAmbientCanvas */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -170,14 +170,14 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle Light/Dark theme"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white/85 text-clinic-ink shadow-sm backdrop-blur-md transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C]/90 dark:text-white sm:h-10 sm:w-10"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-white/95 text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C]/95 dark:text-white sm:h-10 sm:w-10"
               >
                 {theme === 'dark' ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4" />}
               </button>
               <button
                 type="button"
                 onClick={toggleLang}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-white/85 px-3 text-xs font-semibold text-clinic-ink shadow-sm backdrop-blur-md transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C]/90 dark:text-white sm:h-10 sm:px-3.5"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-white/95 px-3 text-xs font-semibold text-clinic-ink shadow-sm transition-colors hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C]/95 dark:text-white sm:h-10 sm:px-3.5"
               >
                 <Languages className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
                 <span>{lang === 'en' ? 'မြန်မာ' : 'EN'}</span>
@@ -219,7 +219,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
                     : { y: [0, -6, 0], scale: [1, 1.03, 1] }
                 }
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative flex h-20 w-20 items-center justify-center rounded-full border border-hairline bg-white/95 shadow-atelier-xl backdrop-blur-xl dark:border-white/15 dark:bg-[#12211C]/95 sm:h-32 sm:w-32"
+                className="relative flex h-20 w-20 items-center justify-center rounded-full border border-hairline bg-white/96 shadow-atelier-xl dark:border-white/15 dark:bg-[#12211C]/96 sm:h-32 sm:w-32"
               >
                 <ClinicLogo size="lg" />
               </motion.div>

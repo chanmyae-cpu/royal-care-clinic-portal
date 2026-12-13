@@ -473,7 +473,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
 
       {/* Clean 3-Stat Queue Overview */}
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:gap-5">
-        <SpotlightBorderCard className="bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-6">
+        <SpotlightBorderCard className="bg-white/94 p-5 dark:bg-[#12211C]/94 sm:p-6">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             {t('staffKpiWaiting')}
           </span>
@@ -485,7 +485,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           </div>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-6">
+        <SpotlightBorderCard className="bg-white/94 p-5 dark:bg-[#12211C]/94 sm:p-6">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             {t('staffKpiCompleted')}
           </span>
@@ -497,7 +497,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
           </div>
         </SpotlightBorderCard>
 
-        <SpotlightBorderCard className="bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-6">
+        <SpotlightBorderCard className="bg-white/94 p-5 dark:bg-[#12211C]/94 sm:p-6">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             {t('staffKpiOpen')}
           </span>
@@ -618,7 +618,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
       )}
 
       {/* Filter & Search Bar */}
-      <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white/90 p-5 shadow-atelier backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/90">
+      <div className="mt-7 space-y-4 rounded-3xl border border-hairline bg-white/94 p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C]/94">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {/* Search by Patient Name or RCC Code */}
@@ -811,7 +811,7 @@ export const StaffWorkspace: React.FC<StaffWorkspaceProps> = ({
         watermarkText={`ROYAL CARE CLINIC · CONFIDENTIAL`}
         className="mt-6 rounded-3xl"
       >
-      <div className="overflow-hidden rounded-3xl border border-hairline bg-white/95 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/95">
+      <div className="overflow-hidden rounded-3xl border border-hairline bg-white/96 shadow-atelier dark:border-white/10 dark:bg-[#12211C]/96">
         <div className="flex items-center justify-between border-b border-hairline px-6 py-4 dark:border-white/10">
           <span className="text-xs font-semibold text-clinic-slate dark:text-[#9BB2A9]">
             Showing {filteredRows.length} slot{filteredRows.length === 1 ? '' : 's'} · Patient names redacted (PT-ID only)

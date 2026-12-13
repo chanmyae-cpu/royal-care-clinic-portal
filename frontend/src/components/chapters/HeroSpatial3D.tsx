@@ -221,7 +221,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }}
                 transition={{ ...SPRING_CALM, delay: 0.34 + idx * 0.08 }}
-                className={`${pill.extraClass} items-center gap-1.5 rounded-full border border-white/80 bg-white/78 px-3 py-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/75`}
+                className={`${pill.extraClass} items-center gap-1.5 rounded-full border border-white/85 bg-white/90 px-3 py-1.5 shadow-sm dark:border-white/10 dark:bg-[#12211C]/90`}
               >
                 {pill.icon}
                 {pill.label}
@@ -291,7 +291,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                     initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ ...SPRING_CALM, delay: 0.24 }}
-                    className="spatial-pop-sm mt-5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-white/85 px-3.5 py-3 backdrop-blur-md dark:border-white/10 dark:bg-[#0B1411]/85 sm:mt-6 sm:px-4 sm:py-4"
+                    className="spatial-pop-sm mt-5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-hairline bg-white/95 px-3.5 py-3 dark:border-white/10 dark:bg-[#0B1411]/95 sm:mt-6 sm:px-4 sm:py-4"
                   >
                     <div className="min-w-0">
                       <span className="block text-[11px] font-medium text-clinic-slate dark:text-[#9BB2A9]">

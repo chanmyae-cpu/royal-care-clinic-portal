@@ -177,18 +177,18 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                 aria-labelledby={controlId}
                 initial={{
                   opacity: 0,
-                  y: menuPos.placement === 'top' ? 8 : -8,
-                  scale: 0.96,
+                  y: menuPos.placement === 'top' ? 6 : -6,
+                  scale: 0.97,
                 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{
                   opacity: 0,
-                  y: menuPos.placement === 'top' ? 6 : -6,
-                  scale: 0.97,
+                  y: menuPos.placement === 'top' ? 4 : -4,
+                  scale: 0.98,
                   pointerEvents: 'none',
-                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.11, ease: [0.22, 1, 0.36, 1] },
                 }}
-                transition={SPRING_CALM}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   position: 'fixed',
                   top: menuPos.top,
@@ -199,25 +199,20 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                 }}
                 className={`atelier-scroll overflow-y-auto overscroll-contain rounded-2xl border border-[#00b48a]/35 bg-white p-1.5 shadow-[0_24px_64px_-12px_rgba(10,10,10,0.28),0_0_0_1px_rgba(0,212,164,0.12)] dark:border-[#00d4a4]/35 dark:bg-[#0d1c16] dark:shadow-[0_28px_70px_-10px_rgba(0,0,0,0.75),0_0_0_1px_rgba(0,212,164,0.18)] ${menuClassName}`}
               >
-                {options.map((opt, idx) => {
+                {options.map((opt) => {
                   const isSelected = opt.value === value;
                   return (
-                    <motion.button
+                    <button
                       key={opt.value}
                       type="button"
                       role="option"
                       aria-selected={isSelected}
                       disabled={opt.disabled}
-                      initial={{ opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.16, delay: Math.min(idx * 0.015, 0.12) }}
-                      whileHover={opt.disabled ? undefined : { x: 2 }}
-                      whileTap={opt.disabled ? undefined : { scale: 0.985 }}
                       onClick={() => {
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                      className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-all duration-100 ease-out hover:translate-x-0.5 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-45 ${
                         isSelected
                           ? 'bg-clinic-teal text-white shadow-sm'
                           : 'text-clinic-ink hover:bg-clinic-sage/75 dark:text-[#EEF4F1] dark:hover:bg-[#192D26]'
@@ -242,7 +237,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
                           <Check className="h-3 w-3" />
                         </span>
                       )}
-                    </motion.button>
+                    </button>
                   );
                 })}
               </motion.div>

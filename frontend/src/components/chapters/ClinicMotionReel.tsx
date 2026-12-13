@@ -629,11 +629,11 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
 
             {/* Clean Scene Counter + Prev/Next */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex min-h-[38px] items-center rounded-full border border-hairline bg-white/85 px-3.5 font-mono text-xs font-bold tabular-nums text-clinic-ink shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#12211C]/85 dark:text-[#EEF4F1]">
+              <span className="inline-flex min-h-[38px] items-center rounded-full border border-hairline bg-white/95 px-3.5 font-mono text-xs font-bold tabular-nums text-clinic-ink shadow-sm dark:border-white/15 dark:bg-[#12211C]/95 dark:text-[#EEF4F1]">
                 {activeScene + 1} / {SCENES.length}
               </span>
 
-              <div className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/85 p-1 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#12211C]/85">
+              <div className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/95 p-1 shadow-sm dark:border-white/15 dark:bg-[#12211C]/95">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.9 }}
