@@ -204,6 +204,7 @@ export const App: React.FC = () => {
 
   const handleExitIntro = () => {
     setIntroOpen(false);
+    window.dispatchEvent(new CustomEvent('rcc:view-shift', { detail: 'patient' }));
     try {
       if (localStorage.getItem('rcc_tutorial_seen_v1') !== '1') {
         localStorage.setItem('rcc_tutorial_seen_v1', '1');
@@ -217,6 +218,7 @@ export const App: React.FC = () => {
 
   const handleSwitchView = (nextView: AppViewMode) => {
     setActiveView(nextView);
+    window.dispatchEvent(new CustomEvent('rcc:view-shift', { detail: nextView }));
     if (nextView === 'calendar' || nextView === 'notifications') {
       setCalendarRefreshSignal((n) => n + 1);
     }
@@ -285,7 +287,7 @@ export const App: React.FC = () => {
   }, [introOpen, policyOpen, authOpen, tutorialOpen, appointmentsOpen, bookingTarget]);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div
         className={`relative bg-[#f8faf9] mint-canvas-dots text-clinic-ink transition-colors duration-300 dark:bg-[#09110e] dark:text-[#EEF4F1] ${
           introOpen ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
@@ -353,10 +355,9 @@ export const App: React.FC = () => {
           {activeView === 'admin' && user?.role === 'ADMIN' ? (
             <motion.div
               key="view-admin"
-              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="will-change-transform"
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             >
               <AdminWorkspace
                 user={user}
@@ -375,10 +376,9 @@ export const App: React.FC = () => {
             (user?.role === 'DOCTOR' || user?.role === 'STAFF' || user?.role === 'ADMIN') ? (
             <motion.div
               key="view-staff"
-              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="will-change-transform"
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             >
               <StaffWorkspace
                 user={user}
@@ -398,10 +398,10 @@ export const App: React.FC = () => {
           ) : activeView === 'calendar' ? (
             <motion.main
               key="view-calendar"
-              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="relative pt-24 will-change-transform sm:pt-28"
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="relative pt-24 sm:pt-28"
             >
               <VisualCalendarPanel
                 user={user}
@@ -412,6 +412,7 @@ export const App: React.FC = () => {
                 onNotificationMutated={() => setCalendarRefreshSignal((n) => n + 1)}
                 onBookOnDate={(dateIso) => {
                   setSelectedDate(dateIso);
+                  window.dispatchEvent(new CustomEvent('rcc:view-shift', { detail: 'patient' }));
                   setActiveView('patient');
                   window.setTimeout(() => {
                     document.getElementById('chapter-directory')?.scrollIntoView({ behavior: 'smooth' });
@@ -422,10 +423,10 @@ export const App: React.FC = () => {
           ) : activeView === 'notifications' ? (
             <motion.main
               key="view-notifications"
-              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="relative pt-24 will-change-transform sm:pt-28"
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="relative pt-24 sm:pt-28"
             >
               <NotificationsPanel
                 user={user}
@@ -438,10 +439,9 @@ export const App: React.FC = () => {
           ) : (
             <motion.main
               key="view-patient"
-              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              initial={{ opacity: 0, y: 18, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="will-change-transform"
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             >
               <HeroSpatial3D
                 meta={meta}

@@ -3,9 +3,9 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
@@ -13,11 +13,18 @@ import { useAppSettings } from '../../contexts/AppSettingsContext';
 export const SPRING_CALM = {
   type: 'spring' as const,
   stiffness: 240,
-  damping: 28,
-  mass: 0.85,
+  damping: 26,
+  mass: 0.82,
 };
 
-const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const SPRING_SNAPPY = {
+  type: 'spring' as const,
+  stiffness: 340,
+  damping: 28,
+  mass: 0.65,
+};
+
+export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 function useIsCoarsePointer(): boolean {
   const [isCoarse, setIsCoarse] = useState(false);
@@ -49,7 +56,7 @@ export const MaskedTextReveal: React.FC<MaskedTextRevealProps> = ({
   delay = 0,
   once = true,
 }) => {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   return (
     <div className={className}>
@@ -59,16 +66,16 @@ export const MaskedTextReveal: React.FC<MaskedTextRevealProps> = ({
           className={`block overflow-hidden py-[0.14em] -my-[0.08em] ${lineClassName}`}
         >
           <motion.span
-            className="block will-change-transform"
-            initial={shouldReduceMotion ? { y: '0%', opacity: 1 } : { y: '105%', opacity: 0.01 }}
+            className="block"
+            initial={shouldReduceMotion ? { y: '0%', opacity: 1 } : { y: '108%', opacity: 0.01 }}
             whileInView={{ y: '0%', opacity: 1 }}
             viewport={{ once, amount: 'some' }}
             transition={
               shouldReduceMotion
                 ? { duration: 0 }
                 : {
-                    duration: 0.78,
-                    delay: delay + index * 0.065,
+                    duration: 0.76,
+                    delay: delay + index * 0.08,
                     ease: EDITORIAL_EASE,
                   }
             }
@@ -81,38 +88,130 @@ export const MaskedTextReveal: React.FC<MaskedTextRevealProps> = ({
   );
 };
 
+interface SpatialRevealProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  yOffset?: number;
+  once?: boolean;
+}
+
+/**
+ * Antigravity Y-axis floating depth entrance:
+ * Elements glide gently upward out of subtle 3D perspective as they enter viewport.
+ */
+export const SpatialReveal: React.FC<SpatialRevealProps> = ({
+  children,
+  className = '',
+  delay = 0,
+  yOffset = 22,
+  once = true,
+}) => {
+  const shouldReduceMotion = false;
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <div style={{ perspective: '1100px' }} className={className}>
+      <motion.div
+        initial={{ opacity: 0, y: yOffset, scale: 0.975, rotateX: 4 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+        viewport={{ once, amount: 0.12 }}
+        transition={{
+          duration: 0.62,
+          delay,
+          ease: EDITORIAL_EASE,
+        }}
+        className="h-full w-full"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+interface ParallaxFloatProps {
+  children: React.ReactNode;
+  className?: string;
+  offset?: number;
+}
+
+/**
+ * Scroll-linked vertical parallax wrapper for foreground/background 3D depth separation.
+ */
+export const ParallaxFloat: React.FC<ParallaxFloatProps> = ({
+  children,
+  className = '',
+  offset = 24,
+}) => {
+  const { spatialFx } = useAppSettings();
+  const shouldReduceMotion = false;
+  const isCoarsePointer = useIsCoarsePointer();
+  const ref = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const rawY = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+  const smoothY = useSpring(rawY, { stiffness: 150, damping: 28, mass: 0.45 });
+
+  const disabled = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer;
+
+  return (
+    <div ref={ref} className={className}>
+      <motion.div style={disabled ? undefined : { y: smoothY }} className="h-full w-full">
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
 interface SpatialTiltCardProps {
   children: React.ReactNode;
   className?: string;
   maxTilt?: number;
+  lift?: number;
   sheenColor?: string;
 }
 
 export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
   children,
   className = '',
-  maxTilt = 10,
-  sheenColor = 'rgba(255, 255, 255, 0.45)',
+  maxTilt = 9,
+  lift = 4,
+  sheenColor = 'rgba(255, 255, 255, 0.42)',
 }) => {
   const { spatialFx } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const isCoarsePointer = useIsCoarsePointer();
   const disableTilt = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer;
   const containerRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
+  const rawLift = useMotionValue(0);
   const pointerX = useMotionValue(50);
   const pointerY = useMotionValue(50);
   const sheenOpacity = useMotionValue(0);
 
-  const springConfig = { stiffness: 220, damping: 24, mass: 0.8 };
+  const springConfig = { stiffness: 230, damping: 24, mass: 0.78 };
   const rotateX = useSpring(rawRotateX, springConfig);
   const rotateY = useSpring(rawRotateY, springConfig);
+  const translateY = useSpring(rawLift, springConfig);
   const smoothSheen = useSpring(sheenOpacity, { stiffness: 260, damping: 30 });
 
-  const sheenBackground = useMotionTemplate`radial-gradient(420px circle at ${pointerX}% ${pointerY}%, ${sheenColor}, transparent 65%)`;
-  const borderSheen = useMotionTemplate`radial-gradient(280px circle at ${pointerX}% ${pointerY}%, rgba(15, 118, 110, 0.35), transparent 60%)`;
+  const sheenBackground = useMotionTemplate`radial-gradient(440px circle at ${pointerX}% ${pointerY}%, ${sheenColor}, transparent 66%)`;
+  const borderSheen = useMotionTemplate`radial-gradient(300px circle at ${pointerX}% ${pointerY}%, rgba(0, 212, 164, 0.55), transparent 62%)`;
+
+  const handlePointerEnter = () => {
+    if (disableTilt) return;
+    setActive(true);
+    rawLift.set(-lift);
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disableTilt || !containerRef.current) return;
@@ -129,14 +228,17 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
   };
 
   const handlePointerLeave = () => {
+    setActive(false);
     rawRotateX.set(0);
     rawRotateY.set(0);
+    rawLift.set(0);
     sheenOpacity.set(0);
   };
 
   return (
     <div
       ref={containerRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ perspective: disableTilt ? undefined : '1200px' }}
@@ -146,9 +248,11 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
         style={{
           rotateX: disableTilt ? 0 : rotateX,
           rotateY: disableTilt ? 0 : rotateY,
+          y: disableTilt ? 0 : translateY,
           transformStyle: disableTilt ? undefined : 'preserve-3d',
+          willChange: active ? 'transform' : 'auto',
         }}
-        className="relative h-full w-full will-change-transform"
+        className="relative h-full w-full"
       >
         {children}
 
@@ -168,7 +272,7 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
                   'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                 WebkitMaskComposite: 'xor',
                 maskComposite: 'exclude',
-                padding: '1px',
+                padding: '1.5px',
               }}
               className="pointer-events-none absolute inset-0 rounded-[inherit]"
             />
@@ -201,7 +305,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   ariaLabel,
 }) => {
   const { spatialFx } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const isCoarsePointer = useIsCoarsePointer();
   const disableMagnet = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer || disabled;
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -209,8 +313,8 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const x = useSpring(rawX, { stiffness: 300, damping: 24, mass: 0.6 });
-  const y = useSpring(rawY, { stiffness: 300, damping: 24, mass: 0.6 });
+  const x = useSpring(rawX, { stiffness: 320, damping: 22, mass: 0.55 });
+  const y = useSpring(rawY, { stiffness: 320, damping: 22, mass: 0.55 });
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (disableMagnet || !buttonRef.current) return;
@@ -252,10 +356,14 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       onPointerMove={handlePointerMove}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={handlePointerLeave}
-      style={{ x: disableMagnet ? 0 : x, y: disableMagnet ? 0 : y }}
-      whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.97 }}
-      transition={SPRING_CALM}
-      className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
+      style={{
+        x: disableMagnet ? 0 : x,
+        y: disableMagnet ? 0 : y,
+        willChange: hovered && !disableMagnet ? 'transform' : 'auto',
+      }}
+      whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.96 }}
+      transition={SPRING_SNAPPY}
+      className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d4a4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
     >
       {(variant === 'primary' || variant === 'mint' || variant === 'obsidian') &&
         !shouldReduceMotion &&
@@ -263,9 +371,9 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
         <motion.span
           aria-hidden="true"
           initial={{ x: '-140%' }}
-          animate={hovered ? { x: '160%' } : { x: '-140%' }}
-          transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+          animate={hovered ? { x: '165%' } : { x: '-140%' }}
+          transition={{ duration: 0.62, ease: EDITORIAL_EASE }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
         />
       )}
       <span className="relative z-10">{children}</span>
@@ -306,79 +414,112 @@ interface SpotlightBorderCardProps {
   children: React.ReactNode;
   variant?: 'alabaster' | 'obsidian';
   className?: string;
+  enableMicroTilt?: boolean;
 }
 
 export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
   children,
   variant = 'alabaster',
   className = '',
+  enableMicroTilt = true,
 }) => {
   const { spatialFx } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const isCoarsePointer = useIsCoarsePointer();
   const disableSpotlight = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer;
   const cardRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
 
   const mouseX = useMotionValue(-300);
   const mouseY = useMotionValue(-300);
   const opacity = useMotionValue(0);
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+
   const smoothOpacity = useSpring(opacity, { stiffness: 250, damping: 28 });
+  const rotateX = useSpring(rawRx, { stiffness: 210, damping: 26, mass: 0.75 });
+  const rotateY = useSpring(rawRy, { stiffness: 210, damping: 26, mass: 0.75 });
 
   const isDark = variant === 'obsidian';
-  const surfaceGlow = useMotionTemplate`radial-gradient(360px circle at ${mouseX}px ${mouseY}px, ${
-    isDark ? 'rgba(230, 244, 241, 0.08)' : 'rgba(15, 118, 110, 0.055)'
-  }, transparent 70%)`;
+  const surfaceGlow = useMotionTemplate`radial-gradient(380px circle at ${mouseX}px ${mouseY}px, ${
+    isDark ? 'rgba(0, 212, 164, 0.11)' : 'rgba(0, 212, 164, 0.08)'
+  }, transparent 68%)`;
 
-  const borderGlow = useMotionTemplate`radial-gradient(240px circle at ${mouseX}px ${mouseY}px, ${
-    isDark ? 'rgba(230, 244, 241, 0.36)' : 'rgba(15, 118, 110, 0.42)'
-  }, transparent 70%)`;
+  const borderGlow = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, ${
+    isDark ? 'rgba(124, 235, 203, 0.45)' : 'rgba(0, 180, 138, 0.58)'
+  }, transparent 65%)`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disableSpotlight || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
+    if (!rect.width || !rect.height) return;
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    mouseX.set(relX);
+    mouseY.set(relY);
     opacity.set(1);
+
+    if (enableMicroTilt) {
+      const xNorm = relX / rect.width;
+      const yNorm = relY / rect.height;
+      rawRx.set((0.5 - yNorm) * 4.2);
+      rawRy.set((xNorm - 0.5) * 4.2);
+    }
+  };
+
+  const handlePointerEnter = () => {
+    if (!disableSpotlight) setHovered(true);
   };
 
   const handlePointerLeave = () => {
+    setHovered(false);
     opacity.set(0);
+    rawRx.set(0);
+    rawRy.set(0);
   };
 
   return (
-    <div
-      ref={cardRef}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className={`relative rounded-3xl border transition-shadow duration-300 ${
-        isDark
-          ? 'border-obsidian-hairline bg-[#13221D] text-clinic-canvas'
-          : 'border-hairline bg-clinic-surface text-clinic-ink shadow-atelier dark:border-obsidian-hairline dark:bg-[#12211C] dark:text-[#EEF4F1]'
-      } ${className}`}
-    >
-      {!disableSpotlight && (
-        <>
-          <motion.div
-            aria-hidden="true"
-            style={{ background: surfaceGlow, opacity: smoothOpacity }}
-            className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          />
-          <motion.div
-            aria-hidden="true"
-            style={{
-              background: borderGlow,
-              opacity: smoothOpacity,
-              WebkitMask:
-                'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-              WebkitMaskComposite: 'xor',
-              maskComposite: 'exclude',
-              padding: '1px',
-            }}
-            className="pointer-events-none absolute inset-0 rounded-[inherit]"
-          />
-        </>
-      )}
-      <div className="relative z-10 h-full">{children}</div>
+    <div style={{ perspective: disableSpotlight ? undefined : '1200px' }} className="h-full">
+      <motion.div
+        ref={cardRef}
+        onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={{
+          rotateX: disableSpotlight || !enableMicroTilt ? 0 : rotateX,
+          rotateY: disableSpotlight || !enableMicroTilt ? 0 : rotateY,
+          willChange: hovered ? 'transform' : 'auto',
+        }}
+        className={`relative rounded-3xl border transition-colors duration-300 ${
+          isDark
+            ? 'border-obsidian-hairline bg-[#101F1A]/88 text-clinic-canvas backdrop-blur-xl'
+            : 'border-white/75 bg-white/82 text-clinic-ink shadow-atelier backdrop-blur-xl dark:border-obsidian-hairline dark:bg-[#0e1e18]/84 dark:text-[#EEF4F1]'
+        } ${className}`}
+      >
+        {!disableSpotlight && (
+          <>
+            <motion.div
+              aria-hidden="true"
+              style={{ background: surfaceGlow, opacity: smoothOpacity }}
+              className="pointer-events-none absolute inset-0 rounded-[inherit]"
+            />
+            <motion.div
+              aria-hidden="true"
+              style={{
+                background: borderGlow,
+                opacity: smoothOpacity,
+                WebkitMask:
+                  'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                WebkitMaskComposite: 'xor',
+                maskComposite: 'exclude',
+                padding: '1.5px',
+              }}
+              className="pointer-events-none absolute inset-0 rounded-[inherit]"
+            />
+          </>
+        )}
+        <div className="relative z-10 h-full">{children}</div>
+      </motion.div>
     </div>
   );
 };
@@ -394,7 +535,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   className = '',
   suffix = '',
 }) => {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const motionVal = useMotionValue(value);
   const springVal = useSpring(motionVal, { stiffness: 180, damping: 24, mass: 0.7 });
   const [displayValue, setDisplayValue] = useState<number>(value);
@@ -425,7 +566,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
 
 export const ScrollProgressBar: React.FC = () => {
   const { spatialFx } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -451,7 +592,7 @@ export const FloatingStage: React.FC<{
   duration?: number;
 }> = ({ children, className = '', amplitude = 6, duration = 5.6 }) => {
   const { spatialFx } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const isCoarsePointer = useIsCoarsePointer();
 
   if (!spatialFx || shouldReduceMotion || isCoarsePointer) {
@@ -460,7 +601,10 @@ export const FloatingStage: React.FC<{
 
   return (
     <motion.div
-      animate={{ y: [0, -amplitude, 0] }}
+      animate={{
+        y: [0, -amplitude, 0],
+        rotateZ: [-0.35, 0.35, -0.35],
+      }}
       transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
       className={className}
     >

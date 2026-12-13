@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'framer-motion';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 
 interface WaterRipple {
@@ -15,8 +15,7 @@ interface WaterRipple {
  */
 export const PointerEffects: React.FC = () => {
   const { spatialFx } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
-  const fxEnabled = spatialFx && !shouldReduceMotion;
+  const fxEnabled = spatialFx;
   const [isFineMouse, setIsFineMouse] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(false);
   const [pressing, setPressing] = useState(false);

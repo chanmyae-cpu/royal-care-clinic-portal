@@ -1,9 +1,9 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Clock, MapPin, PhoneCall, Scale, ShieldCheck } from 'lucide-react';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta } from '../../types/clinic';
-import { MagneticButton, MaskedTextReveal, SPRING_CALM } from '../motion/Primitives';
+import { MagneticButton, MaskedTextReveal, SPRING_CALM, SpatialReveal } from '../motion/Primitives';
 
 interface TrustFooterProps {
   meta: ClinicMeta | null;
@@ -28,12 +28,12 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
   onOpenPolicy,
 }) => {
   const { t, tSpecialty } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   return (
     <footer
       id="chapter-trust"
-      className="relative scroll-mt-24 overflow-hidden border-t border-hairline bg-gradient-to-b from-[#edf3f1]/90 via-[#eaf0ee]/95 to-[#e3ece8] pb-28 pt-14 text-clinic-ink transition-colors duration-300 dark:border-white/10 dark:from-[#0b1512] dark:via-[#08100d] dark:to-[#060b09] dark:text-[#EEF4F1] lg:pb-14 lg:pt-16"
+      className="relative scroll-mt-24 overflow-hidden border-t border-white/70 bg-gradient-to-b from-[#edf3f1]/72 via-[#eaf0ee]/80 to-[#e3ece8]/88 pb-28 pt-14 text-clinic-ink backdrop-blur-xl transition-colors duration-300 dark:border-white/10 dark:from-[#0b1512]/74 dark:via-[#08100d]/82 dark:to-[#060b09]/90 dark:text-[#EEF4F1] lg:pb-14 lg:pt-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -69,49 +69,45 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
         </div>
 
         {/* Clean Essential Clinic Information */}
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={SPRING_CALM}
-          className="mint-glass-panel mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-white/80 p-6 dark:border-white/10 md:grid-cols-3"
-        >
-          <div className="group flex items-start gap-3">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
-            <div>
-              <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-                {t('clinicName')}
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-clinic-slate dark:text-[#9BB2A9]">
-                {meta?.address || 'Chanayethazan Township, Mandalay'}
-              </p>
+        <SpatialReveal delay={0.06}>
+          <div className="mint-glass-panel mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-white/80 p-6 dark:border-white/10 md:grid-cols-3">
+            <div className="group flex items-start gap-3">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
+              <div>
+                <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+                  {t('clinicName')}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-clinic-slate dark:text-[#9BB2A9]">
+                  {meta?.address || 'Chanayethazan Township, Mandalay'}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="group flex items-start gap-3">
-            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
-            <div>
-              <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-                {t('footerVisitHours')}
-              </p>
-              <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
-                {meta?.hours || '8:00 AM – 8:00 PM MMT'}
-              </p>
+            <div className="group flex items-start gap-3">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
+              <div>
+                <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+                  {t('footerVisitHours')}
+                </p>
+                <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
+                  {meta?.hours || '8:00 AM – 8:00 PM MMT'}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="group flex items-start gap-3">
-            <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
-            <div>
-              <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
-                {t('footerHotlineLabel')}
-              </p>
-              <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
-                {meta?.reception_hotline || '+95 9 123 456 789'}
-              </p>
+            <div className="group flex items-start gap-3">
+              <PhoneCall className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />
+              <div>
+                <p className="text-xs font-semibold text-clinic-ink dark:text-[#EEF4F1]">
+                  {t('footerHotlineLabel')}
+                </p>
+                <p className="mt-1 font-mono text-xs tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
+                  {meta?.reception_hotline || '+95 9 123 456 789'}
+                </p>
+              </div>
             </div>
           </div>
-        </motion.div>
+        </SpatialReveal>
 
         {/* Minimal Department Links + Copyright */}
         <div className="mt-8 flex flex-col justify-between gap-4 border-t border-hairline pt-6 dark:border-white/10 sm:flex-row sm:items-center">

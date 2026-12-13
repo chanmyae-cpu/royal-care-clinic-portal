@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Bell,
   BellOff,
@@ -21,7 +21,7 @@ import type {
   DoctorOut,
   UserProfile,
 } from '../types/clinic';
-import { SPRING_CALM } from './motion/Primitives';
+import { MagneticButton, SPRING_CALM, SpatialReveal } from './motion/Primitives';
 import { AnimatedSelect } from './ui/AnimatedSelect';
 
 interface VisualCalendarPanelProps {
@@ -75,7 +75,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
   onNotificationMutated,
 }) => {
   const { t, lang, tSpecialty } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const [monthIso, setMonthIso] = useState<string>(() => currentMonthIso());
   const [filterDoctorId, setFilterDoctorId] = useState<string>('ALL');
   const [data, setData] = useState<CalendarMonthResponse | null>(null);
@@ -291,7 +291,8 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
 
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Monthly Grid */}
-        <div className="mint-glass-panel rounded-3xl border border-white/80 p-3.5 dark:border-white/10 sm:p-6 lg:col-span-7">
+        <SpatialReveal delay={0.04} className="lg:col-span-7">
+        <div className="mint-glass-panel h-full rounded-3xl border border-white/80 p-3.5 dark:border-white/10 sm:p-6">
           <div className="grid grid-cols-7 gap-1 pb-3 text-center sm:gap-1.5">
             {weekdayLabels.map((wd, idx) => (
               <div
@@ -309,7 +310,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
               {Array.from({ length: 35 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-14 animate-pulse rounded-xl bg-clinic-canvas dark:bg-[#192D26] sm:h-20 sm:rounded-2xl"
+                  className="mint-shimmer h-14 rounded-xl bg-white/70 dark:bg-[#192D26]/70 sm:h-20 sm:rounded-2xl"
                 />
               ))}
             </div>
@@ -416,9 +417,11 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
             </div>
           )}
         </div>
+        </SpatialReveal>
 
         {/* Right: Selected Day Details + Date Notification ON/OFF Switch */}
-        <div className="mint-glass-panel rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-6 lg:col-span-5">
+        <SpatialReveal delay={0.12} className="lg:col-span-5">
+        <div className="mint-glass-panel h-full rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-6">
           {selectedDay ? (
             <motion.div
               key={selectedDay.date}
@@ -570,24 +573,21 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                   selectedDay.date >= data.today_mmt &&
                   selectedDay.open_slots_count > 0 &&
                   (!user || user.role === 'PATIENT') && (
-                    <motion.button
-                      type="button"
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={SPRING_CALM}
+                    <MagneticButton
+                      variant="mint"
                       onClick={() => onBookOnDate(selectedDay.date)}
-                      className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-clinic-teal px-5 text-sm font-semibold text-white shadow-atelier transition-colors hover:bg-clinic-teal-hover"
+                      className="w-full"
                     >
                       {t('calBookOnDate')}
-                    </motion.button>
+                    </MagneticButton>
                   )}
             </motion.div>
           ) : loading ? (
             <div className="space-y-4 py-2">
-              <div className="h-5 w-32 animate-pulse rounded-full bg-clinic-canvas dark:bg-[#192D26]" />
-              <div className="h-8 w-52 animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]" />
-              <div className="h-24 w-full animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]" />
-              <div className="h-24 w-full animate-pulse rounded-2xl bg-clinic-canvas dark:bg-[#192D26]" />
+              <div className="mint-shimmer h-5 w-32 rounded-full bg-white/70 dark:bg-[#192D26]/70" />
+              <div className="mint-shimmer h-8 w-52 rounded-2xl bg-white/70 dark:bg-[#192D26]/70" />
+              <div className="mint-shimmer h-24 w-full rounded-2xl bg-white/70 dark:bg-[#192D26]/70" />
+              <div className="mint-shimmer h-24 w-full rounded-2xl bg-white/70 dark:bg-[#192D26]/70" />
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
@@ -607,6 +607,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
             </div>
           )}
         </div>
+        </SpatialReveal>
       </div>
     </section>
   );

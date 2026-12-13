@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   motion,
   useInView,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -193,7 +192,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
   onOpenCalendar,
 }) => {
   const { lang, spatialFx, tSpecialty } = useAppSettings();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const fxActive = spatialFx && !shouldReduceMotion;
 
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -777,13 +776,22 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             </div>
 
             {/* Right Interactive 3D Tilted Visual Showcase Card */}
-            <div className="lg:col-span-6" style={{ perspective: '1200px' }}>
-              <SpatialTiltCard maxTilt={6} className="h-full w-full">
-                <div className="mint-glass-panel relative flex h-full flex-col justify-center overflow-hidden rounded-3xl border border-[#00d4a4]/45 p-5 shadow-mockup dark:border-[#00d4a4]/35 sm:p-8">
-                  {/* Soft Dynamic Chapter Aura Glow */}
-                  <div
+            <div className="lg:col-span-6" style={{ perspective: '1300px' }}>
+              <SpatialTiltCard maxTilt={7} lift={5} className="h-full w-full rounded-3xl">
+                <div className="mint-glass-panel relative flex h-full flex-col justify-center overflow-hidden rounded-3xl border-2 border-[#00d4a4]/45 p-5 shadow-mockup dark:border-[#00d4a4]/35 sm:p-8">
+                  {/* Soft Dynamic Chapter Aura Glow shifting gently per scene */}
+                  <motion.div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#00d4a4]/16 blur-3xl dark:bg-[#00d4a4]/14"
+                    animate={
+                      fxActive
+                        ? {
+                            x: [0, activeScene % 2 === 0 ? -18 : 22],
+                            y: [0, activeScene >= 2 ? 26 : -10],
+                          }
+                        : undefined
+                    }
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-[#00d4a4]/20 blur-3xl dark:bg-[#00d4a4]/16"
                   />
                   <motion.div
                     key={`visual-${activeScene}`}
@@ -791,14 +799,14 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                       fxActive
                         ? {
                             opacity: 0,
-                            x: direction * 34,
-                            rotateY: direction * -7,
-                            scale: 0.95,
+                            x: direction * 40,
+                            rotateY: direction * -10,
+                            scale: 0.94,
                           }
                         : false
                     }
                     animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
-                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ type: 'spring', stiffness: 230, damping: 25, mass: 0.78 }}
                     className="relative z-10"
                   >
                     {renderSceneVisual()}

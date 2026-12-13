@@ -5,7 +5,7 @@ import { ApiError, clinicApi, formatMmtDateChip } from '../lib/api';
 import { formatTime12h } from '../lib/timeFormat';
 import { useAppSettings } from '../contexts/AppSettingsContext';
 import type { NotificationsOverviewResponse, UserProfile } from '../types/clinic';
-import { SPRING_CALM } from './motion/Primitives';
+import { MagneticButton, SPRING_CALM, SpatialReveal, SpatialTiltCard } from './motion/Primitives';
 
 interface NotificationsPanelProps {
   user: UserProfile | null;
@@ -96,24 +96,26 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
   if (!user) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <div className="rounded-3xl border border-hairline bg-white p-8 text-center shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-10">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-emerald-300">
-            <Lock className="h-5 w-5" />
-          </div>
-          <h2 className="mt-4 font-display text-2xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
-            {t('notifSignInTitle')}
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-clinic-slate dark:text-[#9BB2A9]">
-            {t('notifSignInDesc')}
-          </p>
-          <button
-            type="button"
-            onClick={onOpenSignIn}
-            className="mt-6 inline-flex min-h-[46px] items-center rounded-full bg-clinic-teal px-7 text-sm font-semibold text-white transition-colors hover:bg-clinic-teal-hover"
-          >
-            {t('navSignIn')}
-          </button>
-        </div>
+        <SpatialReveal>
+          <SpatialTiltCard maxTilt={5} className="rounded-3xl">
+            <div className="mint-glass-panel rounded-3xl border border-white/80 p-8 text-center dark:border-white/15 sm:p-10">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-clinic-sage text-clinic-sage-ink dark:bg-emerald-950/70 dark:text-[#00d4a4]">
+                <Lock className="h-5 w-5" />
+              </div>
+              <h2 className="mt-4 font-display text-2xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
+                {t('notifSignInTitle')}
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-clinic-slate dark:text-[#9BB2A9]">
+                {t('notifSignInDesc')}
+              </p>
+              <div className="mt-6 flex justify-center">
+                <MagneticButton variant="obsidian" onClick={onOpenSignIn}>
+                  {t('navSignIn')}
+                </MagneticButton>
+              </div>
+            </div>
+          </SpatialTiltCard>
+        </SpatialReveal>
       </section>
     );
   }
@@ -157,7 +159,8 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
 
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Per-Date Notification ON / OFF Toggles */}
-        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-6">
+        <SpatialReveal delay={0.04} className="lg:col-span-6">
+        <div className="mint-glass-panel h-full rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-6">
           <h3 className="font-display text-xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
             {t('notifToggleHeading')}
           </h3>
@@ -188,12 +191,15 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
           </form>
 
           <div className="mt-5 space-y-3">
-            {(data?.date_preferences ?? []).map((pref) => {
+            {(data?.date_preferences ?? []).map((pref, idx) => {
               const chip = formatMmtDateChip(pref.target_date, todayIso);
               return (
-                <div
+                <motion.div
                   key={pref.target_date}
-                  className="flex items-center justify-between gap-4 rounded-2xl border border-hairline bg-clinic-canvas/65 p-4 dark:border-white/10 dark:bg-[#0B1411]"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...SPRING_CALM, delay: Math.min(idx * 0.06, 0.24) }}
+                  className="flex items-center justify-between gap-4 rounded-2xl border border-hairline bg-white/75 p-4 backdrop-blur-md dark:border-white/10 dark:bg-[#0B1411]/80"
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -254,14 +260,16 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
                     </span>
                     <span>{pref.enabled ? t('notifOnState') : t('notifOffState')}</span>
                   </motion.button>
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
+        </SpatialReveal>
 
         {/* Right: Recent In-App Alerts */}
-        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-6">
+        <SpatialReveal delay={0.12} className="lg:col-span-6">
+        <div className="mint-glass-panel h-full rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <h3 className="font-display text-xl font-bold text-clinic-ink dark:text-[#EEF4F1]">
               {t('notifAlertsHeading')}
@@ -331,6 +339,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({
             )}
           </div>
         </div>
+        </SpatialReveal>
       </div>
     </section>
   );

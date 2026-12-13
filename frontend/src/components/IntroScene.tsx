@@ -3,13 +3,12 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
-  useReducedMotion,
   useSpring,
 } from 'framer-motion';
-import { ArrowRight, Languages, Moon, Quote, Sun } from 'lucide-react';
+import { Languages, Moon, Quote, Sun } from 'lucide-react';
 import { useAppSettings } from '../contexts/AppSettingsContext';
 import { ClinicLogo } from './ClinicLogo';
-import { SPRING_CALM } from './motion/Primitives';
+import { MagneticButton, SPRING_CALM } from './motion/Primitives';
 
 interface IntroSceneProps {
   open: boolean;
@@ -69,17 +68,21 @@ const VERIFIED_QUOTES: VerifiedQuote[] = [
  * Clinic Welcome Screen featuring Logo, Clinic Goal, Verified Red Cross / Nursing Quote, and Alive Motion.
  */
 export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
   const { t, lang, toggleLang, theme, toggleTheme } = useAppSettings();
   const [quoteIdx, setQuoteIdx] = useState<number>(() =>
     Math.floor(Math.random() * VERIFIED_QUOTES.length)
   );
 
-  // Subtle pointer-reactive spatial float
+  // Subtle pointer-reactive 3D spatial float & counter-tilt
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const floatX = useSpring(rawX, { stiffness: 90, damping: 20 });
-  const floatY = useSpring(rawY, { stiffness: 90, damping: 20 });
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const floatX = useSpring(rawX, { stiffness: 95, damping: 22 });
+  const floatY = useSpring(rawY, { stiffness: 95, damping: 22 });
+  const tiltX = useSpring(rawRx, { stiffness: 120, damping: 24 });
+  const tiltY = useSpring(rawRy, { stiffness: 120, damping: 24 });
 
   useEffect(() => {
     if (!open || shouldReduceMotion) return;
@@ -102,10 +105,12 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (shouldReduceMotion || e.pointerType === 'touch') return;
-    const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 18;
-    const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 14;
-    rawX.set(nx);
-    rawY.set(ny);
+    const normX = e.clientX / Math.max(window.innerWidth, 1) - 0.5;
+    const normY = e.clientY / Math.max(window.innerHeight, 1) - 0.5;
+    rawX.set(normX * 20);
+    rawY.set(normY * 14);
+    rawRx.set(-normY * 5.5);
+    rawRy.set(normX * 5.5);
   };
 
   const activeQuote = VERIFIED_QUOTES[quoteIdx] ?? VERIFIED_QUOTES[0];
@@ -119,33 +124,32 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
           onPointerMove={handlePointerMove}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.015, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9] px-4 py-4 transition-colors duration-300 dark:bg-[#09110e] sm:px-8 sm:py-8"
+          exit={{ opacity: 0, scale: 1.03, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
+          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9]/62 px-4 py-4 backdrop-blur-[2px] transition-colors duration-300 dark:bg-[#09110e]/64 sm:px-8 sm:py-8"
         >
-          {/* Mintlify Atmospheric Sky Wash + Antigravity Spatial Grid */}
+          {/* Floating Spatial Halo Rings layered softly over LiveAmbientCanvas */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-            <div className="mint-hero-atmosphere absolute inset-0" />
-            <div className="spatial-architectural-grid absolute inset-0 opacity-85" />
             <motion.div
               animate={
                 shouldReduceMotion
                   ? undefined
                   : {
                       scale: [1, 1.12, 1],
-                      opacity: [0.32, 0.54, 0.32],
+                      opacity: [0.28, 0.5, 0.28],
                     }
               }
-              transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00d4a4]/18 blur-3xl dark:bg-[#00d4a4]/14 sm:h-[680px] sm:w-[680px]"
+              transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute inset-0 m-auto h-[480px] w-[480px] rounded-full bg-[#00d4a4]/16 blur-3xl dark:bg-[#00d4a4]/14 sm:h-[620px] sm:w-[620px]"
             />
             <motion.div
-              animate={
-                shouldReduceMotion
-                  ? undefined
-                  : { rotate: 360 }
-              }
-              transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
-              className="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-clinic-teal/15 dark:border-emerald-400/15 sm:h-[560px] sm:w-[560px]"
+              animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 44, repeat: Infinity, ease: 'linear' }}
+              className="absolute inset-0 m-auto h-[380px] w-[380px] rounded-full border border-dashed border-clinic-teal/20 dark:border-[#00d4a4]/20 sm:h-[520px] sm:w-[520px]"
+            />
+            <motion.div
+              animate={shouldReduceMotion ? undefined : { rotate: -360 }}
+              transition={{ duration: 64, repeat: Infinity, ease: 'linear' }}
+              className="absolute inset-0 m-auto hidden h-[640px] w-[640px] rounded-full border border-[#87a8c8]/25 dark:border-[#7cebcb]/12 sm:block"
             />
           </div>
 
@@ -182,9 +186,14 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
           </div>
 
           {/* Center Sanctuary: Logo + Alive Motion Emblem + Clinic Goal + Verified Quote */}
+          <div style={{ perspective: '1200px' }} className="relative z-10 my-auto flex w-full max-w-2xl justify-center">
           <motion.div
-            style={shouldReduceMotion ? undefined : { x: floatX, y: floatY }}
-            className="relative z-10 my-auto flex w-full max-w-2xl flex-col items-center py-3 text-center sm:py-6"
+            style={
+              shouldReduceMotion
+                ? undefined
+                : { x: floatX, y: floatY, rotateX: tiltX, rotateY: tiltY }
+            }
+            className="flex w-full flex-col items-center py-3 text-center sm:py-6"
           >
             {/* Breathing Crest & Alive Pulse Wave */}
             <div className="relative flex h-28 w-28 items-center justify-center sm:h-40 sm:w-40">
@@ -251,16 +260,16 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
             </motion.div>
 
             {/* Rotating Verified Red Cross & Nursing Quote Card */}
-            <div className="mt-4 w-full max-w-xl rounded-2xl border border-hairline bg-white/90 px-4 py-3.5 shadow-atelier backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/90 sm:mt-6 sm:rounded-3xl sm:px-6 sm:py-5">
+            <div className="mint-glass-panel relative mt-4 w-full max-w-xl overflow-hidden rounded-2xl border border-white/80 px-4 py-3.5 dark:border-white/15 sm:mt-6 sm:rounded-3xl sm:px-6 sm:py-5">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={quoteIdx}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.985 }}
+                  transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <Quote className="mx-auto h-4 w-4 text-clinic-teal dark:text-emerald-400" />
+                  <Quote className="mx-auto h-4 w-4 text-[#00b48a] dark:text-[#00d4a4]" />
                   <p className="mt-2 text-xs leading-relaxed text-clinic-ink dark:text-[#EEF4F1] sm:mt-2.5 sm:text-base">
                     &ldquo;{lang === 'my' ? activeQuote.text_my : activeQuote.text_en}&rdquo;
                   </p>
@@ -269,20 +278,47 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
                   </p>
                 </motion.div>
               </AnimatePresence>
+
+              {/* Quote Indicator Dots + Mintlify Progress Track */}
+              <div className="mt-3.5 flex items-center justify-center gap-1.5">
+                {VERIFIED_QUOTES.map((q, idx) => (
+                  <button
+                    key={q.author}
+                    type="button"
+                    aria-label={`Show quote ${idx + 1}`}
+                    onClick={() => setQuoteIdx(idx)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      idx === quoteIdx
+                        ? 'w-6 bg-[#00d4a4]'
+                        : 'w-1.5 bg-clinic-ink/15 hover:bg-clinic-ink/30 dark:bg-white/20 dark:hover:bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+              {!shouldReduceMotion && (
+                <motion.div
+                  key={`quote-bar-${quoteIdx}`}
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 9, ease: 'linear' }}
+                  style={{ transformOrigin: '0% 50%' }}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#0f766e] via-[#00d4a4] to-[#7cebcb]"
+                />
+              )}
             </div>
 
-            {/* Enter Clinic Action */}
-            <motion.button
-              type="button"
-              onClick={onEnter}
-              whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-clinic-teal px-7 py-2.5 text-sm font-semibold text-white shadow-atelier-lg transition-colors hover:bg-clinic-teal-hover sm:mt-7 sm:min-h-[50px] sm:gap-2.5 sm:px-8 sm:py-3"
-            >
-              <span>{t('introEnterLabel')}</span>
-              <ArrowRight className="h-4 w-4" />
-            </motion.button>
+            {/* Enter Clinic Action (Mintlify Obsidian Magnetic Pill) */}
+            <div className="mt-5 sm:mt-7">
+              <MagneticButton
+                variant="obsidian"
+                onClick={onEnter}
+                className="min-h-[48px] px-8 py-3 text-sm sm:min-h-[52px] sm:px-9"
+              >
+                {t('introEnterLabel')}
+              </MagneticButton>
+            </div>
           </motion.div>
+          </div>
 
           {/* Bottom Hours Line */}
           <p className="relative z-10 text-center font-mono text-[11px] tabular-nums text-clinic-slate dark:text-[#9BB2A9] sm:text-xs">

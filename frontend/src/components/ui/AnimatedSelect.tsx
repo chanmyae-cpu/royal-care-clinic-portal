@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown } from 'lucide-react';
 import { SPRING_CALM } from '../motion/Primitives';
 
@@ -45,7 +45,7 @@ export const AnimatedSelect: React.FC<AnimatedSelectProps> = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const autoId = useId();
   const controlId = id || autoId;
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   const selectedOption = options.find((opt) => opt.value === value) ?? options[0];
 

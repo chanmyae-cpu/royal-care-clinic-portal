@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   ChevronDown,
@@ -94,7 +94,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = false;
 
   const toggleDoctorSlots = (doctorId: string) => {
     setExpandedDoctors((prev) => ({ ...prev, [doctorId]: !prev[doctorId] }));
@@ -199,7 +199,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
       </div>
 
       {/* Sticky Glass Filter Bar */}
-      <div className="sticky top-[74px] z-30 border-y border-hairline bg-white/80 py-3.5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#09110e]/85 sm:top-[84px] sm:py-4">
+      <div className="sticky top-[74px] z-30 border-y border-white/75 bg-white/74 py-3.5 shadow-[0_8px_24px_-12px_rgba(10,10,10,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#09110e]/78 sm:top-[84px] sm:py-4">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -363,7 +363,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-80 animate-pulse rounded-3xl border border-hairline bg-white p-7 dark:border-white/10 dark:bg-[#12211C]"
+                className="mint-glass-panel mint-shimmer h-80 rounded-3xl border border-white/75 p-7 dark:border-white/10"
               />
             ))}
           </div>
@@ -401,17 +401,17 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                   <motion.div
                     key={doctor.id}
                     layout
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18, scale: 0.985 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 26, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -5 }}
                     transition={{
                       ...SPRING_CALM,
-                      delay: Math.min(cardIndex * 0.06, 0.24),
+                      delay: Math.min(cardIndex * 0.08, 0.32),
                     }}
                     className="group/doc"
                   >
-                    <SpotlightBorderCard className="h-full border-hairline bg-white/92 p-5 backdrop-blur-md transition-colors hover:border-[#00d4a4]/55 dark:bg-[#101F1A]/90 dark:hover:border-[#00d4a4]/45 sm:p-7">
+                    <SpotlightBorderCard className="h-full p-5 hover:border-[#00d4a4]/60 dark:hover:border-[#00d4a4]/50 sm:p-7">
                       <div className="flex h-full flex-col justify-between">
                         <div>
                           {/* Header with Doctor Avatar Crest + Fee */}

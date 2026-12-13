@@ -169,23 +169,78 @@ html.dark {
     background-image: radial-gradient(rgba(124, 235, 203, 0.075) 1px, transparent 1px);
   }
 
-  /* Elevated Antigravity Glass Panel */
+  /* Elevated Antigravity Glass Panel (Mintlify DESIGN.md + Spatial Depth) */
   .mint-glass-panel {
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(18px) saturate(135%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
     box-shadow:
-      0 24px 48px -12px rgba(10, 10, 10, 0.11),
+      0 24px 48px -12px rgba(10, 10, 10, 0.1),
       0 4px 16px -4px rgba(10, 10, 10, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      inset 0 1px 0 rgba(255, 255, 255, 0.94);
   }
 
   html.dark .mint-glass-panel {
-    background: rgba(15, 30, 25, 0.84);
+    background: rgba(13, 27, 22, 0.78);
     box-shadow:
-      0 24px 48px -12px rgba(0, 0, 0, 0.45),
-      0 4px 16px -4px rgba(0, 212, 164, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      0 24px 48px -12px rgba(0, 0, 0, 0.48),
+      0 6px 20px -4px rgba(0, 212, 164, 0.09),
+      inset 0 1px 0 rgba(124, 235, 203, 0.12);
+  }
+
+  /* Antigravity 3D spatial depth & shimmer skeleton helpers */
+  .spatial-perspective {
+    perspective: 1200px;
+  }
+
+  .spatial-preserve-3d {
+    transform-style: preserve-3d;
+  }
+
+  .spatial-pop-sm {
+    transform: translateZ(16px);
+  }
+
+  .spatial-pop-md {
+    transform: translateZ(28px);
+  }
+
+  .mint-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mint-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 212, 164, 0.12) 45%,
+      rgba(255, 255, 255, 0.45) 50%,
+      rgba(0, 212, 164, 0.12) 55%,
+      transparent 100%
+    );
+    animation: rcc-mint-shimmer 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  html.dark .mint-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 212, 164, 0.08) 45%,
+      rgba(124, 235, 203, 0.18) 50%,
+      rgba(0, 212, 164, 0.08) 55%,
+      transparent 100%
+    );
+  }
+
+  @keyframes rcc-mint-shimmer {
+    100% {
+      transform: translateX(100%);
+    }
   }
 
   .privacy-shield-surface {
