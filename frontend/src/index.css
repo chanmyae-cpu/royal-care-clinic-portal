@@ -3,23 +3,36 @@
 @tailwind utilities;
 
 :root {
-  --rcc-bg: #f7f8f6;
-  --rcc-ink: #111c18;
-  --rcc-scroll-track: #eceee8;
-  --rcc-scroll-thumb: linear-gradient(180deg, #0f766e 0%, #14968b 100%);
+  /* Mintlify DESIGN.md core tokens */
+  --mint-primary: #0a0a0a;
+  --mint-green: #00d4a4;
+  --mint-green-deep: #00b48a;
+  --mint-green-soft: #7cebcb;
+  --mint-hero-sky-from: #87a8c8;
+  --mint-hero-sky-to: #f5e9d8;
+  --mint-hero-dark-from: #1a3d4a;
+  --mint-hero-dark-to: #2d5a4f;
+  --mint-canvas: #ffffff;
+  --mint-surface: #f7f7f7;
+  --mint-hairline: #e5e5e5;
+
+  --rcc-bg: #f8faf9;
+  --rcc-ink: #0a0a0a;
+  --rcc-scroll-track: #edf1ef;
+  --rcc-scroll-thumb: linear-gradient(180deg, #00b48a 0%, #0f766e 100%);
   --rcc-scroll-thumb-solid: #0f766e;
-  --rcc-scroll-thumb-hover: #0b5d57;
-  --rcc-scroll-ring: #eceee8;
+  --rcc-scroll-thumb-hover: #00b48a;
+  --rcc-scroll-ring: #edf1ef;
 }
 
 html.dark {
-  --rcc-bg: #0b1411;
+  --rcc-bg: #09110e;
   --rcc-ink: #eef4f1;
-  --rcc-scroll-track: #08100d;
-  --rcc-scroll-thumb: linear-gradient(180deg, #34d399 0%, #0d9488 100%);
-  --rcc-scroll-thumb-solid: #34d399;
-  --rcc-scroll-thumb-hover: #6ee7b7;
-  --rcc-scroll-ring: #08100d;
+  --rcc-scroll-track: #070d0b;
+  --rcc-scroll-thumb: linear-gradient(180deg, #00d4a4 0%, #0d9488 100%);
+  --rcc-scroll-thumb-solid: #00d4a4;
+  --rcc-scroll-thumb-hover: #7cebcb;
+  --rcc-scroll-ring: #070d0b;
 }
 
 @layer base {
@@ -106,11 +119,73 @@ html.dark {
 
   .editorial-display {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', 'Inter', system-ui, sans-serif;
-    font-size: clamp(1.75rem, 4.8vw, 3.5rem);
+    font-size: clamp(1.85rem, 5vw, 3.75rem);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    letter-spacing: -0.032em;
+    line-height: 1.08;
     overflow-wrap: break-word;
+  }
+
+  /* Mintlify Atmospheric Hero Sky Wash (Light: #87a8c8 -> #f5e9d8 | Dark: #1a3d4a -> #2d5a4f) */
+  .mint-hero-atmosphere {
+    background:
+      radial-gradient(68% 58% at 18% 12%, rgba(135, 168, 200, 0.56) 0%, rgba(135, 168, 200, 0) 70%),
+      radial-gradient(54% 52% at 84% 18%, rgba(124, 235, 203, 0.36) 0%, rgba(124, 235, 203, 0) 68%),
+      radial-gradient(62% 55% at 58% 68%, rgba(245, 233, 216, 0.82) 0%, rgba(245, 233, 216, 0) 76%),
+      linear-gradient(180deg, rgba(135, 168, 200, 0.34) 0%, rgba(245, 233, 216, 0.42) 56%, rgba(248, 250, 249, 0) 100%);
+  }
+
+  html.dark .mint-hero-atmosphere {
+    background:
+      radial-gradient(62% 55% at 18% 14%, rgba(26, 61, 74, 0.92) 0%, rgba(26, 61, 74, 0) 72%),
+      radial-gradient(52% 48% at 82% 20%, rgba(0, 212, 164, 0.22) 0%, rgba(0, 212, 164, 0) 68%),
+      radial-gradient(58% 54% at 52% 68%, rgba(45, 90, 79, 0.55) 0%, rgba(45, 90, 79, 0) 75%),
+      linear-gradient(180deg, rgba(26, 61, 74, 0.65) 0%, rgba(45, 90, 79, 0.32) 55%, rgba(9, 17, 14, 0) 100%);
+  }
+
+  /* Antigravity Perspective Architectural Grid Overlay */
+  .spatial-architectural-grid {
+    background-image:
+      linear-gradient(to right, rgba(10, 10, 10, 0.048) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 10, 10, 0.048) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 24%, #000 32%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 24%, #000 32%, transparent 100%);
+  }
+
+  html.dark .spatial-architectural-grid {
+    background-image:
+      linear-gradient(to right, rgba(124, 235, 203, 0.065) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(124, 235, 203, 0.065) 1px, transparent 1px);
+  }
+
+  /* Subtle Architectural Dot Matrix for main scrolling canvas */
+  .mint-canvas-dots {
+    background-image: radial-gradient(rgba(15, 118, 110, 0.09) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  html.dark .mint-canvas-dots {
+    background-image: radial-gradient(rgba(124, 235, 203, 0.075) 1px, transparent 1px);
+  }
+
+  /* Elevated Antigravity Glass Panel */
+  .mint-glass-panel {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow:
+      0 24px 48px -12px rgba(10, 10, 10, 0.11),
+      0 4px 16px -4px rgba(10, 10, 10, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  html.dark .mint-glass-panel {
+    background: rgba(15, 30, 25, 0.84);
+    box-shadow:
+      0 24px 48px -12px rgba(0, 0, 0, 0.45),
+      0 4px 16px -4px rgba(0, 212, 164, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   .privacy-shield-surface {

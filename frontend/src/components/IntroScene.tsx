@@ -120,21 +120,23 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.015, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-clinic-canvas px-4 py-4 transition-colors duration-300 dark:bg-[#0B1411] sm:px-8 sm:py-8"
+          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9] px-4 py-4 transition-colors duration-300 dark:bg-[#09110e] sm:px-8 sm:py-8"
         >
-          {/* Alive Organic Background Motion (Single soft radial field) */}
+          {/* Mintlify Atmospheric Sky Wash + Antigravity Spatial Grid */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+            <div className="mint-hero-atmosphere absolute inset-0" />
+            <div className="spatial-architectural-grid absolute inset-0 opacity-85" />
             <motion.div
               animate={
                 shouldReduceMotion
                   ? undefined
                   : {
                       scale: [1, 1.12, 1],
-                      opacity: [0.28, 0.48, 0.28],
+                      opacity: [0.32, 0.54, 0.32],
                     }
               }
               transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-clinic-teal/10 blur-3xl dark:bg-emerald-500/10 sm:h-[680px] sm:w-[680px]"
+              className="absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#00d4a4]/18 blur-3xl dark:bg-[#00d4a4]/14 sm:h-[680px] sm:w-[680px]"
             />
             <motion.div
               animate={

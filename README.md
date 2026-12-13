@@ -5,6 +5,7 @@ Bilingual outpatient clinic management and 20-minute specialist appointment book
 - **Live Web App (GitHub Pages):** https://chanmyae-cpu.github.io/royal-care-clinic-portal/
 - **Live API Backend (Render):** https://royal-care-clinic-portal.onrender.com
 - **Database ERD & Full SQL Schema:** [`docs/ERD_AND_SQL.md`](./docs/ERD_AND_SQL.md) & [`backend/scripts/schema_mysql.sql`](./backend/scripts/schema_mysql.sql)
+- **Design System Spec (`Mintlify` + Antigravity Spatial Motion):** [`DESIGN.md`](./DESIGN.md)
 - **Full Concept & SRS Comparison Matrix:** [`docs/CONCEPT_AND_REQUIREMENTS_COMPARISON.md`](./docs/CONCEPT_AND_REQUIREMENTS_COMPARISON.md)
 
 ---

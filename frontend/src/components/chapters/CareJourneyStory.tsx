@@ -35,9 +35,17 @@ export const CareJourneyStory: React.FC = () => {
   return (
     <section
       id="chapter-journey"
-      className="relative scroll-mt-24 border-y border-hairline bg-white/60 py-20 backdrop-blur-sm transition-colors duration-300 dark:border-white/10 dark:bg-[#0F1B17]/60"
+      className="relative scroll-mt-24 overflow-hidden border-y border-hairline bg-gradient-to-b from-white/75 via-[#eef7f4]/55 to-white/80 py-20 backdrop-blur-sm transition-colors duration-300 dark:border-white/10 dark:from-[#0c1713]/80 dark:via-[#11241d]/70 dark:to-[#09110e]/80"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 top-1/2 h-80 w-80 -translate-y-1/2 rounded-full bg-[#00d4a4]/12 blur-3xl dark:bg-[#00d4a4]/10"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-[#f5e9d8]/60 blur-3xl dark:bg-[#1a3d4a]/35"
+      />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="max-w-2xl">
           <span className="text-xs font-semibold text-clinic-teal dark:text-emerald-400">
             {t('journeyEyebrow')}
@@ -77,10 +85,10 @@ export const CareJourneyStory: React.FC = () => {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: '-40px' }}
-                whileHover={shouldReduceMotion ? undefined : { y: -6 }}
+                whileHover={shouldReduceMotion ? undefined : { y: -8 }}
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                 transition={{ ...SPRING_CALM, delay: idx * 0.1 }}
-                className="group relative z-10 flex h-full flex-col justify-between rounded-3xl border border-hairline bg-white p-5 shadow-atelier transition-shadow duration-300 hover:border-clinic-teal/30 hover:shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] dark:hover:border-emerald-400/30 sm:p-7"
+                className="mint-glass-panel group relative z-10 flex h-full flex-col justify-between rounded-3xl border border-white/80 p-5 transition-colors duration-300 hover:border-[#00d4a4]/60 dark:border-white/10 dark:hover:border-[#00d4a4]/45 sm:p-7"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -89,7 +97,7 @@ export const CareJourneyStory: React.FC = () => {
                       whileInView={{ scale: 1, opacity: 1 }}
                       viewport={{ once: true }}
                       transition={{ ...SPRING_CALM, delay: 0.12 + idx * 0.1 }}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-clinic-teal font-mono text-xs font-bold text-white shadow-sm transition-transform duration-300 group-hover:scale-110"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0a0a0a] font-mono text-xs font-bold text-[#00d4a4] shadow-sm transition-transform duration-300 group-hover:scale-110 dark:bg-[#00d4a4] dark:text-[#0a0a0a]"
                     >
                       {step.num}
                     </motion.span>

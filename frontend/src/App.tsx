@@ -11,7 +11,7 @@ import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
 import { IntroScene } from './components/IntroScene';
 import { PointerEffects } from './components/motion/PointerEffects';
-import { ScrollProgressBar } from './components/motion/Primitives';
+import { PageAtmosphere, ScrollProgressBar } from './components/motion/Primitives';
 import { Navbar, type AppViewMode } from './components/Navbar';
 import { NotificationsPanel } from './components/NotificationsPanel';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
@@ -286,7 +286,7 @@ export const App: React.FC = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className={`relative bg-clinic-canvas text-clinic-ink transition-colors duration-300 dark:bg-[#0B1411] dark:text-[#EEF4F1] ${
+        className={`relative bg-[#f8faf9] mint-canvas-dots text-clinic-ink transition-colors duration-300 dark:bg-[#09110e] dark:text-[#EEF4F1] ${
           introOpen ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
         }`}
       >
@@ -385,8 +385,9 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="pt-24 sm:pt-28"
+              className="relative pt-24 sm:pt-28"
             >
+              <PageAtmosphere />
               <VisualCalendarPanel
                 user={user}
                 doctors={allDoctors.length > 0 ? allDoctors : doctors}
@@ -409,8 +410,9 @@ export const App: React.FC = () => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="pt-24 sm:pt-28"
+              className="relative pt-24 sm:pt-28"
             >
+              <PageAtmosphere />
               <NotificationsPanel
                 user={user}
                 todayIso={meta?.current_date_mmt}

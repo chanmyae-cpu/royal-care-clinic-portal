@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Calendar, ShieldCheck, Stethoscope, Video } from 'lucide-react';
+import { Calendar, CheckCircle2, Lock, ShieldCheck, Stethoscope, Video } from 'lucide-react';
 import { formatMmk, formatMmtDateChip } from '../../lib/api';
 import { DaypartIcon, formatTime12h } from '../../lib/timeFormat';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
@@ -8,6 +8,7 @@ import type { ClinicMeta, DoctorOut, SelectedSlotTarget } from '../../types/clin
 import { DoctorAvatar } from '../DoctorAvatar';
 import {
   AmbientOrbs,
+  FloatingStage,
   MagneticButton,
   MaskedTextReveal,
   SPRING_CALM,
@@ -94,10 +95,11 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
   return (
     <section
       id="chapter-hero"
-      className="relative mx-auto flex min-h-0 max-w-7xl items-center overflow-x-clip px-4 pb-8 pt-20 sm:min-h-[78vh] sm:px-6 sm:pb-12 sm:pt-28 lg:px-10 lg:pb-16 lg:pt-32"
+      className="relative w-full overflow-x-clip"
     >
       <AmbientOrbs />
-      <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto flex min-h-0 max-w-7xl items-center px-4 pb-10 pt-24 sm:min-h-[80vh] sm:px-6 sm:pb-14 sm:pt-32 lg:px-10 lg:pb-20 lg:pt-36">
+        <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left: Calm Editorial Headline + Single Clean Filter Bar */}
         <div className="lg:col-span-7">
           <h1 className="editorial-display text-clinic-ink dark:text-[#EEF4F1]">
@@ -128,8 +130,9 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             onSubmit={handleSubmitQuickSearch}
             initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
+            whileHover={shouldReduceMotion ? undefined : { y: -2 }}
             transition={{ delay: 0.28, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-30 mt-8 rounded-3xl border border-hairline bg-white p-3 shadow-atelier-lg dark:border-white/10 dark:bg-[#12211C] sm:rounded-full sm:p-2"
+            className="mint-glass-panel relative z-30 mt-8 rounded-3xl border border-white/80 p-3 transition-colors focus-within:border-[#00d4a4] dark:border-white/15 sm:rounded-full sm:p-2"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
@@ -167,37 +170,50 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                 />
               </div>
 
-              <MagneticButton type="submit" className="w-full shrink-0 sm:w-auto">
+              <MagneticButton
+                type="submit"
+                variant="obsidian"
+                className="w-full shrink-0 sm:w-auto"
+              >
                 {t('heroFindSlots')}
               </MagneticButton>
             </div>
           </motion.form>
 
-          {/* Calm Confidence Strip */}
+          {/* Calm Confidence Strip (Mintlify accent checkmarks) */}
           <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.38, duration: 0.5 }}
-            className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-clinic-slate dark:text-[#9BB2A9]"
+            className="mt-5 flex flex-wrap items-center gap-2.5 text-xs font-medium text-clinic-ink/80 dark:text-[#C5D8D0]"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-clinic-teal dark:text-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/75 px-3 py-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/75">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#00b48a] dark:text-[#00d4a4]" />
               {lang === 'my'
                 ? 'အဆင့် ၃ ဆင့်ဖြင့် မြန်ဆန်လုံခြုံစွာ ရက်ချိန်းယူနိုင်ပါသည်'
                 : 'Ready in 3 calm steps · 20-min guaranteed slot'}
             </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/75 px-3 py-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/75">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-[#0f766e] dark:text-[#00d4a4]" />
+              {lang === 'my' ? 'လူနာနံပါတ် PT-XXXX လုံခြုံမှု' : 'Private PT-XXXX ID'}
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-full border border-white/75 bg-white/75 px-3 py-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#12211C]/75 sm:inline-flex">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#00b48a] dark:text-[#00d4a4]" />
+              {lang === 'my' ? 'မန္တလေး MMT စံတော်ချိန်' : 'Live Mandalay MMT'}
+            </span>
           </motion.div>
         </div>
 
-        {/* Right: One Crisp Un-nested Next-Available Card */}
+        {/* Right: Floating Mintlify Featured Card with Antigravity 3D Tilt */}
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ ...SPRING_CALM, delay: 0.16 }}
           className="lg:col-span-5"
         >
-          <SpatialTiltCard maxTilt={5} className="w-full">
-            <div className="rounded-3xl border border-hairline bg-white/95 p-5 shadow-atelier-xl backdrop-blur-xl dark:border-white/10 dark:bg-[#12211C]/95 sm:p-8">
+          <FloatingStage amplitude={5} duration={6.2}>
+            <SpatialTiltCard maxTilt={5} className="w-full">
+              <div className="mint-glass-panel rounded-3xl border border-[#00d4a4]/45 p-5 shadow-mockup transition-colors hover:border-[#00d4a4]/80 dark:border-[#00d4a4]/35 sm:p-8">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 text-xs font-semibold text-clinic-teal dark:text-emerald-400">
                   <span className="relative flex h-2 w-2">
@@ -267,6 +283,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                   </motion.div>
 
                   <MagneticButton
+                    variant="mint"
                     onClick={() =>
                       onReserveSlot({
                         doctor: nextDoctor.doctor,
@@ -284,9 +301,11 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
                   {t('heroConnecting')}
                 </div>
               )}
-            </div>
-          </SpatialTiltCard>
+              </div>
+            </SpatialTiltCard>
+          </FloatingStage>
         </motion.div>
+        </div>
       </div>
     </section>
   );

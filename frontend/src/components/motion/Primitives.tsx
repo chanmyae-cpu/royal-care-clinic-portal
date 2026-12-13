@@ -183,7 +183,7 @@ interface MagneticButtonProps {
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'obsidian' | 'ghost';
+  variant?: 'primary' | 'mint' | 'secondary' | 'obsidian' | 'ghost';
   showArrow?: boolean;
   className?: string;
   ariaLabel?: string;
@@ -230,10 +230,12 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const variantClasses: Record<NonNullable<MagneticButtonProps['variant']>, string> = {
     primary:
       'bg-clinic-teal text-white hover:bg-clinic-teal-hover shadow-atelier border border-transparent',
+    mint:
+      'bg-[#00d4a4] text-[#0a0a0a] hover:bg-[#00b48a] shadow-mint-glow border border-[#00b48a]/30 font-bold',
     secondary:
-      'bg-white text-clinic-ink hover:bg-clinic-sage/60 border border-hairline-strong shadow-atelier dark:bg-[#162721] dark:text-white dark:border-obsidian-hairline dark:hover:bg-teal-900/50',
+      'bg-white/90 text-clinic-ink hover:bg-clinic-sage/70 border border-hairline-strong shadow-atelier backdrop-blur-md dark:bg-[#162721]/90 dark:text-white dark:border-obsidian-hairline dark:hover:bg-teal-900/50',
     obsidian:
-      'bg-clinic-canvas text-clinic-obsidian hover:bg-clinic-sage border border-white/20 shadow-atelier-lg',
+      'bg-[#0a0a0a] text-white hover:bg-[#1c1c1e] border border-white/10 shadow-atelier-lg dark:bg-white dark:text-[#0a0a0a] dark:hover:bg-[#e6f7f2]',
     ghost:
       'bg-transparent text-clinic-ink hover:bg-clinic-ink/5 border border-hairline dark:text-white dark:border-obsidian-hairline dark:hover:bg-white/10',
   };
@@ -253,13 +255,15 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       transition={SPRING_CALM}
       className={`group relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-clinic-teal focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${variantClasses[variant]} ${className}`}
     >
-      {variant === 'primary' && !shouldReduceMotion && !disabled && (
+      {(variant === 'primary' || variant === 'mint' || variant === 'obsidian') &&
+        !shouldReduceMotion &&
+        !disabled && (
         <motion.span
           aria-hidden="true"
           initial={{ x: '-140%' }}
           animate={hovered ? { x: '160%' } : { x: '-140%' }}
           transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
         />
       )}
       <span className="relative z-10">{children}</span>
@@ -431,37 +435,148 @@ export const ScrollProgressBar: React.FC = () => {
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: '0% 50%' }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-gradient-to-r from-clinic-teal via-emerald-400 to-teal-300 opacity-90"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-gradient-to-r from-[#0f766e] via-[#00d4a4] to-[#7cebcb] opacity-95"
     />
   );
 };
 
+export const FloatingStage: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  amplitude?: number;
+  duration?: number;
+}> = ({ children, className = '', amplitude = 6, duration = 5.6 }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const isCoarsePointer = useIsCoarsePointer();
+
+  if (shouldReduceMotion || isCoarsePointer) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      animate={{ y: [0, -amplitude, 0] }}
+      transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/**
+ * Full-bleed Mintlify Sky-to-Cream (Light) / Ocean-to-Pine (Dark) Atmospheric Backdrop
+ * layered with Antigravity parallax perspective grid, floating aurora clouds, and orbital rings.
+ */
 export const AmbientOrbs: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
   const isCoarsePointer = useIsCoarsePointer();
   const { scrollY } = useScroll();
-  const orbOneY = useTransform(scrollY, [0, 700], [0, -56]);
-  const orbTwoY = useTransform(scrollY, [0, 700], [0, 44]);
-
-  if (shouldReduceMotion) return null;
+  const gridY = useTransform(scrollY, [0, 800], [0, 64]);
+  const orbOneY = useTransform(scrollY, [0, 800], [0, -76]);
+  const orbTwoY = useTransform(scrollY, [0, 800], [0, 56]);
+  const ringY = useTransform(scrollY, [0, 800], [0, -40]);
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 -top-24 bottom-[-72px] -z-10 overflow-hidden"
     >
+      {/* Signature Mintlify Atmospheric Sky / Twilight Gradient Band */}
+      <div className="mint-hero-atmosphere absolute inset-0" />
+
+      {/* Architectural Perspective Grid Layer */}
       <motion.div
-        style={isCoarsePointer ? undefined : { y: orbOneY }}
-        animate={{ scale: [1, 1.07, 1], opacity: [0.35, 0.55, 0.35] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -left-24 top-8 h-72 w-72 rounded-full bg-clinic-teal/12 blur-3xl dark:bg-emerald-500/10 sm:h-96 sm:w-96"
+        style={shouldReduceMotion || isCoarsePointer ? undefined : { y: gridY }}
+        className="spatial-architectural-grid absolute -inset-x-8 -top-12 bottom-0"
       />
-      <motion.div
-        style={isCoarsePointer ? undefined : { y: orbTwoY }}
-        animate={{ scale: [1.05, 0.96, 1.05], opacity: [0.28, 0.48, 0.28] }}
-        transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        className="absolute -right-24 bottom-6 h-80 w-80 rounded-full bg-emerald-400/12 blur-3xl dark:bg-teal-400/10 sm:h-[26rem] sm:w-[26rem]"
-      />
+
+      {/* Drifting Atmospheric Cloud & Mint Aurora Layers */}
+      {!shouldReduceMotion && (
+        <>
+          <motion.div
+            style={isCoarsePointer ? undefined : { y: orbOneY }}
+            animate={{
+              x: [0, 26, -12, 0],
+              scale: [1, 1.09, 0.98, 1],
+              opacity: [0.55, 0.78, 0.55],
+            }}
+            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -left-24 top-6 h-[24rem] w-[24rem] rounded-full bg-[#87a8c8]/35 blur-3xl dark:bg-[#1a3d4a]/70 sm:h-[34rem] sm:w-[34rem]"
+          />
+          <motion.div
+            style={isCoarsePointer ? undefined : { y: orbTwoY }}
+            animate={{
+              x: [0, -28, 16, 0],
+              scale: [1.04, 0.94, 1.08, 1.04],
+              opacity: [0.42, 0.68, 0.42],
+            }}
+            transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+            className="absolute -right-24 top-12 h-[22rem] w-[22rem] rounded-full bg-[#00d4a4]/22 blur-3xl dark:bg-[#00d4a4]/18 sm:h-[32rem] sm:w-[32rem]"
+          />
+          <motion.div
+            animate={{
+              x: [0, 18, -18, 0],
+              y: [0, -14, 10, 0],
+              opacity: [0.5, 0.75, 0.5],
+            }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
+            className="absolute bottom-6 left-1/3 h-72 w-[30rem] -translate-x-1/2 rounded-full bg-[#f5e9d8]/75 blur-3xl dark:bg-[#2d5a4f]/40"
+          />
+
+          {/* Spatial Orbital Rings (Antigravity 3D Depth Accent) */}
+          <motion.div
+            style={isCoarsePointer ? undefined : { y: ringY }}
+            className="absolute right-[4%] top-16 hidden h-[360px] w-[360px] items-center justify-center lg:flex"
+          >
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 54, repeat: Infinity, ease: 'linear' }}
+              className="absolute inset-0 rounded-full border border-dashed border-[#0f766e]/15 dark:border-[#00d4a4]/18"
+            />
+            <motion.div
+              animate={{ rotate: -360 }}
+              transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
+              className="absolute inset-10 rounded-full border border-white/60 shadow-[inset_0_0_24px_rgba(255,255,255,0.35)] dark:border-[#7cebcb]/14 dark:shadow-none"
+            >
+              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#00d4a4] shadow-[0_0_12px_rgba(0,212,164,0.8)]" />
+            </motion.div>
+            <motion.div
+              animate={{ scale: [0.96, 1.04, 0.96], opacity: [0.35, 0.65, 0.35] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+              className="h-44 w-44 rounded-full bg-gradient-to-br from-white/40 via-[#7cebcb]/20 to-transparent backdrop-blur-[2px] dark:from-[#00d4a4]/10"
+            />
+          </motion.div>
+        </>
+      )}
+
+      {/* Smooth Organic Transition Fade into Specialists Section */}
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#f8faf9] dark:to-[#09110e]" />
+    </div>
+  );
+};
+
+/**
+ * Lighter atmospheric Mintlify header wash for secondary views (Calendar & Notifications).
+ */
+export const PageAtmosphere: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] overflow-hidden"
+    >
+      <div className="mint-hero-atmosphere absolute inset-0 opacity-85" />
+      <div className="spatial-architectural-grid absolute inset-0 opacity-70" />
+      {!shouldReduceMotion && (
+        <motion.div
+          animate={{ x: [0, 24, 0], opacity: [0.35, 0.6, 0.35] }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -right-16 top-4 h-72 w-72 rounded-full bg-[#00d4a4]/18 blur-3xl dark:bg-[#00d4a4]/14"
+        />
+      )}
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#f8faf9] dark:to-[#09110e]" />
     </div>
   );
 };

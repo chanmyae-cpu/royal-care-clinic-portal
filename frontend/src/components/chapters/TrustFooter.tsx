@@ -33,7 +33,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
   return (
     <footer
       id="chapter-trust"
-      className="relative scroll-mt-24 border-t border-hairline bg-[#EAEFEA] pb-28 pt-14 text-clinic-ink transition-colors duration-300 dark:border-white/10 dark:bg-[#08100D] dark:text-[#EEF4F1] lg:pb-14 lg:pt-16"
+      className="relative scroll-mt-24 overflow-hidden border-t border-hairline bg-gradient-to-b from-[#edf3f1]/90 via-[#eaf0ee]/95 to-[#e3ece8] pb-28 pt-14 text-clinic-ink transition-colors duration-300 dark:border-white/10 dark:from-[#0b1512] dark:via-[#08100d] dark:to-[#060b09] dark:text-[#EEF4F1] lg:pb-14 lg:pt-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
@@ -74,7 +74,7 @@ export const TrustFooter: React.FC<TrustFooterProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={SPRING_CALM}
-          className="mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-hairline bg-white/90 p-6 shadow-atelier dark:border-white/10 dark:bg-[#12211C]/90 md:grid-cols-3"
+          className="mint-glass-panel mt-10 grid grid-cols-1 gap-4 rounded-3xl border border-white/80 p-6 dark:border-white/10 md:grid-cols-3"
         >
           <div className="group flex items-start gap-3">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-clinic-teal transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 dark:text-emerald-400" />

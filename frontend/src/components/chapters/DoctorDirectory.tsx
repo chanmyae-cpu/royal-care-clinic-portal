@@ -199,7 +199,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
       </div>
 
       {/* Sticky Glass Filter Bar */}
-      <div className="sticky top-[74px] z-30 border-y border-hairline bg-white/75 py-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-[#0B1411]/85 sm:top-[84px] sm:py-4">
+      <div className="sticky top-[74px] z-30 border-y border-hairline bg-white/80 py-3.5 backdrop-blur-2xl dark:border-white/10 dark:bg-[#09110e]/85 sm:top-[84px] sm:py-4">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -411,7 +411,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                     }}
                     className="group/doc"
                   >
-                    <SpotlightBorderCard className="h-full bg-white/90 p-5 backdrop-blur-md dark:bg-[#12211C]/90 sm:p-7">
+                    <SpotlightBorderCard className="h-full border-hairline bg-white/92 p-5 backdrop-blur-md transition-colors hover:border-[#00d4a4]/55 dark:bg-[#101F1A]/90 dark:hover:border-[#00d4a4]/45 sm:p-7">
                       <div className="flex h-full flex-col justify-between">
                         <div>
                           {/* Header with Doctor Avatar Crest + Fee */}
