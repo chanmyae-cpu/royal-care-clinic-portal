@@ -7,7 +7,6 @@ import { useAppSettings } from '../../contexts/AppSettingsContext';
 import type { ClinicMeta, DoctorOut, SelectedSlotTarget } from '../../types/clinic';
 import { DoctorAvatar } from '../DoctorAvatar';
 import {
-  AmbientOrbs,
   FloatingStage,
   MagneticButton,
   MaskedTextReveal,
@@ -97,7 +96,6 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
       id="chapter-hero"
       className="relative w-full overflow-x-clip"
     >
-      <AmbientOrbs />
       <div className="relative z-10 mx-auto flex min-h-0 max-w-7xl items-center px-4 pb-10 pt-24 sm:min-h-[80vh] sm:px-6 sm:pb-14 sm:pt-32 lg:px-10 lg:pb-20 lg:pt-36">
         <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
         {/* Left: Calm Editorial Headline + Single Clean Filter Bar */}

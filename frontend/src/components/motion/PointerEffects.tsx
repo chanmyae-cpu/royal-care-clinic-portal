@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { useAppSettings } from '../../contexts/AppSettingsContext';
 
 interface WaterRipple {
   id: number;
@@ -13,7 +14,9 @@ interface WaterRipple {
  * - Android / Touch & Desktop taps: very visible 3D tilted concentric water-drop wave ripples.
  */
 export const PointerEffects: React.FC = () => {
+  const { spatialFx } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
+  const fxEnabled = spatialFx && !shouldReduceMotion;
   const [isFineMouse, setIsFineMouse] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(false);
   const [pressing, setPressing] = useState(false);
@@ -33,7 +36,7 @@ export const PointerEffects: React.FC = () => {
     const syncDeviceType = () => {
       const fine = fineMq.matches && !coarseMq.matches;
       setIsFineMouse(fine);
-      if (fine && !shouldReduceMotion) {
+      if (fine && fxEnabled) {
         document.documentElement.classList.add('rcc-syringe-cursor');
       } else {
         document.documentElement.classList.remove('rcc-syringe-cursor');
@@ -48,7 +51,7 @@ export const PointerEffects: React.FC = () => {
       fineMq.removeEventListener('change', syncDeviceType);
       coarseMq.removeEventListener('change', syncDeviceType);
     };
-  }, [shouldReduceMotion]);
+  }, [fxEnabled]);
 
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
@@ -70,7 +73,7 @@ export const PointerEffects: React.FC = () => {
         setPressing(true);
       }
 
-      if (shouldReduceMotion) return;
+      if (!fxEnabled) return;
 
       const id = nextId.current++;
       setRipples((prev) => [...prev.slice(-8), { id, x: e.clientX, y: e.clientY }]);
@@ -96,7 +99,7 @@ export const PointerEffects: React.FC = () => {
       window.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [isFineMouse, rawX, rawY, shouldReduceMotion]);
+  }, [isFineMouse, rawX, rawY, fxEnabled]);
 
   return (
     <div
@@ -155,7 +158,7 @@ export const PointerEffects: React.FC = () => {
       </AnimatePresence>
 
       {/* Desktop Mouse Tracker: Crisp Tilted Syringe Emoji Cursor */}
-      {isFineMouse && !shouldReduceMotion && cursorVisible && (
+      {isFineMouse && fxEnabled && cursorVisible && (
         <motion.div
           style={{ x: smoothX, y: smoothY }}
           animate={{

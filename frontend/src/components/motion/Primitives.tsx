@@ -6,9 +6,9 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
-  useTransform,
 } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { useAppSettings } from '../../contexts/AppSettingsContext';
 
 export const SPRING_CALM = {
   type: 'spring' as const,
@@ -94,9 +94,10 @@ export const SpatialTiltCard: React.FC<SpatialTiltCardProps> = ({
   maxTilt = 10,
   sheenColor = 'rgba(255, 255, 255, 0.45)',
 }) => {
+  const { spatialFx } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const isCoarsePointer = useIsCoarsePointer();
-  const disableTilt = Boolean(shouldReduceMotion) || isCoarsePointer;
+  const disableTilt = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const rawRotateX = useMotionValue(0);
@@ -199,9 +200,10 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   className = '',
   ariaLabel,
 }) => {
+  const { spatialFx } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const isCoarsePointer = useIsCoarsePointer();
-  const disableMagnet = Boolean(shouldReduceMotion) || isCoarsePointer || disabled;
+  const disableMagnet = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer || disabled;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -311,9 +313,10 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
   variant = 'alabaster',
   className = '',
 }) => {
+  const { spatialFx } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const isCoarsePointer = useIsCoarsePointer();
-  const disableSpotlight = Boolean(shouldReduceMotion) || isCoarsePointer;
+  const disableSpotlight = !spatialFx || Boolean(shouldReduceMotion) || isCoarsePointer;
   const cardRef = useRef<HTMLDivElement>(null);
 
   const mouseX = useMotionValue(-300);
@@ -421,6 +424,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
 };
 
 export const ScrollProgressBar: React.FC = () => {
+  const { spatialFx } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -429,7 +433,7 @@ export const ScrollProgressBar: React.FC = () => {
     restDelta: 0.001,
   });
 
-  if (shouldReduceMotion) return null;
+  if (!spatialFx || shouldReduceMotion) return null;
 
   return (
     <motion.div
@@ -446,10 +450,11 @@ export const FloatingStage: React.FC<{
   amplitude?: number;
   duration?: number;
 }> = ({ children, className = '', amplitude = 6, duration = 5.6 }) => {
+  const { spatialFx } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const isCoarsePointer = useIsCoarsePointer();
 
-  if (shouldReduceMotion || isCoarsePointer) {
+  if (!spatialFx || shouldReduceMotion || isCoarsePointer) {
     return <div className={className}>{children}</div>;
   }
 
@@ -465,118 +470,8 @@ export const FloatingStage: React.FC<{
 };
 
 /**
- * Full-bleed Mintlify Sky-to-Cream (Light) / Ocean-to-Pine (Dark) Atmospheric Backdrop
- * layered with Antigravity parallax perspective grid, floating aurora clouds, and orbital rings.
+ * Legacy hero/page atmosphere anchors kept lightweight because persistent
+ * LiveAmbientCanvas at App root now provides a rock-solid 60fps background across views.
  */
-export const AmbientOrbs: React.FC = () => {
-  const shouldReduceMotion = useReducedMotion();
-  const isCoarsePointer = useIsCoarsePointer();
-  const { scrollY } = useScroll();
-  const gridY = useTransform(scrollY, [0, 800], [0, 64]);
-  const orbOneY = useTransform(scrollY, [0, 800], [0, -76]);
-  const orbTwoY = useTransform(scrollY, [0, 800], [0, 56]);
-  const ringY = useTransform(scrollY, [0, 800], [0, -40]);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 -top-24 bottom-[-72px] -z-10 overflow-hidden"
-    >
-      {/* Signature Mintlify Atmospheric Sky / Twilight Gradient Band */}
-      <div className="mint-hero-atmosphere absolute inset-0" />
-
-      {/* Architectural Perspective Grid Layer */}
-      <motion.div
-        style={shouldReduceMotion || isCoarsePointer ? undefined : { y: gridY }}
-        className="spatial-architectural-grid absolute -inset-x-8 -top-12 bottom-0"
-      />
-
-      {/* Drifting Atmospheric Cloud & Mint Aurora Layers */}
-      {!shouldReduceMotion && (
-        <>
-          <motion.div
-            style={isCoarsePointer ? undefined : { y: orbOneY }}
-            animate={{
-              x: [0, 26, -12, 0],
-              scale: [1, 1.09, 0.98, 1],
-              opacity: [0.55, 0.78, 0.55],
-            }}
-            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute -left-24 top-6 h-[24rem] w-[24rem] rounded-full bg-[#87a8c8]/35 blur-3xl dark:bg-[#1a3d4a]/70 sm:h-[34rem] sm:w-[34rem]"
-          />
-          <motion.div
-            style={isCoarsePointer ? undefined : { y: orbTwoY }}
-            animate={{
-              x: [0, -28, 16, 0],
-              scale: [1.04, 0.94, 1.08, 1.04],
-              opacity: [0.42, 0.68, 0.42],
-            }}
-            transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-            className="absolute -right-24 top-12 h-[22rem] w-[22rem] rounded-full bg-[#00d4a4]/22 blur-3xl dark:bg-[#00d4a4]/18 sm:h-[32rem] sm:w-[32rem]"
-          />
-          <motion.div
-            animate={{
-              x: [0, 18, -18, 0],
-              y: [0, -14, 10, 0],
-              opacity: [0.5, 0.75, 0.5],
-            }}
-            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut', delay: 3 }}
-            className="absolute bottom-6 left-1/3 h-72 w-[30rem] -translate-x-1/2 rounded-full bg-[#f5e9d8]/75 blur-3xl dark:bg-[#2d5a4f]/40"
-          />
-
-          {/* Spatial Orbital Rings (Antigravity 3D Depth Accent) */}
-          <motion.div
-            style={isCoarsePointer ? undefined : { y: ringY }}
-            className="absolute right-[4%] top-16 hidden h-[360px] w-[360px] items-center justify-center lg:flex"
-          >
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 54, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0 rounded-full border border-dashed border-[#0f766e]/15 dark:border-[#00d4a4]/18"
-            />
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-10 rounded-full border border-white/60 shadow-[inset_0_0_24px_rgba(255,255,255,0.35)] dark:border-[#7cebcb]/14 dark:shadow-none"
-            >
-              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#00d4a4] shadow-[0_0_12px_rgba(0,212,164,0.8)]" />
-            </motion.div>
-            <motion.div
-              animate={{ scale: [0.96, 1.04, 0.96], opacity: [0.35, 0.65, 0.35] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-44 w-44 rounded-full bg-gradient-to-br from-white/40 via-[#7cebcb]/20 to-transparent backdrop-blur-[2px] dark:from-[#00d4a4]/10"
-            />
-          </motion.div>
-        </>
-      )}
-
-      {/* Smooth Organic Transition Fade into Specialists Section */}
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#f8faf9] dark:to-[#09110e]" />
-    </div>
-  );
-};
-
-/**
- * Lighter atmospheric Mintlify header wash for secondary views (Calendar & Notifications).
- */
-export const PageAtmosphere: React.FC = () => {
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[360px] overflow-hidden"
-    >
-      <div className="mint-hero-atmosphere absolute inset-0 opacity-85" />
-      <div className="spatial-architectural-grid absolute inset-0 opacity-70" />
-      {!shouldReduceMotion && (
-        <motion.div
-          animate={{ x: [0, 24, 0], opacity: [0.35, 0.6, 0.35] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -right-16 top-4 h-72 w-72 rounded-full bg-[#00d4a4]/18 blur-3xl dark:bg-[#00d4a4]/14"
-        />
-      )}
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#f8faf9] dark:to-[#09110e]" />
-    </div>
-  );
-};
+export const AmbientOrbs: React.FC = () => null;
+export const PageAtmosphere: React.FC = () => null;

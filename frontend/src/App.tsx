@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import { AdminWorkspace } from './components/admin/AdminWorkspace';
 import { AuthModal } from './components/AuthModal';
-import { CareJourneyStory } from './components/chapters/CareJourneyStory';
+import { ClinicMotionReel } from './components/chapters/ClinicMotionReel';
 import { ClinicPolicyModal } from './components/ClinicPolicyModal';
 import { DoctorDirectory } from './components/chapters/DoctorDirectory';
 import { HeroSpatial3D } from './components/chapters/HeroSpatial3D';
@@ -10,8 +10,9 @@ import { TrustFooter } from './components/chapters/TrustFooter';
 import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
 import { IntroScene } from './components/IntroScene';
+import { LiveAmbientCanvas } from './components/motion/LiveAmbientCanvas';
 import { PointerEffects } from './components/motion/PointerEffects';
-import { PageAtmosphere, ScrollProgressBar } from './components/motion/Primitives';
+import { ScrollProgressBar } from './components/motion/Primitives';
 import { Navbar, type AppViewMode } from './components/Navbar';
 import { NotificationsPanel } from './components/NotificationsPanel';
 import { StaffWorkspace } from './components/staff/StaffWorkspace';
@@ -290,6 +291,9 @@ export const App: React.FC = () => {
           introOpen ? 'h-[100dvh] overflow-hidden' : 'min-h-screen'
         }`}
       >
+        {/* Persistent 60fps Live Ambient Canvas — never unmounts across page transitions */}
+        <LiveAmbientCanvas activeView={activeView} />
+
         {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
         <PointerEffects />
         {!introOpen && <ScrollProgressBar />}
@@ -309,7 +313,7 @@ export const App: React.FC = () => {
           className={
             introOpen
               ? 'pointer-events-none select-none invisible h-0 overflow-hidden'
-              : 'transition-opacity duration-300'
+              : 'relative z-10 transition-opacity duration-300'
           }
         >
           <Navbar
@@ -382,12 +386,11 @@ export const App: React.FC = () => {
           ) : activeView === 'calendar' ? (
             <motion.main
               key="view-calendar"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative pt-24 sm:pt-28"
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative pt-24 will-change-transform sm:pt-28"
             >
-              <PageAtmosphere />
               <VisualCalendarPanel
                 user={user}
                 doctors={allDoctors.length > 0 ? allDoctors : doctors}
@@ -407,12 +410,11 @@ export const App: React.FC = () => {
           ) : activeView === 'notifications' ? (
             <motion.main
               key="view-notifications"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="relative pt-24 sm:pt-28"
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative pt-24 will-change-transform sm:pt-28"
             >
-              <PageAtmosphere />
               <NotificationsPanel
                 user={user}
                 todayIso={meta?.current_date_mmt}
@@ -455,7 +457,10 @@ export const App: React.FC = () => {
                 lastSyncedLabel={lastSyncedLabel}
               />
 
-              <CareJourneyStory />
+              <ClinicMotionReel
+                onJumpToBooking={() => scrollToSection('chapter-directory')}
+                onOpenCalendar={() => handleSwitchView('calendar')}
+              />
 
               <TrustFooter
                 meta={meta}

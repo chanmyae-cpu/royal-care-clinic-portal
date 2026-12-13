@@ -291,7 +291,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
 
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Monthly Grid */}
-        <div className="rounded-3xl border border-hairline bg-white p-3.5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-7">
+        <div className="mint-glass-panel rounded-3xl border border-white/80 p-3.5 dark:border-white/10 sm:p-6 lg:col-span-7">
           <div className="grid grid-cols-7 gap-1 pb-3 text-center sm:gap-1.5">
             {weekdayLabels.map((wd, idx) => (
               <div
@@ -418,7 +418,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
         </div>
 
         {/* Right: Selected Day Details + Date Notification ON/OFF Switch */}
-        <div className="rounded-3xl border border-hairline bg-white p-5 shadow-atelier dark:border-white/10 dark:bg-[#12211C] sm:p-6 lg:col-span-5">
+        <div className="mint-glass-panel rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-6 lg:col-span-5">
           {selectedDay ? (
             <motion.div
               key={selectedDay.date}

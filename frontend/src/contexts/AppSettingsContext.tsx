@@ -16,6 +16,8 @@ interface AppSettingsContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
   toggleLang: () => void;
+  spatialFx: boolean;
+  toggleSpatialFx: () => void;
   t: (key: TranslationKeys) => string;
   tSpecialty: (spec: string) => string;
   tDaypart: (daypart: DaypartKey) => string;
@@ -23,6 +25,7 @@ interface AppSettingsContextValue {
 
 const THEME_STORAGE_KEY = 'rcc_theme_v2';
 const LANG_STORAGE_KEY = 'rcc_lang_v2';
+const SPATIAL_FX_STORAGE_KEY = 'rcc_spatial_fx_v1';
 
 const AppSettingsContext = createContext<AppSettingsContextValue | null>(null);
 
@@ -45,6 +48,17 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // Ignore
     }
     return 'en';
+  });
+
+  const [spatialFx, setSpatialFx] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem(SPATIAL_FX_STORAGE_KEY);
+      if (saved === '0' || saved === 'false') return false;
+      if (saved === '1' || saved === 'true') return true;
+    } catch {
+      // Ignore
+    }
+    return true;
   });
 
   useEffect(() => {
@@ -71,9 +85,19 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   }, [lang]);
 
+  useEffect(() => {
+    document.documentElement.dataset.spatialFx = spatialFx ? 'on' : 'off';
+    try {
+      window.localStorage.setItem(SPATIAL_FX_STORAGE_KEY, spatialFx ? '1' : '0');
+    } catch {
+      // Ignore
+    }
+  }, [spatialFx]);
+
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   const setLang = (next: Lang) => setLangState(next);
   const toggleLang = () => setLangState((prev) => (prev === 'en' ? 'my' : 'en'));
+  const toggleSpatialFx = () => setSpatialFx((prev) => !prev);
 
   const t = (key: TranslationKeys): string => TRANSLATIONS[lang][key] ?? TRANSLATIONS.en[key];
   const tSpecialty = (spec: string): string => SPECIALTY_LABELS[spec]?.[lang] ?? spec;
@@ -81,7 +105,18 @@ export const AppSettingsProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   return (
     <AppSettingsContext.Provider
-      value={{ theme, toggleTheme, lang, setLang, toggleLang, t, tSpecialty, tDaypart }}
+      value={{
+        theme,
+        toggleTheme,
+        lang,
+        setLang,
+        toggleLang,
+        spatialFx,
+        toggleSpatialFx,
+        t,
+        tSpecialty,
+        tDaypart,
+      }}
     >
       {children}
     </AppSettingsContext.Provider>
