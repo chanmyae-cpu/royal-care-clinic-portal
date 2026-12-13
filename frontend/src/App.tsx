@@ -11,7 +11,6 @@ import { BookingDrawer } from './components/drawers/BookingDrawer';
 import { MyAppointmentsDrawer } from './components/drawers/MyAppointmentsDrawer';
 import { IntroScene } from './components/IntroScene';
 import { LiveAmbientCanvas } from './components/motion/LiveAmbientCanvas';
-import { PointerEffects } from './components/motion/PointerEffects';
 import { ScrollProgressBar } from './components/motion/Primitives';
 import { Navbar, type AppViewMode } from './components/Navbar';
 import { NotificationsPanel } from './components/NotificationsPanel';
@@ -296,8 +295,6 @@ export const App: React.FC = () => {
         {/* Persistent 60fps Live Ambient Canvas — never unmounts across page transitions */}
         <LiveAmbientCanvas activeView={activeView} />
 
-        {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
-        <PointerEffects />
         {!introOpen && <ScrollProgressBar />}
         {!introOpen && (
           <motion.div
