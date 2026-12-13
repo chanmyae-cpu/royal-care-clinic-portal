@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   motion,
   useInView,
@@ -15,13 +15,15 @@ import {
   ChevronRight,
   Clock,
   Lock,
-  Pause,
-  Play,
   ShieldCheck,
   Sparkles,
   Stethoscope,
+  Video,
 } from 'lucide-react';
 import { useAppSettings } from '../../contexts/AppSettingsContext';
+import { formatMmk } from '../../lib/api';
+import type { DoctorOut } from '../../types/clinic';
+import { DoctorAvatar } from '../DoctorAvatar';
 import {
   MagneticButton,
   MaskedTextReveal,
@@ -30,12 +32,73 @@ import {
 } from '../motion/Primitives';
 
 interface ClinicMotionReelProps {
+  doctors?: DoctorOut[];
   onJumpToBooking?: () => void;
   onOpenCalendar?: () => void;
 }
 
+interface FeaturedDocPreview {
+  id: string;
+  name: string;
+  specialty: string;
+  credentials: string;
+  experience_years: number;
+  room_number: string;
+  fee_mmk: number;
+  supports_video: boolean;
+  tags: string[];
+}
+
+const FALLBACK_PREVIEW_DOCS: FeaturedDocPreview[] = [
+  {
+    id: 'doc-1',
+    name: 'Dr. Kyaw Zin Htet',
+    specialty: 'Cardiology',
+    credentials: 'MBBS (Mdy), MMedSc, MRCP (UK)',
+    experience_years: 14,
+    room_number: 'Cardiology Department',
+    fee_mmk: 45000,
+    supports_video: true,
+    tags: ['Heart', 'ECG', 'Hypertension'],
+  },
+  {
+    id: 'doc-2',
+    name: 'Dr. Su Myat Noe',
+    specialty: 'Dermatology',
+    credentials: 'MBBS (Ygn), MSc Dermatology (London)',
+    experience_years: 10,
+    room_number: 'Dermatology Department',
+    fee_mmk: 35000,
+    supports_video: true,
+    tags: ['Skin', 'Eczema', 'Allergy'],
+  },
+  {
+    id: 'doc-3',
+    name: 'Dr. Thandar Win',
+    specialty: 'Pediatrics',
+    credentials: 'MBBS (Mdy), MMedSc (Paed), FRCPCH',
+    experience_years: 12,
+    room_number: 'Pediatrics Department',
+    fee_mmk: 30000,
+    supports_video: true,
+    tags: ['Child Care', 'Fever', 'Vaccination'],
+  },
+  {
+    id: 'doc-5',
+    name: 'Dr. Hnin Wai Lwin',
+    specialty: 'Neurology',
+    credentials: 'MBBS (Mdy), DrMedSc (Neurology)',
+    experience_years: 13,
+    room_number: 'Neurology Department',
+    fee_mmk: 50000,
+    supports_video: true,
+    tags: ['Migraine', 'Vertigo', 'Nerve Care'],
+  },
+];
+
 interface ReelScene {
   id: number;
+  badgeCode: string;
   tagEn: string;
   tagMy: string;
   shortEn: string;
@@ -52,6 +115,7 @@ interface ReelScene {
 const SCENES: ReelScene[] = [
   {
     id: 0,
+    badgeCode: 'FR-006 · FR-007',
     tagEn: 'Scene 1 · Specialist Discovery',
     tagMy: 'အဆင့် ၁ · အထူးကု ရှာဖွေခြင်း',
     shortEn: 'Discover',
@@ -68,6 +132,7 @@ const SCENES: ReelScene[] = [
   },
   {
     id: 1,
+    badgeCode: 'FR-012 · NFR-Data',
     tagEn: 'Scene 2 · Atomic 20-Min Engine',
     tagMy: 'အဆင့် ၂ · မိနစ် ၂၀ အချိန်ဇယား',
     shortEn: 'Schedule',
@@ -84,6 +149,7 @@ const SCENES: ReelScene[] = [
   },
   {
     id: 2,
+    badgeCode: 'NFR-Security · Privacy',
     tagEn: 'Scene 3 · Confidentiality Shield',
     tagMy: 'အဆင့် ၃ · ကိုယ်ရေးလုံခြုံမှု',
     shortEn: 'Privacy',
@@ -94,12 +160,13 @@ const SCENES: ReelScene[] = [
       'Your real name stays private on your personal digital pass. Doctor screens, reception queues, and audit logs coordinate strictly by Patient ID.',
     descMy:
       'သင့်အမည်အရင်းကို သင်တစ်ဦးတည်းသာ မြင်ရပြီး ဆေးခန်းစာရင်းများတွင် PT-XXXX နံပါတ်ဖြင့်သာ မှတ်တမ်းတင်ပါသည်။',
-    metricEn: 'PT-XXXX Anonymized Queue',
-    metricMy: 'PT-XXXX လုံခြုံရေးစနစ်',
+    metricEn: 'PBKDF2 · JWT jti · Rate Limited',
+    metricMy: 'PT-XXXX · လုံခြုံရေး အပြည့်အဝ',
     icon: ShieldCheck,
   },
   {
     id: 3,
+    badgeCode: 'FR-015..035 · NFR-UX',
     tagEn: 'Scene 4 · Visual Continuity',
     tagMy: 'အဆင့် ၄ · ပြက္ခဒိန် နှင့် သတိပေးချက်',
     shortEn: 'Calendar',
@@ -116,11 +183,21 @@ const SCENES: ReelScene[] = [
   },
 ];
 
+const DEMO_SLOTS = [
+  { start: '9:00 AM', end: '9:20 AM', booked: true },
+  { start: '9:20 AM', end: '9:40 AM', booked: false },
+  { start: '9:40 AM', end: '10:00 AM', booked: false },
+  { start: '10:00 AM', end: '10:20 AM', booked: false },
+  { start: '10:20 AM', end: '10:40 AM', booked: false },
+  { start: '10:40 AM', end: '11:00 AM', booked: false },
+];
+
 export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
+  doctors = [],
   onJumpToBooking,
   onOpenCalendar,
 }) => {
-  const { lang, spatialFx } = useAppSettings();
+  const { lang, spatialFx, tSpecialty } = useAppSettings();
   const shouldReduceMotion = useReducedMotion();
   const fxActive = spatialFx && !shouldReduceMotion;
 
@@ -128,11 +205,32 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
   const inView = useInView(sectionRef, { amount: 0.2 });
 
   const [activeScene, setActiveScene] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(true);
+  const [direction, setDirection] = useState(1);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [selectedDocIdx, setSelectedDocIdx] = useState(0);
+  const [selectedSlotIdx, setSelectedSlotIdx] = useState(1);
+  const [selectedDemoDay, setSelectedDemoDay] = useState(9);
+  const [demoReminderOn, setDemoReminderOn] = useState(true);
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
-  const [demoReminderOn, setDemoReminderOn] = useState(true);
+
+  const previewDocs: FeaturedDocPreview[] = useMemo(() => {
+    if (doctors.length >= 4) {
+      return doctors.slice(0, 4).map((d) => ({
+        id: d.id,
+        name: d.name,
+        specialty: d.specialty,
+        credentials: d.credentials,
+        experience_years: d.experience_years,
+        room_number: d.room_number,
+        fee_mmk: d.fee_mmk,
+        supports_video: d.supports_video,
+        tags: (d.symptoms_tags || []).slice(0, 3),
+      }));
+    }
+    return FALLBACK_PREVIEW_DOCS;
+  }, [doctors]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -153,33 +251,36 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     mass: 0.45,
   });
 
-  // Subtle 3D spatial depth driven by scroll progress on desktop
   const stageScale = useTransform(smoothProgress, [0, 0.5, 1], [0.985, 1, 0.99]);
-  const stageY = useTransform(smoothProgress, [0, 1], [8, -8]);
+  const stageY = useTransform(smoothProgress, [0, 1], [10, -10]);
 
-  // Scrub active scene smoothly from vertical scroll on desktop when pinned
   useEffect(() => {
     if (!isDesktop) return;
     const unsub = scrollYProgress.on('change', (v) => {
       if (v > 0.01 && v < 0.99) {
         const nextIdx = Math.min(SCENES.length - 1, Math.max(0, Math.floor(v * SCENES.length)));
-        setActiveScene((prev) => (prev === nextIdx ? prev : nextIdx));
+        setActiveScene((prev) => {
+          if (prev === nextIdx) return prev;
+          setDirection(nextIdx > prev ? 1 : -1);
+          return nextIdx;
+        });
       }
     });
     return () => unsub();
   }, [isDesktop, scrollYProgress]);
 
-  // Auto-Play chapter loop when active & visible
+  // Continuous seamless auto-advance when visible (silently yields while hovering card)
   useEffect(() => {
-    if (!autoPlay || !inView || shouldReduceMotion) return;
+    if (!inView || hoverPaused || shouldReduceMotion) return;
     const timer = window.setInterval(() => {
+      setDirection(1);
       setActiveScene((prev) => (prev + 1) % SCENES.length);
-    }, 4500);
+    }, 5200);
     return () => window.clearInterval(timer);
-  }, [autoPlay, inView, shouldReduceMotion]);
+  }, [inView, hoverPaused, shouldReduceMotion]);
 
   const handleSelectScene = (idx: number) => {
-    setAutoPlay(false);
+    setDirection(idx >= activeScene ? 1 : -1);
     setActiveScene(idx);
     if (isDesktop && sectionRef.current) {
       const rect = sectionRef.current.getBoundingClientRect();
@@ -197,62 +298,130 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
 
   const scene = SCENES[activeScene] ?? SCENES[0];
   const SceneIcon = scene.icon;
+  const activeDoc = previewDocs[selectedDocIdx] ?? previewDocs[0];
+  const activeSlot = DEMO_SLOTS[selectedSlotIdx] ?? DEMO_SLOTS[1];
 
   const renderSceneVisual = () => {
     if (activeScene === 0) {
       return (
         <div className="space-y-4">
+          {/* Interactive Specialist Portrait Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00d4a4]/15 px-3 py-1 text-xs font-semibold text-[#0b5d57] dark:bg-[#00d4a4]/20 dark:text-[#7cebcb]">
               <Sparkles className="h-3.5 w-3.5 text-[#00b48a] dark:text-[#00d4a4]" />
               {lang === 'my' ? 'အထူးကု ဌာနများ' : 'Live Specialist Directory'}
             </span>
-            <span className="font-mono text-xs font-semibold tabular-nums text-clinic-slate dark:text-[#9BB2A9]">
-              45,000 MMK
-            </span>
-          </div>
-
-          <div className="rounded-2xl border border-hairline bg-white/90 p-4 shadow-sm dark:border-white/10 dark:bg-[#0b1713]">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0f766e] to-[#00d4a4] font-display text-base font-bold text-white shadow-mint-glow">
-                KZ
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-base font-bold text-clinic-ink dark:text-white">
-                  Dr. Kyaw Zin Htet
-                </p>
-                <p className="truncate text-xs text-clinic-slate dark:text-[#9BB2A9]">
-                  Cardiology · 14 yrs · Room 201
-                </p>
-              </div>
-            </div>
-            <div className="mt-3.5 flex flex-wrap gap-1.5">
-              {['Cardiology', 'Pediatrics', 'Dermatology', 'Neurology'].map((dept, idx) => (
-                <span
-                  key={dept}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    idx === 0
-                      ? 'bg-[#0a0a0a] text-white dark:bg-[#00d4a4] dark:text-[#0a0a0a]'
-                      : 'border border-hairline bg-clinic-canvas text-clinic-slate dark:border-white/10 dark:bg-[#13241e] dark:text-[#9BB2A9]'
+            <div className="flex items-center -space-x-2">
+              {previewDocs.map((doc, idx) => (
+                <motion.button
+                  key={doc.id}
+                  type="button"
+                  whileHover={fxActive ? { y: -3, scale: 1.12, zIndex: 20 } : undefined}
+                  whileTap={{ scale: 0.94 }}
+                  transition={SPRING_CALM}
+                  onClick={() => setSelectedDocIdx(idx)}
+                  aria-label={`Preview ${doc.name}`}
+                  className={`relative rounded-2xl p-0.5 transition-all ${
+                    selectedDocIdx === idx
+                      ? 'z-10 ring-2 ring-[#00d4a4] ring-offset-2 ring-offset-white dark:ring-offset-[#0c1a15]'
+                      : 'opacity-80 hover:opacity-100'
                   }`}
                 >
-                  {dept}
-                </span>
+                  <DoctorAvatar
+                    doctorId={doc.id}
+                    name={doc.name}
+                    specialty={doc.specialty}
+                    size="sm"
+                  />
+                </motion.button>
               ))}
             </div>
           </div>
+
+          {/* Interactive Real Doctor Card with Real Portrait Photo */}
+          <motion.div
+            key={activeDoc.id}
+            initial={fxActive ? { opacity: 0, y: 8, scale: 0.98 } : false}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl border border-hairline bg-white/95 p-4 shadow-atelier dark:border-white/10 dark:bg-[#0b1713]/95"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="shrink-0">
+                  <DoctorAvatar
+                    doctorId={activeDoc.id}
+                    name={activeDoc.name}
+                    specialty={activeDoc.specialty}
+                    size="lg"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-display text-base font-bold text-clinic-ink dark:text-white sm:text-lg">
+                    {activeDoc.name}
+                  </p>
+                  <p className="truncate text-xs font-medium text-clinic-teal dark:text-[#00d4a4]">
+                    {tSpecialty(activeDoc.specialty)} · {activeDoc.experience_years}{' '}
+                    {lang === 'my' ? 'နှစ်' : 'yrs'}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-clinic-slate dark:text-[#9BB2A9]">
+                    {activeDoc.credentials}
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full bg-clinic-sage px-2.5 py-1 font-mono text-xs font-bold tabular-nums text-clinic-sage-ink dark:bg-emerald-950/80 dark:text-[#7cebcb]">
+                {formatMmk(activeDoc.fee_mmk)}
+              </span>
+            </div>
+
+            <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+              {activeDoc.supports_video && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#00d4a4]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#0b5d57] dark:text-[#7cebcb]">
+                  <Video className="h-3 w-3" />
+                  Video
+                </span>
+              )}
+              {activeDoc.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full border border-hairline bg-clinic-canvas px-2.5 py-0.5 text-[11px] font-medium capitalize text-clinic-slate dark:border-white/10 dark:bg-[#13241e] dark:text-[#9BB2A9]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            {/* Interactive Department Switcher Pills */}
+            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-hairline pt-3.5 dark:border-white/10">
+              {previewDocs.map((doc, idx) => (
+                <motion.button
+                  key={doc.id}
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  transition={SPRING_CALM}
+                  onClick={() => setSelectedDocIdx(idx)}
+                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                    selectedDocIdx === idx
+                      ? 'bg-[#00d4a4] text-[#0a0a0a] shadow-mint-glow'
+                      : 'border border-hairline bg-clinic-canvas text-clinic-slate hover:border-clinic-teal dark:border-white/10 dark:bg-[#13241e] dark:text-[#9BB2A9]'
+                  }`}
+                >
+                  {tSpecialty(doc.specialty)}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
         </div>
       );
     }
 
     if (activeScene === 1) {
-      const slots = ['9:00 AM', '9:20 AM', '9:40 AM', '10:00 AM', '10:20 AM', '10:40 AM'];
       return (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00d4a4]/15 px-3 py-1 text-xs font-semibold text-[#0b5d57] dark:bg-[#00d4a4]/20 dark:text-[#7cebcb]">
               <Clock className="h-3.5 w-3.5 text-[#00b48a] dark:text-[#00d4a4]" />
-              {lang === 'my' ? 'မိနစ် ၂၀ အချိန်ဇယား' : '20-Min Atomic Slot Grid'}
+              {lang === 'my' ? 'မိနစ် ၂၀ အချိန်ဇယား (နှိပ်ကြည့်ပါ)' : 'Tap Any 20-Min Slot'}
             </span>
             <span className="font-mono text-xs font-semibold text-[#00b48a] dark:text-[#00d4a4]">
               MMT (UTC+6:30)
@@ -260,49 +429,65 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {slots.map((time, idx) => {
-              const selected = idx === 1;
-              const booked = idx === 0;
+            {DEMO_SLOTS.map((slot, idx) => {
+              const selected = idx === selectedSlotIdx;
               return (
-                <div
-                  key={time}
-                  className={`flex min-h-[44px] items-center justify-center rounded-xl border px-2 font-mono text-xs font-semibold tabular-nums transition-all ${
+                <motion.button
+                  key={slot.start}
+                  type="button"
+                  disabled={slot.booked}
+                  whileHover={!slot.booked && fxActive ? { y: -2, scale: 1.03 } : undefined}
+                  whileTap={!slot.booked ? { scale: 0.95 } : undefined}
+                  transition={SPRING_CALM}
+                  onClick={() => !slot.booked && setSelectedSlotIdx(idx)}
+                  className={`relative flex min-h-[46px] items-center justify-center rounded-xl border px-2 font-mono text-xs font-semibold tabular-nums transition-all ${
                     selected
                       ? 'border-[#00b48a] bg-[#00d4a4] text-[#0a0a0a] shadow-mint-glow'
-                      : booked
-                        ? 'border-transparent bg-clinic-stone/70 text-clinic-slate/50 line-through dark:bg-white/5 dark:text-white/30'
-                        : 'border-hairline bg-white/90 text-clinic-ink dark:border-white/10 dark:bg-[#0b1713] dark:text-white'
+                      : slot.booked
+                        ? 'cursor-not-allowed border-transparent bg-clinic-stone/70 text-clinic-slate/50 line-through dark:bg-white/5 dark:text-white/30'
+                        : 'border-hairline bg-white/95 text-clinic-ink hover:border-[#00d4a4] dark:border-white/10 dark:bg-[#0b1713] dark:text-white'
                   }`}
                 >
-                  {time}
-                </div>
+                  {slot.start}
+                </motion.button>
               );
             })}
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl border border-[#00d4a4]/35 bg-[#00d4a4]/10 px-3.5 py-2.5 text-xs font-semibold text-[#0b5d57] dark:text-[#7cebcb]">
-            <span className="inline-flex items-center gap-2">
+          <motion.div
+            key={activeSlot.start}
+            initial={fxActive ? { opacity: 0, y: 6 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_CALM}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#00d4a4]/40 bg-[#00d4a4]/12 px-4 py-3 text-xs font-semibold text-[#0b5d57] dark:text-[#7cebcb]"
+          >
+            <span className="inline-flex items-center gap-2 font-mono tabular-nums">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00b48a] dark:text-[#00d4a4]" />
-              9:20 AM – 9:40 AM MMT
+              {activeSlot.start} – {activeSlot.end} MMT
             </span>
-            <span className="font-mono text-[11px] opacity-85">LOCKED</span>
-          </div>
+            <span className="rounded-full bg-[#0a0a0a] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#00d4a4]">
+              ATOMIC LOCK
+            </span>
+          </motion.div>
         </div>
       );
     }
 
     if (activeScene === 2) {
       return (
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00d4a4]/15 px-3 py-1 text-xs font-semibold text-[#0b5d57] dark:bg-[#00d4a4]/20 dark:text-[#7cebcb]">
               <Lock className="h-3.5 w-3.5 text-[#00b48a] dark:text-[#00d4a4]" />
-              {lang === 'my' ? 'PT-XXXX လုံခြုံရေး' : 'Dual-Layer Privacy Projection'}
+              {lang === 'my' ? 'PT-XXXX လုံခြုံရေး' : 'Dual-Layer Privacy & Security'}
+            </span>
+            <span className="font-mono text-[11px] font-semibold text-[#00b48a] dark:text-[#00d4a4]">
+              PENTEST VERIFIED
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#00d4a4]/40 bg-white/95 p-3.5 dark:bg-[#0b1713]">
+            <div className="rounded-2xl border border-[#00d4a4]/45 bg-white/95 p-4 dark:bg-[#0b1713]">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#00b48a] dark:text-[#00d4a4]">
                 Patient Pass (Private)
               </span>
@@ -314,40 +499,56 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-hairline bg-[#0a0a0a] p-3.5 text-white dark:border-white/15">
+            <div className="rounded-2xl border border-[#00d4a4]/25 bg-[#0a0a0a] p-4 text-white">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#00d4a4]">
-                Reception & Doctor Queue
+                Reception &amp; Doctor Queue
               </span>
               <p className="mt-1.5 font-mono text-sm font-bold text-white">Patient #PT-1042</p>
-              <p className="mt-0.5 text-xs text-white/65">Name Redacted · Phone Masked</p>
+              <p className="mt-0.5 text-xs text-white/70">Name Redacted · Phone Masked</p>
             </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {['PBKDF2-SHA256', '5-Try Lockout', 'JWT jti Revoke', '120/15/10 Rate Limit', '64 KB Cap'].map(
+              (sec) => (
+                <span
+                  key={sec}
+                  className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#10211b] dark:text-[#9BB2A9]"
+                >
+                  <CheckCircle2 className="h-3 w-3 text-[#00b48a] dark:text-[#00d4a4]" />
+                  {sec}
+                </span>
+              )
+            )}
           </div>
         </div>
       );
     }
 
     return (
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00d4a4]/15 px-3 py-1 text-xs font-semibold text-[#0b5d57] dark:bg-[#00d4a4]/20 dark:text-[#7cebcb]">
             <Calendar className="h-3.5 w-3.5 text-[#00b48a] dark:text-[#00d4a4]" />
             {lang === 'my' ? 'ပြက္ခဒိန် နှင့် သတိပေးချက်' : 'Interactive Calendar Sync'}
           </span>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_CALM}
             onClick={() => setDemoReminderOn((v) => !v)}
-            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
               demoReminderOn
-                ? 'border-[#00b48a] bg-[#00d4a4]/15 text-[#0b5d57] dark:text-[#7cebcb]'
+                ? 'border-[#00b48a] bg-[#00d4a4]/20 text-[#0b5d57] dark:text-[#7cebcb]'
                 : 'border-hairline bg-white/80 text-clinic-slate dark:border-white/15 dark:bg-[#13241e] dark:text-[#9BB2A9]'
             }`}
           >
             <Bell className="h-3 w-3" />
             <span>{demoReminderOn ? 'Reminder ON' : 'Reminder OFF'}</span>
-          </button>
+          </motion.button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 rounded-2xl border border-hairline bg-white/90 p-3 dark:border-white/10 dark:bg-[#0b1713]">
+        <div className="grid grid-cols-7 gap-1.5 rounded-2xl border border-hairline bg-white/95 p-3 dark:border-white/10 dark:bg-[#0b1713]">
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
             <span
               key={`${d}-${i}`}
@@ -357,20 +558,44 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             </span>
           ))}
           {[7, 8, 9, 10, 11, 12, 13].map((dayNum) => {
-            const highlighted = dayNum === 9;
+            const highlighted = dayNum === selectedDemoDay;
             return (
-              <div
+              <motion.button
                 key={dayNum}
-                className={`flex h-9 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums ${
+                type="button"
+                whileHover={fxActive ? { y: -2 } : undefined}
+                whileTap={{ scale: 0.92 }}
+                transition={SPRING_CALM}
+                onClick={() => setSelectedDemoDay(dayNum)}
+                className={`relative flex h-10 items-center justify-center rounded-xl font-mono text-xs font-bold tabular-nums transition-colors ${
                   highlighted
-                    ? 'bg-[#00d4a4] text-[#0a0a0a] shadow-mint-glow'
-                    : 'bg-clinic-canvas text-clinic-ink dark:bg-[#13241e] dark:text-white'
+                    ? 'text-[#0a0a0a]'
+                    : 'bg-clinic-canvas text-clinic-ink hover:bg-clinic-sage/70 dark:bg-[#13241e] dark:text-white'
                 }`}
               >
-                {dayNum}
-              </div>
+                {highlighted && (
+                  <motion.span
+                    layoutId="reel-mini-cal-pill"
+                    transition={SPRING_CALM}
+                    className="absolute inset-0 rounded-xl bg-[#00d4a4] shadow-mint-glow"
+                  />
+                )}
+                <span className="relative z-10">{dayNum}</span>
+              </motion.button>
             );
           })}
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {['Staff CRUD', '2h Cutoff', 'MySQL 8 / SQLite WAL', 'Bilingual EN / MY'].map((item) => (
+            <span
+              key={item}
+              className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#10211b] dark:text-[#9BB2A9]"
+            >
+              <CheckCircle2 className="h-3 w-3 text-[#00b48a] dark:text-[#00d4a4]" />
+              {item}
+            </span>
+          ))}
         </div>
       </div>
     );
@@ -385,12 +610,14 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     >
       <div className="lg:sticky lg:top-20 lg:flex lg:min-h-[calc(100vh-5.5rem)] lg:items-center">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
-          {/* Header + Chapter HUD Bar */}
+          {/* Header + Clean Chapter HUD Controls (No Pause Button Clutter) */}
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-clinic-teal dark:text-[#00d4a4]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#00d4a4]" />
-                {lang === 'my' ? 'ဆေးခန်း စနစ် လမ်းညွှန် · အပိုင်း ၄ ခု' : 'Interactive Motion Reel · 4 Chapters'}
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#00d4a4]" />
+                {lang === 'my'
+                  ? 'ဆေးခန်း စနစ် လမ်းညွှန် · အပိုင်း ၄ ခု'
+                  : 'Interactive Motion Reel · 4 Chapters'}
               </span>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-clinic-ink dark:text-[#EEF4F1] sm:text-4xl">
                 <MaskedTextReveal
@@ -403,31 +630,17 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
               </h2>
             </div>
 
-            {/* Chapter HUD Controls: Scene Counter + Auto-Play + Prev/Next */}
+            {/* Clean Scene Counter + Prev/Next */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex min-h-[38px] items-center rounded-full border border-hairline bg-white/85 px-3.5 font-mono text-xs font-bold tabular-nums text-clinic-ink shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#12211C]/85 dark:text-[#EEF4F1]">
                 {activeScene + 1} / {SCENES.length}
               </span>
 
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.94 }}
-                transition={SPRING_CALM}
-                onClick={() => setAutoPlay((v) => !v)}
-                aria-pressed={autoPlay}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-sm backdrop-blur-md transition-colors ${
-                  autoPlay
-                    ? 'border-[#00b48a] bg-[#00d4a4] text-[#0a0a0a]'
-                    : 'border-hairline bg-white/85 text-clinic-ink hover:border-clinic-teal dark:border-white/15 dark:bg-[#12211C]/85 dark:text-[#EEF4F1]'
-                }`}
-              >
-                {autoPlay ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                <span>{autoPlay ? 'Auto-Play' : 'Paused'}</span>
-              </motion.button>
-
               <div className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/85 p-1 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-[#12211C]/85">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_CALM}
                   aria-label="Previous chapter"
                   onClick={() =>
                     handleSelectScene((activeScene - 1 + SCENES.length) % SCENES.length)
@@ -435,15 +648,17 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full text-clinic-ink transition-colors hover:bg-clinic-canvas dark:text-[#EEF4F1] dark:hover:bg-[#1a2f28]"
                 >
                   <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_CALM}
                   aria-label="Next chapter"
                   onClick={() => handleSelectScene((activeScene + 1) % SCENES.length)}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full text-clinic-ink transition-colors hover:bg-clinic-canvas dark:text-[#EEF4F1] dark:hover:bg-[#1a2f28]"
                 >
                   <ChevronRight className="h-4 w-4" />
-                </button>
+                </motion.button>
               </div>
             </div>
           </div>
@@ -453,14 +668,17 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             {SCENES.map((item, idx) => {
               const isActive = activeScene === idx;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
+                  whileHover={fxActive ? { y: -2 } : undefined}
+                  whileTap={{ scale: 0.97 }}
+                  transition={SPRING_CALM}
                   onClick={() => handleSelectScene(idx)}
                   aria-current={isActive ? 'step' : undefined}
                   className={`relative overflow-hidden rounded-2xl border px-3 py-2.5 text-left transition-colors ${
                     isActive
-                      ? 'border-[#00b48a]/70 bg-white/95 shadow-sm dark:border-[#00d4a4]/60 dark:bg-[#12241e]/95'
+                      ? 'border-[#00b48a]/70 bg-white/95 shadow-mint-glow dark:border-[#00d4a4]/65 dark:bg-[#12241e]/95'
                       : 'border-hairline bg-white/65 text-clinic-slate hover:bg-white/90 dark:border-white/10 dark:bg-[#0e1b16]/70 dark:text-[#9BB2A9]'
                   }`}
                 >
@@ -485,16 +703,16 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                     </span>
                   </div>
 
-                  {/* Animated Chapter Progress Bar */}
+                  {/* Smooth Chapter Progress Fill */}
                   <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-clinic-ink/10 dark:bg-white/10">
                     {isActive && (
                       <motion.div
-                        key={`prog-${activeScene}-${autoPlay ? 'play' : 'manual'}`}
+                        key={`prog-${activeScene}-${hoverPaused ? 'hold' : 'run'}`}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={
-                          autoPlay && fxActive
-                            ? { duration: 4.5, ease: 'linear' }
+                          !hoverPaused && fxActive
+                            ? { duration: 5.2, ease: 'linear' }
                             : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
                         }
                         style={{ transformOrigin: '0% 50%' }}
@@ -505,13 +723,15 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                       <div className="h-full w-full rounded-full bg-[#00d4a4]/70" />
                     )}
                   </div>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
-          {/* Main Pinned 2-Column Spatial Stage */}
+          {/* Main Pinned 2-Column Spatial Stage with 3D Directional Motion */}
           <motion.div
+            onMouseEnter={() => setHoverPaused(true)}
+            onMouseLeave={() => setHoverPaused(false)}
             style={fxActive && isDesktop ? { scale: stageScale, y: stageY } : undefined}
             className="mt-5 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12"
           >
@@ -519,14 +739,17 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             <div className="mint-glass-panel flex flex-col justify-between rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-8 lg:col-span-6">
               <motion.div
                 key={`story-${activeScene}`}
-                initial={fxActive ? { opacity: 0, y: 12 } : false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                initial={fxActive ? { opacity: 0, x: direction * 20, y: 6 } : false}
+                animate={{ opacity: 1, x: 0, y: 0 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-[#7cebcb]">
                     <SceneIcon className="h-3.5 w-3.5" />
                     {lang === 'my' ? scene.tagMy : scene.tagEn}
+                  </span>
+                  <span className="rounded-full border border-hairline bg-white/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-clinic-slate dark:border-white/10 dark:bg-[#0e1e18] dark:text-[#9BB2A9]">
+                    {scene.badgeCode}
                   </span>
                 </div>
 
@@ -559,14 +782,29 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             </div>
 
             {/* Right Interactive 3D Tilted Visual Showcase Card */}
-            <div className="lg:col-span-6">
-              <SpatialTiltCard maxTilt={5} className="h-full w-full">
-                <div className="mint-glass-panel flex h-full flex-col justify-center rounded-3xl border border-[#00d4a4]/40 p-5 shadow-mockup dark:border-[#00d4a4]/30 sm:p-8">
+            <div className="lg:col-span-6" style={{ perspective: '1200px' }}>
+              <SpatialTiltCard maxTilt={6} className="h-full w-full">
+                <div className="mint-glass-panel relative flex h-full flex-col justify-center overflow-hidden rounded-3xl border border-[#00d4a4]/45 p-5 shadow-mockup dark:border-[#00d4a4]/35 sm:p-8">
+                  {/* Soft Dynamic Chapter Aura Glow */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#00d4a4]/16 blur-3xl dark:bg-[#00d4a4]/14"
+                  />
                   <motion.div
                     key={`visual-${activeScene}`}
-                    initial={fxActive ? { opacity: 0, scale: 0.96, y: 10 } : false}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    initial={
+                      fxActive
+                        ? {
+                            opacity: 0,
+                            x: direction * 34,
+                            rotateY: direction * -7,
+                            scale: 0.95,
+                          }
+                        : false
+                    }
+                    animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10"
                   >
                     {renderSceneVisual()}
                   </motion.div>
@@ -578,7 +816,9 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
           {/* Subtle Continuous Scroll Rail (Desktop Pinned Indicator) */}
           <div className="mt-4 hidden items-center gap-3 lg:flex">
             <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-              {lang === 'my' ? 'Scroll ဖြင့် ပြောင်းလဲကြည့်ရှုနိုင်သည်' : 'Scroll or tap chapters to scrub'}
+              {lang === 'my'
+                ? 'Scroll ဖြင့် ပြောင်းလဲကြည့်ရှုနိုင်သည်'
+                : 'Scroll or tap chapters to scrub'}
             </span>
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-clinic-ink/10 dark:bg-white/10">
               <motion.div

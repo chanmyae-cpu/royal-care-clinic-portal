@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import { AdminWorkspace } from './components/admin/AdminWorkspace';
 import { AuthModal } from './components/AuthModal';
+import { ClinicCapabilitiesStrip } from './components/chapters/ClinicCapabilitiesStrip';
 import { ClinicMotionReel } from './components/chapters/ClinicMotionReel';
 import { ClinicPolicyModal } from './components/ClinicPolicyModal';
 import { DoctorDirectory } from './components/chapters/DoctorDirectory';
@@ -297,6 +298,16 @@ export const App: React.FC = () => {
         {/* Spatial Syringe Cursor (Desktop) & 3D Water-Drop Tap Ripples (Android + Desktop) */}
         <PointerEffects />
         {!introOpen && <ScrollProgressBar />}
+        {!introOpen && (
+          <motion.div
+            key={`view-sweep-${activeView}`}
+            aria-hidden="true"
+            initial={{ x: '-100%', opacity: 0.95 }}
+            animate={{ x: '100%', opacity: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px] bg-gradient-to-r from-transparent via-[#00d4a4] to-transparent"
+          />
+        )}
 
         {/* Calm surface grain */}
         <div aria-hidden="true" className="atelier-noise-overlay" />
@@ -343,9 +354,10 @@ export const App: React.FC = () => {
           {activeView === 'admin' && user?.role === 'ADMIN' ? (
             <motion.div
               key="view-admin"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="will-change-transform"
             >
               <AdminWorkspace
                 user={user}
@@ -364,9 +376,10 @@ export const App: React.FC = () => {
             (user?.role === 'DOCTOR' || user?.role === 'STAFF' || user?.role === 'ADMIN') ? (
             <motion.div
               key="view-staff"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="will-change-transform"
             >
               <StaffWorkspace
                 user={user}
@@ -386,9 +399,9 @@ export const App: React.FC = () => {
           ) : activeView === 'calendar' ? (
             <motion.main
               key="view-calendar"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="relative pt-24 will-change-transform sm:pt-28"
             >
               <VisualCalendarPanel
@@ -410,9 +423,9 @@ export const App: React.FC = () => {
           ) : activeView === 'notifications' ? (
             <motion.main
               key="view-notifications"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="relative pt-24 will-change-transform sm:pt-28"
             >
               <NotificationsPanel
@@ -426,9 +439,10 @@ export const App: React.FC = () => {
           ) : (
             <motion.main
               key="view-patient"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ opacity: 0, y: 16, scale: 0.988 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="will-change-transform"
             >
               <HeroSpatial3D
                 meta={meta}
@@ -458,9 +472,12 @@ export const App: React.FC = () => {
               />
 
               <ClinicMotionReel
+                doctors={allDoctors.length > 0 ? allDoctors : doctors}
                 onJumpToBooking={() => scrollToSection('chapter-directory')}
                 onOpenCalendar={() => handleSwitchView('calendar')}
               />
+
+              <ClinicCapabilitiesStrip />
 
               <TrustFooter
                 meta={meta}

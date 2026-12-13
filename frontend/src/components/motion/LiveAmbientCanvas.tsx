@@ -151,49 +151,62 @@ export const LiveAmbientCanvas: React.FC<LiveAmbientCanvasProps> = ({ activeView
         drawRadialGlow(
           orb1X,
           orb1Y,
-          maxDim * 0.44,
-          'rgba(26, 61, 74, 0.56)',
-          'rgba(26, 61, 74, 0.20)'
+          maxDim * 0.48,
+          'rgba(26, 61, 74, 0.68)',
+          'rgba(26, 61, 74, 0.24)'
         );
         drawRadialGlow(
           orb2X,
           orb2Y,
-          maxDim * 0.36,
-          'rgba(0, 212, 164, 0.16)',
-          'rgba(45, 90, 79, 0.08)'
+          maxDim * 0.4,
+          'rgba(0, 212, 164, 0.24)',
+          'rgba(45, 90, 79, 0.11)'
         );
         drawRadialGlow(
           orb3X,
           orb3Y,
-          maxDim * 0.42,
-          'rgba(45, 90, 79, 0.30)',
-          'rgba(15, 118, 110, 0.07)'
+          maxDim * 0.44,
+          'rgba(45, 90, 79, 0.38)',
+          'rgba(15, 118, 110, 0.10)'
         );
       } else {
         drawRadialGlow(
           orb1X,
           orb1Y,
-          maxDim * 0.44,
-          'rgba(135, 168, 200, 0.34)',
-          'rgba(135, 168, 200, 0.12)'
+          maxDim * 0.48,
+          'rgba(135, 168, 200, 0.38)',
+          'rgba(135, 168, 200, 0.14)'
         );
         drawRadialGlow(
           orb2X,
           orb2Y,
-          maxDim * 0.38,
-          'rgba(0, 212, 164, 0.16)',
-          'rgba(124, 235, 203, 0.08)'
+          maxDim * 0.4,
+          'rgba(0, 212, 164, 0.20)',
+          'rgba(124, 235, 203, 0.10)'
         );
         drawRadialGlow(
           orb3X,
           orb3Y,
-          maxDim * 0.42,
-          'rgba(245, 233, 216, 0.56)',
-          'rgba(245, 233, 216, 0.18)'
+          maxDim * 0.44,
+          'rgba(245, 233, 216, 0.58)',
+          'rgba(245, 233, 216, 0.20)'
         );
       }
 
       if (!animate) return;
+
+      // Soft mouse-reactive spatial spotlight bloom (desktop)
+      if (width >= 768) {
+        const mx = pointer.x * width;
+        const my = pointer.y * height;
+        drawRadialGlow(
+          mx,
+          my,
+          240,
+          isDark ? 'rgba(0, 212, 164, 0.12)' : 'rgba(0, 212, 164, 0.10)',
+          'rgba(0, 212, 164, 0.03)'
+        );
+      }
 
       // 2. Subtle rotating spatial orbital rings in upper-right focal zone (desktop/tablet)
       if (width >= 768) {
@@ -272,11 +285,11 @@ export const LiveAmbientCanvas: React.FC<LiveAmbientCanvasProps> = ({ activeView
           const dy = p.y - q.y;
           const dist = Math.hypot(dx, dy);
           if (dist < linkDist) {
-            const lineAlpha = (1 - dist / linkDist) * (isDark ? 0.12 : 0.11);
+            const lineAlpha = (1 - dist / linkDist) * (isDark ? 0.19 : 0.14);
             ctx.strokeStyle = isDark
               ? `rgba(0, 212, 164, ${lineAlpha})`
               : `rgba(15, 118, 110, ${lineAlpha})`;
-            ctx.lineWidth = 0.85;
+            ctx.lineWidth = 0.95;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
