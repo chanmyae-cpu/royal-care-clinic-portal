@@ -250,12 +250,6 @@ html.dark {
   }
 }
 
-/* Desktop fine-pointer custom syringe cursor mode */
-.rcc-syringe-cursor,
-.rcc-syringe-cursor * {
-  cursor: none !important;
-}
-
 /* Single ultra-subtle texture overlay */
 .atelier-noise-overlay {
   position: fixed;
