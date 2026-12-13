@@ -176,7 +176,7 @@ export const MyAppointmentsDrawer: React.FC<MyAppointmentsDrawerProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex justify-end"
+          className="fixed inset-0 z-[80] flex justify-end"
         >
           <div
             onClick={onClose}

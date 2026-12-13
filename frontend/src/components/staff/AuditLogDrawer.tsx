@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, CheckCircle2, Lock, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { ApiError, clinicApi } from '../../lib/api';
@@ -65,7 +66,9 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({ open, onClose })
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -77,7 +80,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({ open, onClose })
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex justify-end"
+          className="fixed inset-0 z-[80] flex justify-end"
         >
           <div
             onClick={onClose}
@@ -190,6 +193,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({ open, onClose })
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

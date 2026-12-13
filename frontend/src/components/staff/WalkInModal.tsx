@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, CalendarClock, Pencil, UserPlus, X } from 'lucide-react';
 import { ApiError, clinicApi, formatMmtDateChip } from '../../lib/api';
@@ -270,7 +271,9 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
     }
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -282,7 +285,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4"
         >
           <div
             onClick={onClose}
@@ -618,6 +621,7 @@ export const WalkInModal: React.FC<WalkInModalProps> = ({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

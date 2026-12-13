@@ -110,7 +110,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
         {/* Left: Calm Editorial Headline + Single Clean Filter Bar (Antigravity Parallax Plane 1) */}
         <motion.div
           style={shouldReduceMotion ? undefined : { y: textParallaxY }}
-          className="lg:col-span-7"
+          className="relative z-20 lg:col-span-7"
         >
           <h1 className="editorial-display text-clinic-ink dark:text-[#EEF4F1]">
             <MaskedTextReveal
@@ -236,7 +236,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ ...SPRING_CALM, delay: 0.16 }}
           style={shouldReduceMotion ? undefined : { y: cardParallaxY }}
-          className="lg:col-span-5"
+          className="relative z-10 lg:col-span-5"
         >
           <FloatingStage amplitude={6} duration={6.0}>
             <SpatialTiltCard maxTilt={7} lift={5} className="w-full rounded-3xl">
