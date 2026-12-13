@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
 import { AdminWorkspace } from './components/admin/AdminWorkspace';
 import { AuthModal } from './components/AuthModal';
-import { ClinicCapabilitiesStrip } from './components/chapters/ClinicCapabilitiesStrip';
 import { ClinicMotionReel } from './components/chapters/ClinicMotionReel';
 import { ClinicPolicyModal } from './components/ClinicPolicyModal';
 import { DoctorDirectory } from './components/chapters/DoctorDirectory';
@@ -476,8 +475,6 @@ export const App: React.FC = () => {
                 onJumpToBooking={() => scrollToSection('chapter-directory')}
                 onOpenCalendar={() => handleSwitchView('calendar')}
               />
-
-              <ClinicCapabilitiesStrip />
 
               <TrustFooter
                 meta={meta}

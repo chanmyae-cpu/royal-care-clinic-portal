@@ -98,7 +98,6 @@ const FALLBACK_PREVIEW_DOCS: FeaturedDocPreview[] = [
 
 interface ReelScene {
   id: number;
-  badgeCode: string;
   tagEn: string;
   tagMy: string;
   shortEn: string;
@@ -115,8 +114,7 @@ interface ReelScene {
 const SCENES: ReelScene[] = [
   {
     id: 0,
-    badgeCode: 'FR-006 · FR-007',
-    tagEn: 'Scene 1 · Specialist Discovery',
+    tagEn: 'Step 1 · Specialist Discovery',
     tagMy: 'အဆင့် ၁ · အထူးကု ရှာဖွေခြင်း',
     shortEn: 'Discover',
     shortMy: 'ရှာဖွေ',
@@ -132,42 +130,39 @@ const SCENES: ReelScene[] = [
   },
   {
     id: 1,
-    badgeCode: 'FR-012 · NFR-Data',
-    tagEn: 'Scene 2 · Atomic 20-Min Engine',
+    tagEn: 'Step 2 · 20-Min Appointments',
     tagMy: 'အဆင့် ၂ · မိနစ် ၂၀ အချိန်ဇယား',
     shortEn: 'Schedule',
     shortMy: 'အချိန်',
     titleEn: 'Guaranteed 20-minute slot lock',
     titleMy: 'ထပ်မံမတိုက်ဆိုင်စေသော မိနစ် ၂၀ အချိန်သတ်မှတ်မှု',
     descEn:
-      'Every slot computes live from doctor hours, breaks, and clinic holidays — serialized atomically in Myanmar Time (MMT) so double-booking never happens.',
+      'Every slot updates live with doctor hours, breaks, and clinic holidays in Myanmar Time (MMT) so your consultation starts smoothly on time.',
     descMy:
       'ဆရာဝန်အလုပ်ချိန်၊ နားချိန်နှင့် အားလပ်ရက်များအတိုင်း မြန်မာစံတော်ချိန် (MMT) ဖြင့် တိကျစွာ သတ်မှတ်ပေးပါသည်။',
-    metricEn: '20-Min Slot · Zero Overlap',
+    metricEn: '20-Min Slot · Zero Waiting Room Crowds',
     metricMy: 'မိနစ် ၂၀ · အချိန်မထပ်စေပါ',
     icon: Clock,
   },
   {
     id: 2,
-    badgeCode: 'NFR-Security · Privacy',
-    tagEn: 'Scene 3 · Confidentiality Shield',
+    tagEn: 'Step 3 · Patient Confidentiality',
     tagMy: 'အဆင့် ၃ · ကိုယ်ရေးလုံခြုံမှု',
     shortEn: 'Privacy',
     shortMy: 'လုံခြုံမှု',
     titleEn: 'Strict PT-XXXX identity protection',
     titleMy: 'PT-XXXX လူနာနံပါတ်ဖြင့် အမည်လျှို့ဝှက်ကာကွယ်ခြင်း',
     descEn:
-      'Your real name stays private on your personal digital pass. Doctor screens, reception queues, and audit logs coordinate strictly by Patient ID.',
+      'Your real name stays private on your personal digital pass. Doctor screens and reception queues coordinate strictly by your Patient ID.',
     descMy:
       'သင့်အမည်အရင်းကို သင်တစ်ဦးတည်းသာ မြင်ရပြီး ဆေးခန်းစာရင်းများတွင် PT-XXXX နံပါတ်ဖြင့်သာ မှတ်တမ်းတင်ပါသည်။',
-    metricEn: 'PBKDF2 · JWT jti · Rate Limited',
+    metricEn: 'Private Digital Pass · Protected Identity',
     metricMy: 'PT-XXXX · လုံခြုံရေး အပြည့်အဝ',
     icon: ShieldCheck,
   },
   {
     id: 3,
-    badgeCode: 'FR-015..035 · NFR-UX',
-    tagEn: 'Scene 4 · Visual Continuity',
+    tagEn: 'Step 4 · Calendar & Reminders',
     tagMy: 'အဆင့် ၄ · ပြက္ခဒိန် နှင့် သတိပေးချက်',
     shortEn: 'Calendar',
     shortMy: 'ပြက္ခဒိန်',
@@ -177,7 +172,7 @@ const SCENES: ReelScene[] = [
       'Inspect booked dates at a glance, toggle reminders ON or OFF for individual days, and reschedule or cancel online up to 2 hours before your visit.',
     descMy:
       'ရက်ချိန်းနေ့စွဲများကို ပြက္ခဒိန်တွင် ကြည့်ရှုပြီး သတိပေးချက် အဖွင့်/အပိတ်နှင့် ၂ နာရီအလိုအထိ အချိန်ပြောင်းလဲနိုင်ပါသည်။',
-    metricEn: 'Instant Sync · 2h Flexible Cutoff',
+    metricEn: 'Instant Calendar · Free 2h Reschedule',
     metricMy: 'ချက်ချင်းပြသ · ၂ နာရီအလို ပြောင်းလဲနိုင်',
     icon: Calendar,
   },
@@ -466,7 +461,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
               {activeSlot.start} – {activeSlot.end} MMT
             </span>
             <span className="rounded-full bg-[#0a0a0a] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#00d4a4]">
-              ATOMIC LOCK
+              {lang === 'my' ? 'အတည်ပြုပြီး' : 'CONFIRMED'}
             </span>
           </motion.div>
         </div>
@@ -479,17 +474,14 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00d4a4]/15 px-3 py-1 text-xs font-semibold text-[#0b5d57] dark:bg-[#00d4a4]/20 dark:text-[#7cebcb]">
               <Lock className="h-3.5 w-3.5 text-[#00b48a] dark:text-[#00d4a4]" />
-              {lang === 'my' ? 'PT-XXXX လုံခြုံရေး' : 'Dual-Layer Privacy & Security'}
-            </span>
-            <span className="font-mono text-[11px] font-semibold text-[#00b48a] dark:text-[#00d4a4]">
-              PENTEST VERIFIED
+              {lang === 'my' ? 'PT-XXXX လုံခြုံရေး' : 'Patient Identity Privacy'}
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div className="rounded-2xl border border-[#00d4a4]/45 bg-white/95 p-4 dark:bg-[#0b1713]">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#00b48a] dark:text-[#00d4a4]">
-                Patient Pass (Private)
+                {lang === 'my' ? 'သင့်ရက်ချိန်းကတ်' : 'Your Pass (Private)'}
               </span>
               <p className="mt-1.5 font-display text-sm font-bold text-clinic-ink dark:text-white">
                 Su Myat Noe
@@ -501,25 +493,28 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
 
             <div className="rounded-2xl border border-[#00d4a4]/25 bg-[#0a0a0a] p-4 text-white">
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#00d4a4]">
-                Reception &amp; Doctor Queue
+                {lang === 'my' ? 'ဆေးခန်းစာရင်း' : 'Clinic Queue Screen'}
               </span>
               <p className="mt-1.5 font-mono text-sm font-bold text-white">Patient #PT-1042</p>
-              <p className="mt-0.5 text-xs text-white/70">Name Redacted · Phone Masked</p>
+              <p className="mt-0.5 text-xs text-white/70">
+                {lang === 'my' ? 'အမည်လျှို့ဝှက် · ဖုန်းကာကွယ်ထား' : 'Name Private · Contact Protected'}
+              </p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {['PBKDF2-SHA256', '5-Try Lockout', 'JWT jti Revoke', '120/15/10 Rate Limit', '64 KB Cap'].map(
-              (sec) => (
-                <span
-                  key={sec}
-                  className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#10211b] dark:text-[#9BB2A9]"
-                >
-                  <CheckCircle2 className="h-3 w-3 text-[#00b48a] dark:text-[#00d4a4]" />
-                  {sec}
-                </span>
-              )
-            )}
+            {(lang === 'my'
+              ? ['လူနာအမည် လျှို့ဝှက်မှု', 'ကိုယ်ပိုင် RCC ကုဒ်', 'လုံခြုံသော အကောင့်']
+              : ['Name Visible Only to You', 'Private RCC Pass', 'Protected Patient ID']
+            ).map((item) => (
+              <span
+                key={item}
+                className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#10211b] dark:text-[#9BB2A9]"
+              >
+                <CheckCircle2 className="h-3 w-3 text-[#00b48a] dark:text-[#00d4a4]" />
+                {item}
+              </span>
+            ))}
           </div>
         </div>
       );
@@ -587,10 +582,13 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {['Staff CRUD', '2h Cutoff', 'MySQL 8 / SQLite WAL', 'Bilingual EN / MY'].map((item) => (
+          {(lang === 'my'
+            ? ['ရက်စွဲအလိုက် သတိပေးချက်', '၂ နာရီအလို ပြောင်းလဲနိုင်', 'EN / မြန်မာ']
+            : ['Per-Date Reminders', 'Free 2h Reschedule', 'Mandalay Time (MMT)']
+          ).map((item) => (
             <span
               key={item}
-              className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#10211b] dark:text-[#9BB2A9]"
+              className="inline-flex items-center gap-1 rounded-full border border-hairline bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-clinic-ink dark:border-white/10 dark:bg-[#10211b] dark:text-[#9BB2A9]"
             >
               <CheckCircle2 className="h-3 w-3 text-[#00b48a] dark:text-[#00d4a4]" />
               {item}
@@ -747,9 +745,6 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                   <span className="inline-flex items-center gap-2 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-[#7cebcb]">
                     <SceneIcon className="h-3.5 w-3.5" />
                     {lang === 'my' ? scene.tagMy : scene.tagEn}
-                  </span>
-                  <span className="rounded-full border border-hairline bg-white/75 px-2.5 py-0.5 font-mono text-[10px] font-bold text-clinic-slate dark:border-white/10 dark:bg-[#0e1e18] dark:text-[#9BB2A9]">
-                    {scene.badgeCode}
                   </span>
                 </div>
 
