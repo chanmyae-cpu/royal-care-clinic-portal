@@ -49,9 +49,8 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.55 });
-  const textParallaxY = useTransform(smoothScroll, [0, 1], [0, -18]);
-  const cardParallaxY = useTransform(smoothScroll, [0, 1], [0, -34]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.55 });
+  const cardParallaxY = useTransform(smoothScroll, [0, 1], [0, -24]);
 
   const [draftSpecialty, setDraftSpecialty] = useState(selectedSpecialty);
   const [draftDate, setDraftDate] = useState(selectedDate);
@@ -107,11 +106,8 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
     >
       <div className="relative z-10 mx-auto flex min-h-0 max-w-7xl items-center px-4 pb-10 pt-24 sm:min-h-[80vh] sm:px-6 sm:pb-14 sm:pt-32 lg:px-10 lg:pb-20 lg:pt-36">
         <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        {/* Left: Calm Editorial Headline + Single Clean Filter Bar (Antigravity Parallax Plane 1) */}
-        <motion.div
-          style={shouldReduceMotion ? undefined : { y: textParallaxY }}
-          className="relative z-20 lg:col-span-7"
-        >
+        {/* Left: Calm Editorial Headline + Single Clean Filter Bar (1:1 Native Scroll Lock) */}
+        <div className="relative z-20 lg:col-span-7">
           <h1 className="editorial-display text-clinic-ink dark:text-[#EEF4F1]">
             <MaskedTextReveal
               lines={[
@@ -226,7 +222,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
               </motion.span>
             ))}
           </div>
-        </motion.div>
+        </div>
 
         {/* Right: Floating Mintlify Featured Card with Antigravity 3D Tilt & Deeper Scroll Parallax */}
         <motion.div

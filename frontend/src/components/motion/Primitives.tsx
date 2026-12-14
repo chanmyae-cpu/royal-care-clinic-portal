@@ -475,8 +475,8 @@ export const SpotlightBorderCard: React.FC<SpotlightBorderCardProps> = ({
         }}
         className={`relative rounded-3xl border transition-colors duration-200 ${
           isDark
-            ? 'border-obsidian-hairline bg-[#101F1A]/94 text-clinic-canvas'
-            : 'border-white/80 bg-white/93 text-clinic-ink shadow-atelier dark:border-obsidian-hairline dark:bg-[#0e1e18]/93 dark:text-[#EEF4F1]'
+            ? 'border-obsidian-hairline bg-[#101F1A]/95 text-clinic-canvas'
+            : 'border-white/80 bg-white/95 text-clinic-ink shadow-atelier dark:border-obsidian-hairline dark:bg-[#0e1e18]/95 dark:text-[#EEF4F1]'
         } ${className}`}
       >
         {!disableSpotlight && (

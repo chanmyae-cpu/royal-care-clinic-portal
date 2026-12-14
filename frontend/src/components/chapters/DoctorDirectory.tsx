@@ -193,8 +193,8 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
         </div>
       </div>
 
-      {/* Sticky Glass Filter Bar */}
-      <div className="sticky top-[74px] z-30 border-y border-white/80 bg-white/95 py-3.5 shadow-[0_8px_24px_-12px_rgba(10,10,10,0.08)] dark:border-white/10 dark:bg-[#09110e]/95 sm:top-[84px] sm:py-4">
+      {/* Sticky Glass Filter Bar (GPU-locked + Mintlify DESIGN.md hairlines) */}
+      <div className="sticky top-[74px] z-30 border-y border-[#e5e5e5] bg-white/95 py-3.5 shadow-[0_8px_24px_-12px_rgba(10,10,10,0.08)] [transform:translateZ(0)] dark:border-[#1f1f1f] dark:bg-[#09110e]/95 sm:top-[84px] sm:py-4">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
@@ -249,30 +249,28 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                 const chip = formatMmtDateChip(dateIso, meta?.current_date_mmt);
                 const isActive = selectedDate === dateIso;
                 return (
-                  <motion.button
+                  <button
                     key={dateIso}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    whileTap={{ scale: 0.94 }}
-                    transition={SPRING_CALM}
                     onClick={() => onDateChange(dateIso)}
-                    className={`relative flex min-h-[44px] min-w-[72px] shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-1.5 text-center transition-colors ${
+                    className={`relative flex min-h-[44px] min-w-[72px] shrink-0 flex-col items-center justify-center rounded-2xl border px-3 py-1.5 text-center transition-colors duration-150 ${
                       isActive
-                        ? 'border-transparent text-white'
-                        : 'border-hairline bg-white text-clinic-ink hover:border-clinic-teal/35 dark:border-white/10 dark:bg-[#12211C] dark:text-[#EEF4F1]'
+                        ? 'border-transparent text-white dark:text-[#0a0a0a]'
+                        : 'border-[#e5e5e5] bg-white text-[#0a0a0a] hover:border-[#00b48a]/50 dark:border-[#1f1f1f] dark:bg-[#12211C] dark:text-[#EEF4F1]'
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="date-active-pill"
-                        transition={SPRING_CALM}
-                        className="absolute inset-0 z-0 rounded-2xl bg-clinic-ink dark:bg-clinic-teal"
+                        transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.6 }}
+                        className="absolute inset-0 z-0 rounded-2xl bg-[#0a0a0a] dark:bg-[#00d4a4]"
                       />
                     )}
                     <span
                       className={`relative z-10 text-[11px] font-medium ${
-                        isActive ? 'text-clinic-sage dark:text-white/85' : 'text-clinic-slate dark:text-[#9BB2A9]'
+                        isActive ? 'text-[#7cebcb] dark:text-[#0a0a0a]/80' : 'text-[#5a5a5c] dark:text-[#9BB2A9]'
                       }`}
                     >
                       {chip.isToday ? t('heroToday') : chip.weekday}
@@ -280,7 +278,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
                     <span className="relative z-10 font-mono text-xs font-semibold tabular-nums">
                       {chip.dayNum} {chip.month}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -290,30 +288,28 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
             {SPECIALTIES.map((spec) => {
               const active = selectedSpecialty === spec;
               return (
-                <motion.button
+                <button
                   key={spec}
                   type="button"
-                  whileTap={{ scale: 0.94 }}
-                  transition={SPRING_CALM}
                   onClick={() => onSpecialtyChange(spec)}
-                  className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors ${
+                  className={`relative min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors duration-150 ${
                     active
-                      ? 'text-white'
-                      : 'text-clinic-slate hover:text-clinic-ink dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]'
+                      ? 'text-white dark:text-[#0a0a0a]'
+                      : 'text-[#5a5a5c] hover:text-[#0a0a0a] dark:text-[#9BB2A9] dark:hover:text-[#EEF4F1]'
                   }`}
                 >
                   {!active && (
-                    <span className="absolute inset-0 z-0 rounded-full border border-hairline bg-white dark:border-white/10 dark:bg-[#12211C]" />
+                    <span className="absolute inset-0 z-0 rounded-full border border-[#e5e5e5] bg-white dark:border-[#1f1f1f] dark:bg-[#12211C]" />
                   )}
                   {active && (
                     <motion.span
                       layoutId="specialty-active-pill"
-                      transition={SPRING_CALM}
-                      className="absolute inset-0 z-0 rounded-full bg-clinic-teal"
+                      transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.6 }}
+                      className="absolute inset-0 z-0 rounded-full bg-[#0a0a0a] dark:bg-[#00d4a4]"
                     />
                   )}
                   <span className="relative z-10">{tSpecialty(spec)}</span>
-                </motion.button>
+                </button>
               );
             })}
           </div>

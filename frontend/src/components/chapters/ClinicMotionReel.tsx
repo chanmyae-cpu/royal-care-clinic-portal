@@ -4,7 +4,6 @@ import {
   useInView,
   useScroll,
   useSpring,
-  useTransform,
 } from 'framer-motion';
 import {
   Bell,
@@ -196,6 +195,8 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
   const fxActive = spatialFx && !shouldReduceMotion;
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const programmaticLockUntilRef = useRef<number>(0);
+  const lastScrollTsRef = useRef<number>(0);
   const inView = useInView(sectionRef, { amount: 0.2 });
 
   const [activeScene, setActiveScene] = useState(0);
@@ -240,17 +241,18 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     offset: ['start start', 'end end'],
   });
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 28,
-    mass: 0.55,
+    stiffness: 130,
+    damping: 30,
+    mass: 0.5,
   });
-
-  const stageScale = useTransform(smoothProgress, [0, 0.5, 1], [0.99, 1, 0.992]);
-  const stageY = useTransform(smoothProgress, [0, 1], [6, -6]);
 
   useEffect(() => {
     if (!isDesktop) return;
     const unsub = scrollYProgress.on('change', (v) => {
+      const now = performance.now();
+      lastScrollTsRef.current = now;
+      // Ignore scroll-scrubbing while a manual chapter button click is smoothly scrolling
+      if (now < programmaticLockUntilRef.current) return;
       if (v > 0.01 && v < 0.99) {
         const nextIdx = Math.min(SCENES.length - 1, Math.max(0, Math.floor(v * SCENES.length)));
         setActiveScene((prev) => {
@@ -263,10 +265,11 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     return () => unsub();
   }, [isDesktop, scrollYProgress]);
 
-  // Continuous seamless auto-advance when visible (silently yields while hovering card)
+  // Continuous seamless auto-advance when visible (pauses cleanly while hovering or actively scrolling)
   useEffect(() => {
     if (!inView || hoverPaused || shouldReduceMotion) return;
     const timer = window.setInterval(() => {
+      if (performance.now() - lastScrollTsRef.current < 4200) return;
       setDirection(1);
       setActiveScene((prev) => (prev + 1) % SCENES.length);
     }, 5200);
@@ -274,6 +277,8 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
   }, [inView, hoverPaused, shouldReduceMotion]);
 
   const handleSelectScene = (idx: number) => {
+    programmaticLockUntilRef.current = performance.now() + 800;
+    lastScrollTsRef.current = performance.now();
     setDirection(idx >= activeScene ? 1 : -1);
     setActiveScene(idx);
     if (isDesktop && sectionRef.current) {
@@ -453,7 +458,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             initial={fxActive ? { opacity: 0, y: 6 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING_CALM}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#00d4a4]/40 bg-[#00d4a4]/12 px-4 py-3 text-xs font-semibold text-[#0b5d57] dark:text-[#7cebcb]"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#00d4a4]/40 bg-[#00d4a4]/15 px-4 py-3 text-xs font-semibold text-[#0b5d57] dark:text-[#7cebcb]"
           >
             <span className="inline-flex items-center gap-2 font-mono tabular-nums">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00b48a] dark:text-[#00d4a4]" />
@@ -603,7 +608,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
       id="chapter-journey"
       ref={sectionRef}
       aria-label="How Royal Care Clinic works — 4-scene interactive motion reel"
-      className="relative scroll-mt-24 py-14 lg:h-[260vh] lg:py-0"
+      className="relative scroll-mt-24 py-14 lg:h-[220vh] lg:py-0"
     >
       <div className="lg:sticky lg:top-20 lg:flex lg:min-h-[calc(100vh-5.5rem)] lg:items-center">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
@@ -660,38 +665,36 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             </div>
           </div>
 
-          {/* Interactive Chapter HUD Pills (Responsive 2x2 on 375px, 4-col bar on sm+) */}
+          {/* Interactive Chapter HUD Pills (Mintlify DESIGN.md hairlines + zero-flicker transitions) */}
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {SCENES.map((item, idx) => {
               const isActive = activeScene === idx;
               return (
-                <motion.button
+                <button
                   key={item.id}
                   type="button"
-                  whileTap={{ scale: 0.98 }}
-                  transition={SPRING_CALM}
                   onClick={() => handleSelectScene(idx)}
                   aria-current={isActive ? 'step' : undefined}
-                  className={`relative overflow-hidden rounded-2xl border px-3 py-2.5 text-left transition-colors ${
+                  className={`relative overflow-hidden rounded-2xl border px-3 py-2.5 text-left transition-colors duration-200 active:scale-[0.985] ${
                     isActive
-                      ? 'border-[#00b48a]/70 bg-white/95 shadow-mint-glow dark:border-[#00d4a4]/65 dark:bg-[#12241e]/95'
-                      : 'border-hairline bg-white/65 text-clinic-slate hover:bg-white/90 dark:border-white/10 dark:bg-[#0e1b16]/70 dark:text-[#9BB2A9]'
+                      ? 'border-[#00b48a]/75 bg-white shadow-[0_8px_24px_rgba(0,212,164,0.12)] dark:border-[#00d4a4]/65 dark:bg-[#12241e]'
+                      : 'border-[#e5e5e5] bg-white/80 text-[#5a5a5c] hover:border-[#00b48a]/40 hover:bg-white dark:border-[#1f1f1f] dark:bg-[#0e1b16]/85 dark:text-[#9BB2A9]'
                   }`}
                 >
                   <div className="relative z-10 flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-2">
                       <span
-                        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+                        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-colors duration-200 ${
                           isActive
                             ? 'bg-[#0a0a0a] text-[#00d4a4] dark:bg-[#00d4a4] dark:text-[#0a0a0a]'
-                            : 'bg-clinic-canvas text-clinic-slate dark:bg-[#192d26] dark:text-[#9BB2A9]'
+                            : 'bg-[#f7f7f7] text-[#5a5a5c] dark:bg-[#192d26] dark:text-[#9BB2A9]'
                         }`}
                       >
                         {idx + 1}
                       </span>
                       <span
                         className={`truncate text-xs font-semibold ${
-                          isActive ? 'text-clinic-ink dark:text-white' : ''
+                          isActive ? 'text-[#0a0a0a] dark:text-white' : ''
                         }`}
                       >
                         {lang === 'my' ? item.shortMy : item.shortEn}
@@ -700,7 +703,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                   </div>
 
                   {/* Smooth Chapter Progress Fill */}
-                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-clinic-ink/10 dark:bg-white/10">
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#0a0a0a]/10 dark:bg-white/10">
                     {isActive && (
                       <motion.div
                         key={`prog-${activeScene}-${hoverPaused ? 'hold' : 'run'}`}
@@ -709,7 +712,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                         transition={
                           !hoverPaused && fxActive
                             ? { duration: 5.2, ease: 'linear' }
-                            : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
+                            : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }
                         }
                         style={{ transformOrigin: '0% 50%' }}
                         className="h-full w-full rounded-full bg-gradient-to-r from-[#0f766e] to-[#00d4a4]"
@@ -719,16 +722,15 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                       <div className="h-full w-full rounded-full bg-[#00d4a4]/70" />
                     )}
                   </div>
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
-          {/* Main Pinned 2-Column Spatial Stage with 3D Directional Motion */}
-          <motion.div
+          {/* Main Pinned 2-Column Spatial Stage (rock-solid pinned during scroll) */}
+          <div
             onMouseEnter={() => setHoverPaused(true)}
             onMouseLeave={() => setHoverPaused(false)}
-            style={fxActive && isDesktop ? { scale: stageScale, y: stageY } : undefined}
             className="mt-5 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12"
           >
             {/* Left Narrative Panel */}
@@ -790,7 +792,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                         : undefined
                     }
                     transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-[#00d4a4]/20 blur-3xl dark:bg-[#00d4a4]/16"
+                    className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-[#00d4a4]/20 blur-3xl dark:bg-[#00d4a4]/15"
                   />
                   <motion.div
                     key={`visual-${activeScene}`}
@@ -798,14 +800,12 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                       fxActive
                         ? {
                             opacity: 0,
-                            x: direction * 40,
-                            rotateY: direction * -10,
-                            scale: 0.94,
+                            x: direction * 24,
                           }
                         : false
                     }
-                    animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
-                    transition={{ type: 'spring', stiffness: 230, damping: 25, mass: 0.78 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                     className="relative z-10"
                   >
                     {renderSceneVisual()}
@@ -813,7 +813,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                 </div>
               </SpatialTiltCard>
             </div>
-          </motion.div>
+          </div>
 
           {/* Subtle Continuous Scroll Rail (Desktop Pinned Indicator) */}
           <div className="mt-4 hidden items-center gap-3 lg:flex">

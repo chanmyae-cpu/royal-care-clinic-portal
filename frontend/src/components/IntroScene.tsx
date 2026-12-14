@@ -125,7 +125,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.03, transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9]/68 px-4 py-4 transition-colors duration-200 dark:bg-[#09110e]/70 sm:px-8 sm:py-8"
+          className="fixed inset-0 z-[70] flex h-[100dvh] flex-col items-center justify-between overflow-y-auto overscroll-contain touch-pan-y bg-[#f8faf9]/70 px-4 py-4 transition-colors duration-200 dark:bg-[#09110e]/70 sm:px-8 sm:py-8"
         >
           {/* Floating Spatial Halo Rings layered softly over LiveAmbientCanvas */}
           <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
@@ -139,7 +139,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
                     }
               }
               transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute inset-0 m-auto h-[480px] w-[480px] rounded-full bg-[#00d4a4]/16 blur-3xl dark:bg-[#00d4a4]/14 sm:h-[620px] sm:w-[620px]"
+              className="absolute inset-0 m-auto h-[480px] w-[480px] rounded-full bg-[#00d4a4]/15 blur-3xl dark:bg-[#00d4a4]/15 sm:h-[620px] sm:w-[620px]"
             />
             <motion.div
               animate={shouldReduceMotion ? undefined : { rotate: 360 }}
@@ -149,7 +149,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
             <motion.div
               animate={shouldReduceMotion ? undefined : { rotate: -360 }}
               transition={{ duration: 64, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0 m-auto hidden h-[640px] w-[640px] rounded-full border border-[#87a8c8]/25 dark:border-[#7cebcb]/12 sm:block"
+              className="absolute inset-0 m-auto hidden h-[640px] w-[640px] rounded-full border border-[#87a8c8]/25 dark:border-[#7cebcb]/15 sm:block"
             />
           </div>
 
@@ -219,7 +219,7 @@ export const IntroScene: React.FC<IntroSceneProps> = ({ open, onEnter }) => {
                     : { y: [0, -6, 0], scale: [1, 1.03, 1] }
                 }
                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative flex h-20 w-20 items-center justify-center rounded-full border border-hairline bg-white/96 shadow-atelier-xl dark:border-white/15 dark:bg-[#12211C]/96 sm:h-32 sm:w-32"
+                className="relative flex h-20 w-20 items-center justify-center rounded-full border border-hairline bg-white shadow-atelier-xl dark:border-white/15 dark:bg-[#12211C] sm:h-32 sm:w-32"
               >
                 <ClinicLogo size="lg" />
               </motion.div>

@@ -320,7 +320,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                 <div key={`pad-${i}`} className="h-14 sm:h-20" />
               ))}
 
-              {(data?.days ?? []).map((day, dayIdx) => {
+              {(data?.days ?? []).map((day) => {
                 const dayNum = Number(day.date.split('-')[2]);
                 const isToday = data?.today_mmt === day.date;
                 const isSelected = selectedDate === day.date;
@@ -329,31 +329,23 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                 const isPast = data ? day.date < data.today_mmt : false;
 
                 return (
-                  <motion.button
+                  <button
                     key={day.date}
                     type="button"
-                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92, y: 6 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
-                    whileTap={{ scale: 0.93 }}
-                    transition={{
-                      ...SPRING_CALM,
-                      delay: shouldReduceMotion ? 0 : Math.min(dayIdx * 0.008, 0.22),
-                    }}
                     onClick={() => setSelectedDate(day.date)}
-                    className={`relative flex h-14 flex-col justify-between rounded-xl border p-1 text-left transition-colors sm:h-20 sm:rounded-2xl sm:p-2.5 ${
+                    className={`relative flex h-14 flex-col justify-between rounded-xl border p-1 text-left transition-colors duration-150 sm:h-20 sm:rounded-2xl sm:p-2.5 ${
                       isSelected
-                        ? 'border-transparent bg-clinic-sage/55 dark:bg-emerald-950/55'
+                        ? 'border-transparent bg-[#00d4a4]/15 dark:bg-emerald-950/55'
                         : isToday
-                          ? 'border-clinic-teal/50 bg-clinic-canvas/80 dark:border-emerald-400/50 dark:bg-[#192D26]'
-                          : 'border-hairline bg-white hover:border-clinic-teal/40 dark:border-white/10 dark:bg-[#0B1411]/70 dark:hover:border-emerald-400/35'
+                          ? 'border-[#00b48a]/55 bg-[#f7f7f7]/90 dark:border-[#00d4a4]/50 dark:bg-[#192D26]'
+                          : 'border-[#e5e5e5] bg-white hover:border-[#00b48a]/45 dark:border-[#1f1f1f] dark:bg-[#0B1411]/85 dark:hover:border-[#00d4a4]/35'
                     } ${isPast && activeApptCount === 0 ? 'opacity-55' : ''}`}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="calendar-day-selected-ring"
-                        transition={SPRING_CALM}
-                        className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-clinic-teal ring-2 ring-clinic-teal/25 dark:border-emerald-400 dark:ring-emerald-400/20"
+                        transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.6 }}
+                        className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-[#00b48a] ring-2 ring-[#00d4a4]/20 dark:border-[#00d4a4] dark:ring-[#00d4a4]/20"
                       />
                     )}
                     <div className="relative z-10 flex items-center justify-between gap-1">
@@ -411,7 +403,7 @@ export const VisualCalendarPanel: React.FC<VisualCalendarPanelProps> = ({
                         )
                       )}
                     </div>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>

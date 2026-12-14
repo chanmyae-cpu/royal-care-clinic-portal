@@ -89,13 +89,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 sm:top-4 sm:px-6 lg:px-8">
+      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 px-3 [transform:translateZ(0)] sm:top-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary navigation"
         className={`pointer-events-auto mx-auto flex max-w-6xl items-center justify-between gap-1.5 rounded-full border transition-colors duration-200 sm:gap-2 sm:px-5 sm:py-2 px-3 py-1.5 ${
           scrolled
-            ? 'border-clinic-teal/20 bg-white/97 shadow-atelier-lg dark:border-emerald-400/20 dark:bg-[#11201B]/97'
-            : 'border-hairline bg-white/95 shadow-glass dark:border-white/15 dark:bg-[#11201B]/95'
+            ? 'border-[#e5e5e5] bg-white shadow-[0_12px_32px_-10px_rgba(10,10,10,0.12)] dark:border-[#1f1f1f] dark:bg-[#0d1915]'
+            : 'border-[#e5e5e5]/90 bg-white/95 shadow-glass dark:border-white/15 dark:bg-[#0d1915]/95'
         }`}
       >
         {/* Left: Clean Clinic Wordmark */}
@@ -119,43 +119,43 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </motion.button>
 
-        {/* Center: Clean App View Tabs (Doctors | Calendar | Notifications | Staff | Admin) */}
-        <div className="relative isolate hidden items-center rounded-full border border-hairline bg-clinic-canvas p-1 dark:border-white/10 dark:bg-[#182B24] lg:flex">
+        {/* Center: Clean App View Tabs (Mintlify pill-tab + zero-distortion indicator) */}
+        <div className="relative isolate hidden items-center rounded-full border border-[#e5e5e5] bg-[#f7f7f7] p-1 dark:border-[#1f1f1f] dark:bg-[#14241e] lg:flex">
           {navTabs.map((item) => {
             const active = activeView === item.key;
             return (
-              <motion.button
+              <button
                 key={item.key}
                 type="button"
-                whileTap={{ scale: 0.95 }}
-                transition={SPRING_CALM}
                 onClick={() => onSwitchView(item.key)}
-                className={`relative inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                className={`relative inline-flex min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors duration-150 ${
                   active
-                    ? 'text-white'
-                    : 'text-clinic-slate hover:text-clinic-ink dark:text-white/75 dark:hover:text-white'
+                    ? 'text-white dark:text-[#0a0a0a]'
+                    : 'text-[#5a5a5c] hover:text-[#0a0a0a] dark:text-white/75 dark:hover:text-white'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="primary-nav-tab"
-                    transition={SPRING_CALM}
-                    className="absolute inset-0 z-0 rounded-full bg-clinic-teal"
+                    transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.6 }}
+                    className="absolute inset-0 z-0 rounded-full bg-[#0a0a0a] dark:bg-[#00d4a4]"
                   />
                 )}
-                <span className="relative z-10">{item.label}</span>
+                <span className="relative z-10 transition-transform duration-100 active:scale-95">
+                  {item.label}
+                </span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span
                     className={`relative z-10 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold ${
                       active
-                        ? 'bg-white text-clinic-teal'
+                        ? 'bg-[#00d4a4] text-[#0a0a0a] dark:bg-[#0a0a0a] dark:text-[#00d4a4]'
                         : 'bg-clinic-teal text-white'
                     }`}
                   >
                     {item.badge}
                   </span>
                 )}
-              </motion.button>
+              </button>
             );
           })}
         </div>
@@ -296,138 +296,162 @@ export const Navbar: React.FC<NavbarProps> = ({
       </nav>
     </header>
 
-    {/* Android / Mobile Thumb-Zone Bottom Dock (< lg) */}
-    <nav
-      aria-label="Mobile quick dock"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-white/97 px-2 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1.5 shadow-atelier-lg dark:border-white/15 dark:bg-[#11201B]/97 lg:hidden"
-    >
-      <div className="relative mx-auto flex max-w-md items-center justify-around gap-1">
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          transition={SPRING_CALM}
-          onClick={() => handleMobileAction(() => onSwitchView('patient'))}
-          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
-            activeView === 'patient'
-              ? 'text-clinic-sage-ink dark:text-emerald-300'
-              : 'text-clinic-slate dark:text-[#9BB2A9]'
-          }`}
-        >
-          {activeView === 'patient' && (
-            <motion.span
-              layoutId="mobile-bottom-dock-pill"
-              transition={SPRING_CALM}
-              className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
-            />
-          )}
-          <Stethoscope className="relative z-10 h-4 w-4" />
-          <span className="relative z-10 max-w-full truncate">{t('navDoctors')}</span>
-        </motion.button>
+    {/* Android / Mobile Thumb-Zone Bottom Dock (< lg) — Mintlify DESIGN.md + Zero-Glitch GPU Sliding Pill */}
+    {(() => {
+      const dockColCount = canAccessStaff ? 5 : 4;
+      const activeDockIdx =
+        activeView === 'patient'
+          ? 0
+          : activeView === 'calendar'
+            ? 1
+            : activeView === 'notifications'
+              ? 2
+              : canAccessStaff && (activeView === 'staff' || activeView === 'admin')
+                ? 4
+                : 0;
 
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          transition={SPRING_CALM}
-          onClick={() => handleMobileAction(() => onSwitchView('calendar'))}
-          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
-            activeView === 'calendar'
-              ? 'text-clinic-sage-ink dark:text-emerald-300'
-              : 'text-clinic-slate dark:text-[#9BB2A9]'
-          }`}
+      return (
+        <nav
+          aria-label="Mobile quick dock"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e5e5e5] bg-white px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-8px_28px_-8px_rgba(10,10,10,0.1)] [transform:translateZ(0)] dark:border-[#1f1f1f] dark:bg-[#0d1915] lg:hidden"
         >
-          {activeView === 'calendar' && (
-            <motion.span
-              layoutId="mobile-bottom-dock-pill"
-              transition={SPRING_CALM}
-              className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
-            />
-          )}
-          <Calendar className="relative z-10 h-4 w-4" />
-          <span className="relative z-10 max-w-full truncate">{t('navCalendar')}</span>
-        </motion.button>
-
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          transition={SPRING_CALM}
-          onClick={() => handleMobileAction(() => onSwitchView('notifications'))}
-          className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
-            activeView === 'notifications'
-              ? 'text-clinic-sage-ink dark:text-emerald-300'
-              : 'text-clinic-slate dark:text-[#9BB2A9]'
-          }`}
-        >
-          {activeView === 'notifications' && (
-            <motion.span
-              layoutId="mobile-bottom-dock-pill"
-              transition={SPRING_CALM}
-              className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
-            />
-          )}
-          <span className="relative z-10">
-            <Bell className="h-4 w-4" />
-            {unreadNotifications > 0 && (
-              <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-clinic-terracotta" />
-            )}
-          </span>
-          <span className="relative z-10 max-w-full truncate">{t('navNotifications')}</span>
-        </motion.button>
-
-        <motion.button
-          type="button"
-          whileTap={{ scale: 0.92 }}
-          transition={SPRING_CALM}
-          onClick={() => handleMobileAction(onOpenAppointments)}
-          className="relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold text-clinic-slate transition-colors hover:text-clinic-ink dark:text-[#9BB2A9] dark:hover:text-white"
-        >
-          <span className="relative flex items-center gap-0.5">
-            <CalendarCheck2 className="h-4 w-4 text-clinic-teal dark:text-emerald-400" />
-            {appointmentCount > 0 && (
-              <span className="rounded-full bg-clinic-teal px-1 font-mono text-[9px] font-bold text-white">
-                {appointmentCount}
-              </span>
-            )}
-          </span>
-          <span className="max-w-full truncate">{t('navMyBookings')}</span>
-        </motion.button>
-
-        {canAccessStaff && (
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.92 }}
-            transition={SPRING_CALM}
-            onClick={() =>
-              handleMobileAction(() =>
-                onSwitchView(canAccessAdmin && activeView !== 'staff' ? 'admin' : 'staff')
-              )
-            }
-            className={`relative flex min-h-[46px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors ${
-              activeView === 'staff' || activeView === 'admin'
-                ? 'text-clinic-sage-ink dark:text-emerald-300'
-                : 'text-clinic-slate dark:text-[#9BB2A9]'
+          <div
+            className={`relative mx-auto grid max-w-md items-center ${
+              canAccessStaff ? 'grid-cols-5' : 'grid-cols-4'
             }`}
           >
-            {(activeView === 'staff' || activeView === 'admin') && (
-              <motion.span
-                layoutId="mobile-bottom-dock-pill"
-                transition={SPRING_CALM}
-                className="absolute inset-0 z-0 rounded-2xl bg-clinic-sage dark:bg-emerald-950/75"
-              />
+            {/* Deterministic GPU-composited Mintlify sliding pill — zero layoutId/scale FLIP glitches */}
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${100 / dockColCount}%`,
+                transform: `translate3d(${activeDockIdx * 100}%, 0, 0)`,
+              }}
+              className="pointer-events-none absolute inset-y-0 left-0 z-0 px-0.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            >
+              <span className="block h-full w-full rounded-2xl border border-[#00b48a]/30 bg-[#00d4a4]/15 shadow-[0_4px_14px_rgba(0,212,164,0.10)] dark:border-[#00d4a4]/35 dark:bg-[#00d4a4]/15" />
+            </span>
+
+            <button
+              type="button"
+              onClick={() => handleMobileAction(() => onSwitchView('patient'))}
+              className={`relative z-10 flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors duration-200 focus-visible:outline-none ${
+                activeView === 'patient'
+                  ? 'text-[#0a0a0a] dark:text-[#00d4a4]'
+                  : 'text-[#5a5a5c] hover:text-[#0a0a0a] dark:text-[#9BB2A9] dark:hover:text-white'
+              }`}
+            >
+              <span className="flex flex-col items-center gap-0.5 transition-transform duration-150 active:scale-95">
+                <Stethoscope
+                  className={`h-4 w-4 transition-colors duration-200 ${
+                    activeView === 'patient' ? 'text-[#00b48a] dark:text-[#00d4a4]' : ''
+                  }`}
+                />
+                <span className="max-w-full truncate">{t('navDoctors')}</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleMobileAction(() => onSwitchView('calendar'))}
+              className={`relative z-10 flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors duration-200 focus-visible:outline-none ${
+                activeView === 'calendar'
+                  ? 'text-[#0a0a0a] dark:text-[#00d4a4]'
+                  : 'text-[#5a5a5c] hover:text-[#0a0a0a] dark:text-[#9BB2A9] dark:hover:text-white'
+              }`}
+            >
+              <span className="flex flex-col items-center gap-0.5 transition-transform duration-150 active:scale-95">
+                <Calendar
+                  className={`h-4 w-4 transition-colors duration-200 ${
+                    activeView === 'calendar' ? 'text-[#00b48a] dark:text-[#00d4a4]' : ''
+                  }`}
+                />
+                <span className="max-w-full truncate">{t('navCalendar')}</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleMobileAction(() => onSwitchView('notifications'))}
+              className={`relative z-10 flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors duration-200 focus-visible:outline-none ${
+                activeView === 'notifications'
+                  ? 'text-[#0a0a0a] dark:text-[#00d4a4]'
+                  : 'text-[#5a5a5c] hover:text-[#0a0a0a] dark:text-[#9BB2A9] dark:hover:text-white'
+              }`}
+            >
+              <span className="flex flex-col items-center gap-0.5 transition-transform duration-150 active:scale-95">
+                <span className="relative">
+                  <Bell
+                    className={`h-4 w-4 transition-colors duration-200 ${
+                      activeView === 'notifications' ? 'text-[#00b48a] dark:text-[#00d4a4]' : ''
+                    }`}
+                  />
+                  {unreadNotifications > 0 && (
+                    <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-clinic-terracotta" />
+                  )}
+                </span>
+                <span className="max-w-full truncate">{t('navNotifications')}</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleMobileAction(onOpenAppointments)}
+              className="relative z-10 flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold text-[#5a5a5c] transition-colors duration-200 hover:text-[#0a0a0a] focus-visible:outline-none dark:text-[#9BB2A9] dark:hover:text-white"
+            >
+              <span className="flex flex-col items-center gap-0.5 transition-transform duration-150 active:scale-95">
+                <span className="relative flex items-center gap-0.5">
+                  <CalendarCheck2 className="h-4 w-4 text-[#00b48a] dark:text-[#00d4a4]" />
+                  {appointmentCount > 0 && (
+                    <span className="rounded-full bg-[#0a0a0a] px-1 font-mono text-[9px] font-bold text-[#00d4a4] dark:bg-[#00d4a4] dark:text-[#0a0a0a]">
+                      {appointmentCount}
+                    </span>
+                  )}
+                </span>
+                <span className="max-w-full truncate">{t('navMyBookings')}</span>
+              </span>
+            </button>
+
+            {canAccessStaff && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleMobileAction(() =>
+                    onSwitchView(canAccessAdmin && activeView !== 'staff' ? 'admin' : 'staff')
+                  )
+                }
+                className={`relative z-10 flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[10px] font-semibold transition-colors duration-200 focus-visible:outline-none ${
+                  activeView === 'staff' || activeView === 'admin'
+                    ? 'text-[#0a0a0a] dark:text-[#00d4a4]'
+                    : 'text-[#5a5a5c] hover:text-[#0a0a0a] dark:text-[#9BB2A9] dark:hover:text-white'
+                }`}
+              >
+                <span className="flex flex-col items-center gap-0.5 transition-transform duration-150 active:scale-95">
+                  <span className="relative">
+                    {canAccessAdmin ? (
+                      <Shield
+                        className={`h-4 w-4 ${
+                          activeView === 'admin' ? 'text-[#00b48a] dark:text-[#00d4a4]' : ''
+                        }`}
+                      />
+                    ) : (
+                      <ClipboardList
+                        className={`h-4 w-4 ${
+                          activeView === 'staff' ? 'text-[#00b48a] dark:text-[#00d4a4]' : ''
+                        }`}
+                      />
+                    )}
+                  </span>
+                  <span className="max-w-full truncate">
+                    {canAccessAdmin ? t('navAdminDesk') : t('navStaffDesk')}
+                  </span>
+                </span>
+              </button>
             )}
-            <span className="relative z-10">
-              {canAccessAdmin ? (
-                <Shield className="h-4 w-4" />
-              ) : (
-                <ClipboardList className="h-4 w-4" />
-              )}
-            </span>
-            <span className="relative z-10 max-w-full truncate">
-              {canAccessAdmin ? t('navAdminDesk') : t('navStaffDesk')}
-            </span>
-          </motion.button>
-        )}
-      </div>
-    </nav>
+          </div>
+        </nav>
+      );
+    })()}
 
     {/* Full-Height Mobile Slide-In Navigation Drawer (< lg, z-60 above top bar & bottom dock) */}
     <AnimatePresence>
