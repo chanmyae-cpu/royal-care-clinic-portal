@@ -139,11 +139,12 @@ export const App: React.FC = () => {
   }, [fetchDirectory]);
 
   useEffect(() => {
+    if (introOpen) return;
     const interval = window.setInterval(() => {
       void fetchDirectory(true);
     }, 10_000);
     return () => window.clearInterval(interval);
-  }, [fetchDirectory]);
+  }, [fetchDirectory, introOpen]);
 
   const fetchMyAppointments = useCallback(async () => {
     if (!user && guestBookings.length === 0) {
@@ -201,19 +202,21 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleExitIntro = () => {
+  const handleExitIntro = useCallback(() => {
     setIntroOpen(false);
     window.dispatchEvent(new CustomEvent('rcc:view-shift', { detail: 'patient' }));
     try {
       if (localStorage.getItem('rcc_tutorial_seen_v1') !== '1') {
         localStorage.setItem('rcc_tutorial_seen_v1', '1');
-        setTutorialMode('patient');
-        setTutorialOpen(true);
+        window.setTimeout(() => {
+          setTutorialMode('patient');
+          setTutorialOpen(true);
+        }, 260);
       }
     } catch {
       // Ignore storage errors
     }
-  };
+  }, []);
 
   const handleSwitchView = (nextView: AppViewMode) => {
     setActiveView(nextView);
@@ -265,21 +268,31 @@ export const App: React.FC = () => {
   ).length;
 
   useEffect(() => {
-    const lockScroll =
-      introOpen || policyOpen || authOpen || tutorialOpen || appointmentsOpen || bookingTarget !== null;
+    const modalLock =
+      policyOpen || authOpen || tutorialOpen || appointmentsOpen || bookingTarget !== null;
     const html = document.documentElement;
     const body = document.body;
-    if (lockScroll) {
+    if (modalLock) {
+      const gap = Math.max(0, window.innerWidth - html.clientWidth);
       html.style.overflow = 'hidden';
       body.style.overflow = 'hidden';
       body.style.overscrollBehavior = 'none';
+      if (gap > 0) html.style.paddingRight = `${gap}px`;
+    } else if (introOpen) {
+      // Keep html scrollbar gutter stable (0px horizontal jump on exit); root wrapper already locks scroll at 100dvh
+      html.style.overflow = '';
+      html.style.paddingRight = '';
+      body.style.overflow = '';
+      body.style.overscrollBehavior = 'none';
     } else {
       html.style.overflow = '';
+      html.style.paddingRight = '';
       body.style.overflow = '';
       body.style.overscrollBehavior = '';
     }
     return () => {
       html.style.overflow = '';
+      html.style.paddingRight = '';
       body.style.overflow = '';
       body.style.overscrollBehavior = '';
     };
@@ -312,9 +325,7 @@ export const App: React.FC = () => {
 
         <IntroScene
           open={introOpen}
-          apiReady={!directoryLoading && meta !== null}
           onEnter={handleExitIntro}
-          onOpenAuth={() => setAuthOpen(true)}
         />
 
         <div
