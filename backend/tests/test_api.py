@@ -72,7 +72,9 @@ def test_staff_auth_masking_reveal_and_block_conflict(client: TestClient) -> Non
     assert schedule.status_code == 200
     rows = schedule.json()["rows"]
     booked_row = next(r for r in rows if r["state"] in {"BOOKED", "CHECKED_IN"})
-    assert "••••" in booked_row["appointment"]["patient_phone"]
+    assert booked_row["appointment"]["patient_phone"] == "ID-Only Privacy"
+    assert booked_row["appointment"]["patient_email"] == "Private"
+    assert booked_row["appointment"]["patient_name"].startswith("Patient #PT-")
 
     # Blocking an already-booked slot must return 409 with affected patient details
     block_res = client.post(

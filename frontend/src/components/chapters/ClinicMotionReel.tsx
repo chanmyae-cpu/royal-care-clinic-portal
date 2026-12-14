@@ -1,10 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  motion,
-  useInView,
-  useScroll,
-  useSpring,
-} from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import {
   Bell,
   Calendar,
@@ -195,9 +190,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
   const fxActive = spatialFx && !shouldReduceMotion;
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const programmaticLockUntilRef = useRef<number>(0);
-  const lastScrollTsRef = useRef<number>(0);
-  const inView = useInView(sectionRef, { amount: 0.2 });
+  const inView = useInView(sectionRef, { amount: 0.25 });
 
   const [activeScene, setActiveScene] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -206,9 +199,6 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
   const [selectedSlotIdx, setSelectedSlotIdx] = useState(1);
   const [selectedDemoDay, setSelectedDemoDay] = useState(9);
   const [demoReminderOn, setDemoReminderOn] = useState(true);
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
-  );
 
   const previewDocs: FeaturedDocPreview[] = useMemo(() => {
     if (doctors.length >= 4) {
@@ -227,72 +217,19 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     return FALLBACK_PREVIEW_DOCS;
   }, [doctors]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 130,
-    damping: 30,
-    mass: 0.5,
-  });
-
-  useEffect(() => {
-    if (!isDesktop) return;
-    const unsub = scrollYProgress.on('change', (v) => {
-      const now = performance.now();
-      lastScrollTsRef.current = now;
-      // Ignore scroll-scrubbing while a manual chapter button click is smoothly scrolling
-      if (now < programmaticLockUntilRef.current) return;
-      if (v > 0.01 && v < 0.99) {
-        const nextIdx = Math.min(SCENES.length - 1, Math.max(0, Math.floor(v * SCENES.length)));
-        setActiveScene((prev) => {
-          if (prev === nextIdx) return prev;
-          setDirection(nextIdx > prev ? 1 : -1);
-          return nextIdx;
-        });
-      }
-    });
-    return () => unsub();
-  }, [isDesktop, scrollYProgress]);
-
-  // Continuous seamless auto-advance when visible (pauses cleanly while hovering or actively scrolling)
+  // Gentle auto-advance when visible (pauses cleanly while hovering or interacting; zero scroll hijacking)
   useEffect(() => {
     if (!inView || hoverPaused || shouldReduceMotion) return;
     const timer = window.setInterval(() => {
-      if (performance.now() - lastScrollTsRef.current < 4200) return;
       setDirection(1);
       setActiveScene((prev) => (prev + 1) % SCENES.length);
-    }, 5200);
+    }, 5600);
     return () => window.clearInterval(timer);
   }, [inView, hoverPaused, shouldReduceMotion]);
 
   const handleSelectScene = (idx: number) => {
-    programmaticLockUntilRef.current = performance.now() + 800;
-    lastScrollTsRef.current = performance.now();
     setDirection(idx >= activeScene ? 1 : -1);
     setActiveScene(idx);
-    if (isDesktop && sectionRef.current) {
-      const rect = sectionRef.current.getBoundingClientRect();
-      const absTop = window.scrollY + rect.top;
-      const scrollable = Math.max(0, sectionRef.current.offsetHeight - window.innerHeight);
-      if (scrollable > 60) {
-        const targetRatio = (idx + 0.15) / SCENES.length;
-        window.scrollTo({
-          top: absTop + scrollable * Math.min(0.95, targetRatio),
-          behavior: 'smooth',
-        });
-      }
-    }
   };
 
   const scene = SCENES[activeScene] ?? SCENES[0];
@@ -607,11 +544,10 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
     <section
       id="chapter-journey"
       ref={sectionRef}
-      aria-label="How Royal Care Clinic works — 4-scene interactive motion reel"
-      className="relative scroll-mt-24 py-14 lg:h-[220vh] lg:py-0"
+      aria-label="How Royal Care Clinic works — 4-scene interactive showcase"
+      className="relative scroll-mt-24 py-14 sm:py-16 lg:py-20"
     >
-      <div className="lg:sticky lg:top-20 lg:flex lg:min-h-[calc(100vh-5.5rem)] lg:items-center">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
           {/* Header + Clean Chapter HUD Controls (No Pause Button Clutter) */}
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
@@ -711,7 +647,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                         animate={{ scaleX: 1 }}
                         transition={
                           !hoverPaused && fxActive
-                            ? { duration: 5.2, ease: 'linear' }
+                            ? { duration: 5.6, ease: 'linear' }
                             : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }
                         }
                         style={{ transformOrigin: '0% 50%' }}
@@ -727,19 +663,19 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             })}
           </div>
 
-          {/* Main Pinned 2-Column Spatial Stage (rock-solid pinned during scroll) */}
+          {/* Main 2-Column Spatial Stage (Locked heights across all 4 scenes = ZERO layout shift / scroll jitter) */}
           <div
             onMouseEnter={() => setHoverPaused(true)}
             onMouseLeave={() => setHoverPaused(false)}
             className="mt-5 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12"
           >
-            {/* Left Narrative Panel */}
-            <div className="mint-glass-panel flex flex-col justify-between rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:p-8 lg:col-span-6">
+            {/* Left Narrative Panel — fixed min-height locks height identically across all 4 scenes */}
+            <div className="mint-glass-panel flex min-h-[340px] flex-col justify-between rounded-3xl border border-white/80 p-5 dark:border-white/10 sm:min-h-[320px] sm:p-8 lg:col-span-6 lg:min-h-[372px]">
               <motion.div
                 key={`story-${activeScene}`}
-                initial={fxActive ? { opacity: 0, x: direction * 20, y: 6 } : false}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                initial={fxActive ? { opacity: 0, x: direction * 18 } : false}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 rounded-full bg-clinic-sage px-3 py-1 text-xs font-semibold text-clinic-sage-ink dark:bg-emerald-950/75 dark:text-[#7cebcb]">
@@ -762,13 +698,13 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                   {lang === 'my' ? scene.metricMy : scene.metricEn}
                 </span>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-[168px] flex-wrap items-center justify-end gap-2">
                   {activeScene === 3 && onOpenCalendar ? (
-                    <MagneticButton variant="mint" onClick={onOpenCalendar}>
+                    <MagneticButton variant="mint" onClick={onOpenCalendar} className="min-w-[168px]">
                       {lang === 'my' ? 'ပြက္ခဒိန် ဖွင့်မည်' : 'Open Calendar'}
                     </MagneticButton>
                   ) : onJumpToBooking ? (
-                    <MagneticButton variant="obsidian" onClick={onJumpToBooking}>
+                    <MagneticButton variant="obsidian" onClick={onJumpToBooking} className="min-w-[168px]">
                       {lang === 'my' ? 'ဆရာဝန် ရှာမည်' : 'Find Doctors'}
                     </MagneticButton>
                   ) : null}
@@ -776,10 +712,10 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
               </div>
             </div>
 
-            {/* Right Interactive 3D Tilted Visual Showcase Card */}
+            {/* Right Interactive 3D Tilted Visual Showcase Card — fixed height locks docH identically across all 4 scenes */}
             <div className="lg:col-span-6" style={{ perspective: '1300px' }}>
               <SpatialTiltCard maxTilt={5} className="h-full w-full rounded-3xl">
-                <div className="mint-glass-panel relative flex h-full flex-col justify-center overflow-hidden rounded-3xl border-2 border-[#00d4a4]/45 p-5 shadow-mockup dark:border-[#00d4a4]/35 sm:p-8">
+                <div className="mint-glass-panel relative flex min-h-[420px] flex-col justify-center overflow-hidden rounded-3xl border-2 border-[#00d4a4]/45 p-5 shadow-mockup dark:border-[#00d4a4]/35 sm:min-h-[348px] sm:p-8 lg:min-h-[372px]">
                   {/* Soft Dynamic Chapter Aura Glow shifting gently per scene */}
                   <motion.div
                     aria-hidden="true"
@@ -800,12 +736,12 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
                       fxActive
                         ? {
                             opacity: 0,
-                            x: direction * 24,
+                            x: direction * 20,
                           }
                         : false
                     }
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                     className="relative z-10"
                   >
                     {renderSceneVisual()}
@@ -814,22 +750,6 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
               </SpatialTiltCard>
             </div>
           </div>
-
-          {/* Subtle Continuous Scroll Rail (Desktop Pinned Indicator) */}
-          <div className="mt-4 hidden items-center gap-3 lg:flex">
-            <span className="text-[11px] font-semibold text-clinic-slate dark:text-[#9BB2A9]">
-              {lang === 'my'
-                ? 'Scroll ဖြင့် ပြောင်းလဲကြည့်ရှုနိုင်သည်'
-                : 'Scroll or tap chapters to scrub'}
-            </span>
-            <div className="h-1 flex-1 overflow-hidden rounded-full bg-clinic-ink/10 dark:bg-white/10">
-              <motion.div
-                style={{ scaleX: smoothProgress, transformOrigin: '0% 50%' }}
-                className="h-full w-full rounded-full bg-gradient-to-r from-[#0f766e] via-[#00d4a4] to-[#7cebcb]"
-              />
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
