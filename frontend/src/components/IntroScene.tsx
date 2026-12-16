@@ -60,7 +60,7 @@ const VERIFIED_QUOTES: VerifiedQuote[] = [
 ];
 
 /**
- * Antigravity Welcome Sanctuary:
+ * Clinic Welcome Screen:
  * - 100% stationary typography & CTA hitboxes (zero parent tilt/subpixel shimmer or button jitter)
  * - GPU compositor-thread orbital rings, pure vertical crest buoyancy, and static radial halo (zero blur-3xl repaints)
  * - Fixed-height crossfading quote stage (0px vertical layout shift across EN/MY quotes & all viewports)

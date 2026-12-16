@@ -76,7 +76,7 @@ Baseline SRS sources: [`docs/requirements/SRS.md`](./requirements/SRS.md), [`03_
 | **`FR-14` Analytics & Reports** | `FR-038`, `FR-039` | **Partial** (`FR-038` ✅ / `FR-039` ⏳) | Live Admin specialty & doctor KPIs implemented. **Gap:** Downloadable CSV/PDF report export (`FR-039`) planned next. |
 | **`FR-15` Bilingual Localization** | `FR-040`, `FR-041` | **Implemented** (`✅`) | Instant EN / Myanmar switch, breathable Unicode styling, persisted browser preference. |
 | **`FR-16` Clinic Settings** | `FR-042`, `FR-043` | **Implemented** (`✅`) | Admin controls opening/closing hours, slot minutes, cancellation cutoff, address, hotline; humanitarian Intro + Bilingual Clinic Policy Charter modal added. |
-| **`FR-17` Audit & Integrity** | `FR-044`–`FR-046` | **Core Complete** (`FR-044, 046` ✅ / `FR-045` ⏳) | Append-only audit log for auth, locks, edits, revocations; clean non-AI UI copy (`1, 2, 3` steps). **Gap:** Server-side search/filter pagination on audit viewer UI (`FR-045`). |
+| **`FR-17` Audit & Integrity** | `FR-044`–`FR-046` | **Core Complete** (`FR-044, 046` ✅ / `FR-045` ⏳) | Append-only audit log for auth, locks, edits, revocations; natural clinical UI copy (`1, 2, 3` steps). **Gap:** Server-side search/filter pagination on audit viewer UI (`FR-045`). |
 
 ### C. Enhancements Delivered Beyond Original Baseline
 - **Android / Mobile UX:** Scroll-locked `100dvh` Intro, compact Myanmar calendar headers, progressive collapsible doctor slots (`All Times (N)` drawer on `< md`), and bottom thumb-zone dock (`< lg`).

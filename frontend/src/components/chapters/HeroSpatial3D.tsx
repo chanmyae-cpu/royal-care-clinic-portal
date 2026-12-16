@@ -185,7 +185,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
             </div>
           </motion.form>
 
-          {/* Calm Confidence Strip (Staggered 0.08s Antigravity Buoyancy) */}
+          {/* Calm Confidence Strip (Staggered 0.06s Entrance) */}
           <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs font-medium text-clinic-ink/80 dark:text-[#C5D8D0]">
             {[
               {
@@ -224,7 +224,7 @@ export const HeroSpatial3D: React.FC<HeroSpatial3DProps> = ({
           </div>
         </div>
 
-        {/* Right: Floating Mintlify Featured Card with Antigravity 3D Tilt & Deeper Scroll Parallax */}
+        {/* Right: Floating Featured Card with 3D Tilt & Scroll Parallax */}
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 28, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}

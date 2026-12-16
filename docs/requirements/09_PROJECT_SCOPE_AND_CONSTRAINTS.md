@@ -7,7 +7,7 @@
 ## 1. Included in Initial Scope (Release 1.0)
 
 - Authenticated user account lifecycle for **4 roles**: `PATIENT`, `DOCTOR`, `STAFF`, `ADMIN`.
-- Clinic brand welcome screen featuring clinic logo, mission/goal, and humanitarian healthcare quote (without artificial AI framing).
+- Clinic brand welcome screen featuring clinic logo, mission/goal, and humanitarian healthcare quote in a natural clinical tone.
 - Searchable doctor catalog filtered by doctor name, medical specialty, symptom keyword, date, and real-time open slots.
 - **20-minute appointment slot engine** driven by doctor working days, working hours, breaks, holidays/time off, and `Asia/Yangon` clock validation.
 - Atomic booking lock protection, unique `RCC-XXXX` confirmations, and anonymized Patient ID (`PT-XXXX`) tracking.
@@ -69,6 +69,6 @@ The following clinical and commercial modules are **outside Release 1.0**:
 | Priority | Feature Set & Requirements | Rationale |
 | --- | --- | --- |
 | **Must Have** | 4-Role RBAC (`FR-006`, `FR-007`), Public Patient Signup (`FR-001`), Doctor Search & Privacy Directory (`FR-013`, `FR-014`), 20-Min Schedule/Break/Holiday Engine (`FR-015`..`FR-017`), Atomic Booking & Conflict Lock (`FR-018`, `FR-019`, `NFR-012`), Cancellation Slot Release (`FR-020`, `FR-021`), Visual Calendar (`FR-023`), Date Notification `ON`/`OFF` Toggle (`FR-031`), Role Dashboards (`FR-034`..`FR-037`), Clinic Core Settings (`FR-042`), Natural `EN`/`မြန်မာ` Bilingual UI (`FR-040`), `PT-XXXX` Redaction (`FR-027`, `NFR-004`), Immutable Audit Logs (`FR-044`). | Minimum viable safe clinic operation preventing double booking, protecting patient privacy, and enforcing role governance. |
-| **Should Have** | Password Recovery Workflow (`FR-003`), Appointment Rescheduling (`FR-022`), In-App Event Notification Feed (`FR-032`), Specialty CRUD (`FR-011`), Patient Access Revocation (`FR-028`), Clinic Statistics & Reports (`FR-038`), Doctor Self Profile & Break Updates (`FR-010`), Language Account Persistence (`FR-041`), Clinic Welcome Intro & Quotes (`FR-043`), Audit Filtering (`FR-045`), Anti-AI Clean Copy Polish (`FR-046`). | High operational value improving daily comfort for patients, staff, and clinic owners. |
+| **Should Have** | Password Recovery Workflow (`FR-003`), Appointment Rescheduling (`FR-022`), In-App Event Notification Feed (`FR-032`), Specialty CRUD (`FR-011`), Patient Access Revocation (`FR-028`), Clinic Statistics & Reports (`FR-038`), Doctor Self Profile & Break Updates (`FR-010`), Language Account Persistence (`FR-041`), Clinic Welcome Intro & Quotes (`FR-043`), Audit Filtering (`FR-045`), Authentic Clinic Copy Polish (`FR-046`). | High operational value improving daily comfort for patients, staff, and clinic owners. |
 | **Could Have** | Admin CSV/Print Analytics Export (`FR-039`), Global Default Notification Policy Presets (`FR-033`), Extended Multi-Week Schedule Templates. | Useful administrative convenience after core operational scheduling and access controls prove stable. |
 | **Won't Have (Initial)** | Online Payments, Full EMR / E-Prescriptions / Diagnoses, Pharmacy & Lab Modules, Insurance Claims, Live Video Streaming Gateway, Multi-Branch Federation. | Explicitly deferred out of Release 1.0 unless separately commissioned. |

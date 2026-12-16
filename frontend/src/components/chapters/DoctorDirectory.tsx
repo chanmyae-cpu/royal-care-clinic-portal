@@ -193,7 +193,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
         </div>
       </div>
 
-      {/* Sticky Glass Filter Bar (GPU-locked + Mintlify DESIGN.md hairlines) */}
+      {/* Sticky Glass Filter Bar (GPU-locked + crisp hairline border) */}
       <div className="sticky top-[74px] z-30 border-y border-[#e5e5e5] bg-white/95 py-3.5 shadow-[0_8px_24px_-12px_rgba(10,10,10,0.08)] [transform:translateZ(0)] dark:border-[#1f1f1f] dark:bg-[#09110e]/95 sm:top-[84px] sm:py-4">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

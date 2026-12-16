@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  /* Mintlify DESIGN.md core tokens */
+  /* Clinic theme core tokens */
   --mint-primary: #0a0a0a;
   --mint-green: #00d4a4;
   --mint-green-deep: #00b48a;
@@ -129,7 +129,7 @@ html.dark {
     overflow-wrap: break-word;
   }
 
-  /* Mintlify Atmospheric Hero Sky Wash (Light: #87a8c8 -> #f5e9d8 | Dark: #1a3d4a -> #2d5a4f) */
+  /* Atmospheric Hero Sky Wash (Light: #87a8c8 -> #f5e9d8 | Dark: #1a3d4a -> #2d5a4f) */
   .mint-hero-atmosphere {
     background:
       radial-gradient(68% 58% at 18% 12%, rgba(135, 168, 200, 0.56) 0%, rgba(135, 168, 200, 0) 70%),
@@ -146,7 +146,7 @@ html.dark {
       linear-gradient(180deg, rgba(26, 61, 74, 0.65) 0%, rgba(45, 90, 79, 0.32) 55%, rgba(9, 17, 14, 0) 100%);
   }
 
-  /* Antigravity Perspective Architectural Grid Overlay */
+  /* Perspective Architectural Grid Overlay */
   .spatial-architectural-grid {
     background-image:
       linear-gradient(to right, rgba(10, 10, 10, 0.048) 1px, transparent 1px),
@@ -172,7 +172,7 @@ html.dark {
     background-image: radial-gradient(rgba(124, 235, 203, 0.075) 1px, transparent 1px);
   }
 
-  /* Elevated Antigravity Glass Panel — Mintlify DESIGN.md Level 3 mockup elevation + zero GPU re-blur lag */
+  /* Elevated Glass Panel — layered surface elevation + zero GPU re-blur lag */
   .mint-glass-panel {
     background: rgba(255, 255, 255, 0.94);
     box-shadow:
@@ -189,7 +189,7 @@ html.dark {
       inset 0 1px 0 rgba(124, 235, 203, 0.14);
   }
 
-  /* Antigravity 3D spatial depth & shimmer skeleton helpers */
+  /* 3D spatial depth & shimmer skeleton helpers */
   .spatial-perspective {
     perspective: 1200px;
   }
@@ -338,7 +338,7 @@ html.dark {
     animation: rcc-quote-progress 9s linear forwards;
   }
 
-  /* Static zero-cost Antigravity sanctuary halo (replaces animated 620px blur-3xl filter) */
+  /* Static zero-cost welcome halo (replaces animated 620px blur-3xl filter) */
   .rcc-intro-halo {
     background: radial-gradient(
       circle,

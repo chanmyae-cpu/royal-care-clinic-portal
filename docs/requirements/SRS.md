@@ -43,7 +43,7 @@ The architecture pairs a clean React + TypeScript bilingual interface (supportin
    - **Administrator (`ADMIN`):** Privileged governance over doctor/staff accounts, specialty taxonomy, working schedules/holidays, clinic opening hours/policies, reports, and immutable audit logs.
 2. **20-Minute Scheduling Determinism:** Slots calculate continuously from working windows minus breaks, holidays, blocked holds, active locks, and elapsed MMT times (`Asia/Yangon`).
 3. **Privacy by Default (`PT-XXXX`):** Real patient identities stay confidential; queues and audit trails coordinate strictly through non-sequential `PT-XXXX` IDs and `RCC-XXXX` booking references.
-4. **Natural Bilingual Craft & Authentic Clinic Presence:** Full English and natural Myanmar Unicode phrasing, working Light/Dark modes, clinic brand intro with humanitarian healthcare quotes, and zero generic AI scaffolding.
+4. **Natural Bilingual Craft & Authentic Clinic Presence:** Full English and natural Myanmar Unicode phrasing, working Light/Dark modes, clinic brand intro with humanitarian healthcare quotes, and consistent medical reception copy.
 
 ---
 
@@ -52,5 +52,5 @@ The architecture pairs a clean React + TypeScript bilingual interface (supportin
 Based on the audit in [11_REQUIREMENTS_TRACEABILITY.md](./11_REQUIREMENTS_TRACEABILITY.md):
 1. **Priority 1 (Core Integrity):** Introduce `ADMIN` 4th role, dynamic 20-minute doctor working schedules/breaks/holidays engine, and `clinic_settings` persistence in backend DB.
 2. **Priority 2 (Core User Workflows):** Add `/api/notifications` + per-date notification preference toggle endpoints and visual calendar queries across all 4 roles.
-3. **Priority 3 (Clinic Experience & Copy Polish):** Rebuild Intro with Royal Care Clinic logo, mission statement, verified Red Cross / nursing quote, smooth living motion, interactive visual calendar view, date Notification `ON`/`OFF` tab, Admin management workspace, and remove all AI/prototype wording across UI/translations.
+3. **Priority 3 (Clinic Experience & Copy Polish):** Rebuild Intro with Royal Care Clinic logo, mission statement, verified Red Cross / nursing quote, smooth living motion, interactive visual calendar view, date Notification `ON`/`OFF` tab, Admin management workspace, and remove all placeholder/prototype wording across UI/translations.
 4. **Priority 4 (Verification):** Extend automated security pentest (`backend/tests/test_security_pentest.py`) to verify `ADMIN` RBAC boundaries, 20-minute slot exclusivity, and notification scoping, then pass strict TypeScript and Vite builds.

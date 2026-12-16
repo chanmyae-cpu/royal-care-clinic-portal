@@ -65,7 +65,7 @@ function rgbaLerp(
 
 /**
  * Create a tiny pre-rendered offscreen radial glow sprite once so drawImage()
- * renders soft Mintlify aurora clouds in <0.1ms instead of recalculating
+ * renders soft ambient aurora clouds in <0.1ms instead of recalculating
  * full-screen createRadialGradient() every frame.
  */
 function makeGlowSprite(inner: string, mid: string): HTMLCanvasElement {
@@ -87,7 +87,7 @@ function makeGlowSprite(inner: string, mid: string): HTMLCanvasElement {
 }
 
 /**
- * Ultra-lightweight (<1.5ms/frame) persistent 60fps Antigravity Spatial Canvas.
+ * Ultra-lightweight (<1.5ms/frame) persistent 60fps Spatial Canvas.
  * - Pre-rendered offscreen aurora glow sprites (zero per-frame radial gradient fill overhead)
  * - Batched perspective grid & constellation paths (minimal draw calls, zero Math.hypot)
  * - 1x logical backing resolution for smooth ambient vector graphics (75% less GPU fill-rate)
@@ -108,7 +108,7 @@ export const LiveAmbientCanvas: React.FC<LiveAmbientCanvasProps> = ({ activeView
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    // Pre-bake 6 tiny offscreen glow sprites (3 light Mintlify, 3 dark Mintlify) + 1 cursor mint glow
+    // Pre-bake 6 tiny offscreen glow sprites (3 light, 3 dark) + 1 cursor mint glow
     const sprites = {
       lightSky: makeGlowSprite('rgba(135,168,200,0.40)', 'rgba(135,168,200,0.13)'),
       lightMint: makeGlowSprite('rgba(0,212,164,0.23)', 'rgba(124,235,203,0.10)'),
@@ -406,7 +406,7 @@ export const LiveAmbientCanvas: React.FC<LiveAmbientCanvasProps> = ({ activeView
       const maxDim = Math.max(width, height);
       const scrollParallaxDrift = Math.sin(scrollYCurrent * 0.0011) * 44;
 
-      // LAYER 1: Focused Moving Mintlify Aurora Sprites (smooth continuous drift, zero wrap jump!)
+      // LAYER 1: Focused Moving Aurora Sprites (smooth continuous drift, zero wrap jump!)
       const orbRadius = Math.min(360, maxDim * 0.28);
       const orb1X = width * mood.ax + Math.sin(t * 0.3) * 38 + pxOffset * 0.7;
       const orb1Y = height * mood.ay + Math.cos(t * 0.24) * 24 + pyOffset * 0.55 + scrollParallaxDrift * 0.7;

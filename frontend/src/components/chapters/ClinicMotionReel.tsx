@@ -601,7 +601,7 @@ export const ClinicMotionReel: React.FC<ClinicMotionReelProps> = ({
             </div>
           </div>
 
-          {/* Interactive Chapter HUD Pills (Mintlify DESIGN.md hairlines + zero-flicker transitions) */}
+          {/* Interactive Chapter HUD Pills (crisp hairlines + zero-flicker transitions) */}
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {SCENES.map((item, idx) => {
               const isActive = activeScene === idx;

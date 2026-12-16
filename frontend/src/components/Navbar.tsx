@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </motion.button>
 
-        {/* Center: Clean App View Tabs (Mintlify pill-tab + zero-distortion indicator) */}
+        {/* Center: Clean App View Tabs (pill-tab + zero-distortion indicator) */}
         <div className="relative isolate hidden items-center rounded-full border border-[#e5e5e5] bg-[#f7f7f7] p-1 dark:border-[#1f1f1f] dark:bg-[#14241e] lg:flex">
           {navTabs.map((item) => {
             const active = activeView === item.key;
@@ -296,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </nav>
     </header>
 
-    {/* Android / Mobile Thumb-Zone Bottom Dock (< lg) — Mintlify DESIGN.md + Zero-Glitch GPU Sliding Pill */}
+    {/* Android / Mobile Thumb-Zone Bottom Dock (< lg) — Zero-Glitch GPU Sliding Pill */}
     {(() => {
       const dockColCount = canAccessStaff ? 5 : 4;
       const activeDockIdx =
@@ -320,7 +320,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               canAccessStaff ? 'grid-cols-5' : 'grid-cols-4'
             }`}
           >
-            {/* Deterministic GPU-composited Mintlify sliding pill — zero layoutId/scale FLIP glitches */}
+            {/* Deterministic GPU-composited sliding pill — zero layoutId/scale FLIP glitches */}
             <span
               aria-hidden="true"
               style={{
